@@ -4,27 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>A R Enterprise - Operations Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f1f5f9; }
-    .excel-table th, .excel-table td { white-space: nowrap; vertical-align: middle; padding: 6px 8px !important; line-height: 1.25 !important; }
-    .excel-table tbody tr { height: 36px !important; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background-color: #f8fafc; -webkit-font-smoothing: antialiased; }
+    .excel-table th, .excel-table td { white-space: nowrap; vertical-align: middle; padding: 7px 10px !important; line-height: 1.25 !important; }
+    .excel-table tbody tr { height: 38px !important; }
     .excel-table svg { width: 14px !important; height: 14px !important; display: inline-block; flex-shrink: 0; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .toast-anim { animation: slideIn 0.2s ease-out; }
+    @keyframes splashLogoIn { 0% { opacity: 0; transform: scale(0.72) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes splashTextIn { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes splashBar { 0% { width: 0%; } 100% { width: 100%; } }
+    @keyframes cardEnter { 0% { opacity: 0; transform: translateY(16px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .splash-logo-anim { animation: splashLogoIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .splash-text-anim { opacity: 0; animation: splashTextIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards; }
+    .splash-bar-anim { animation: splashBar 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .card-enter-anim { animation: cardEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
 <body class="text-slate-800">
 
+  <!-- OPENING SPLASH ANIMATION -->
+  <div id="arSplashScreen" class="fixed inset-0 z-[200] bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex flex-col items-center justify-center transition-opacity duration-500">
+    <div class="splash-logo-anim w-16 h-16 rounded-2xl bg-indigo-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-2xl shadow-indigo-500/40 mb-4 tracking-tight">
+      AR
+    </div>
+    <p class="splash-text-anim text-xs sm:text-sm font-semibold text-indigo-300 uppercase tracking-[0.22em] mb-1">Welcome to</p>
+    <h1 class="splash-text-anim text-2xl sm:text-3xl font-extrabold text-white tracking-wider">A R Enterprise</h1>
+    <div class="w-40 h-1 bg-slate-800 rounded-full overflow-hidden mt-4">
+      <div class="splash-bar-anim h-full bg-indigo-500 rounded-full"></div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- LOGIN SCREEN -->
-  <div id="loginSection" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-slate-200">
-      <div class="text-center mb-6">
-        <h1 class="text-2xl font-extrabold text-slate-900">A R Enterprise</h1>
-        <p class="text-sm text-slate-500 mt-1">Operations Portal</p>
+  <div id="loginSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+    <div class="card-enter-anim bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200/80">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white font-extrabold text-lg flex items-center justify-center shadow-lg shadow-indigo-600/30 mb-3 tracking-tight">AR</div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">A.R ENTERPRISES</h1>
       </div>
       <form id="loginCredsForm" onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
         <div>
@@ -33,7 +60,12 @@
         </div>
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter your Password" class="w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600">
+          <div class="relative">
+            <input type="password" id="loginPassword" placeholder="Enter your Password" class="w-full px-4 py-2.5 pr-11 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 text-sm">
+            <button type="button" onclick="toggleLoginPasswordVis(this)" title="Show/Hide Password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
+              <svg width="18" height="18" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
         </div>
         <p id="loginError" class="text-red-600 text-sm font-semibold hidden"></p>
         <button type="submit" id="loginBtn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-lg transition">
@@ -68,29 +100,32 @@
 
   <!-- MAIN PORTAL -->
   <div id="portalSection" class="hidden min-h-screen flex flex-col">
-    <header class="bg-slate-900 text-white px-4 py-3.5 shadow flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <h2 id="portalTitle" class="text-lg font-bold">A R Enterprise</h2>
-        <span id="roleBadge" class="text-xs bg-indigo-600 px-2.5 py-0.5 rounded-full font-semibold"></span>
-        <span id="userSubtext" class="text-xs text-slate-300"></span>
+    <header class="bg-slate-950 text-white px-4 lg:px-6 py-3 border-b border-slate-800 shadow-sm sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm tracking-tight">AR</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 id="portalTitle" class="text-base font-bold tracking-tight text-white">A R Enterprise</h2>
+          <span id="roleBadge" class="text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full font-semibold"></span>
+          <span id="userSubtext" class="text-xs text-slate-400 font-medium"></span>
+        </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a href="https://supplier.meesho.com/" target="_blank" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+        <a href="https://supplier.meesho.com/" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm">
           Open Meesho Panel
         </a>
-        <button id="backupModalBtn" onclick="openBackupModal()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+        <button id="backupModalBtn" onclick="openBackupModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           Backup
         </button>
-        <button id="adminIdPassBtn" onclick="openAdminOwnIdPassModal()" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3 py-2 rounded-lg">
+        <button id="adminIdPassBtn" onclick="openAdminOwnIdPassModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           Admin ID & Password
         </button>
-        <button id="selfPassBtn" onclick="openChangePasswordModal()" class="hidden bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+        <button id="selfPassBtn" onclick="openChangePasswordModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           Change My Password
         </button>
-        <button id="refreshBtn" onclick="refreshPortal(true)" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+        <button id="refreshBtn" onclick="refreshPortal(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           Refresh
         </button>
-        <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+        <button onclick="logout()" class="bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           Logout
         </button>
       </div>
@@ -99,30 +134,55 @@
     <div class="max-w-[98%] w-full mx-auto px-3 pt-4 pb-8">
       <!-- CLICKABLE TOP COUNTER BUTTONS -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
-        <button onclick="openSellersFromCard()" class="text-left bg-white hover:bg-indigo-50 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 shadow-sm transition cursor-pointer">
-          <p class="text-xs text-indigo-600 font-semibold">Total Sellers</p>
-          <p id="statSellers" class="text-2xl font-bold text-indigo-800 mt-1">0</p>
+        <button onclick="openSellersFromCard()" class="text-left bg-white hover:bg-indigo-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-indigo-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">Total Sellers</p>
+            <p id="statSellers" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
         </button>
-        <button onclick="openTasksFromCard('')" class="text-left bg-white hover:bg-slate-50 p-3.5 rounded-xl border border-slate-200 hover:border-slate-400 shadow-sm transition cursor-pointer">
-          <p class="text-xs text-slate-500 font-medium">Total Tasks</p>
-          <p id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        <button onclick="openTasksFromCard('')" class="text-left bg-white hover:bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-slate-700 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">Total Tasks</p>
+            <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
+            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          </div>
         </button>
-        <button onclick="openTasksFromCard('Completed')" class="text-left bg-white hover:bg-emerald-50 p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 shadow-sm transition cursor-pointer">
-          <p class="text-xs text-emerald-600 font-medium">Completed</p>
-          <p id="statCompleted" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+        <button onclick="openTasksFromCard('Completed')" class="text-left bg-white hover:bg-emerald-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">Completed</p>
+            <p id="statCompleted" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
         </button>
-        <button onclick="openTasksFromCard('Pending')" class="text-left bg-white hover:bg-amber-50 p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 shadow-sm transition cursor-pointer">
-          <p class="text-xs text-amber-600 font-medium">Pending / In Progress</p>
-          <p id="statPending" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+        <button onclick="openTasksFromCard('Pending')" class="text-left bg-white hover:bg-amber-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">Pending / In Progress</p>
+            <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
         </button>
-        <button onclick="openTasksFromCard('Hold / Issue')" class="text-left bg-white hover:bg-red-50 p-3.5 rounded-xl border border-slate-200 hover:border-red-400 shadow-sm transition cursor-pointer">
-          <p class="text-xs text-red-600 font-medium">Hold / Issue</p>
-          <p id="statHold" class="text-2xl font-bold text-red-600 mt-1">0</p>
+        <button onclick="openTasksFromCard('Hold / Issue')" class="text-left bg-white hover:bg-red-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-red-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">Hold / Issue</p>
+            <p id="statHold" class="text-2xl font-extrabold text-red-600 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
+            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
         </button>
       </div>
 
       <!-- NAVIGATION BUTTONS -->
-      <div id="navTabs" class="flex flex-wrap gap-2 border-b border-slate-300 pb-3 mb-4"></div>
+      <div id="navTabs" class="inline-flex flex-wrap gap-1.5 bg-slate-200/75 p-1.5 rounded-xl border border-slate-200 mb-4"></div>
 
       <!-- TAB 1: DAILY TASKS -->
       <div id="tab_tasks" class="tab-view">
@@ -353,7 +413,7 @@
   </div>
 
   <!-- MODAL: ADMIN MANAGE MASTER CATEGORIES -->
-  <div id="manageCategoriesModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+  <div id="manageCategoriesModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex justify-between items-start border-b pb-3 mb-4">
         <div>
@@ -375,7 +435,7 @@
   </div>
 
   <!-- MODAL: CATEGORY -> DESIGN -> COLOUR VIEWER & EDITOR (CLEAN STEP-BY-STEP) -->
-  <div id="designModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-3 z-50 overflow-y-auto">
+  <div id="designModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-3 z-50 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-start border-b pb-3 mb-4">
         <div>
@@ -432,7 +492,7 @@
   </div>
 
   <!-- MODAL: FRANCHISE PIN CODE & VILLAGE EDITOR -->
-  <div id="pinVillageModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+  <div id="pinVillageModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex justify-between items-start border-b pb-3 mb-4">
         <div>
@@ -459,7 +519,7 @@
   </div>
 
   <!-- MODAL: GOOGLE DRIVE BACKUP (ADMIN) -->
-  <div id="backupModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div id="backupModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 class="text-lg font-bold">Google Drive Backup</h3>
@@ -481,7 +541,7 @@
   </div>
 
   <!-- MODAL: CREATE / EDIT FRANCHISE -->
-  <div id="hubModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+  <div id="hubModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 id="hubModalTitle" class="text-lg font-bold">Create Franchise</h3>
@@ -525,7 +585,7 @@
   </div>
 
   <!-- MODAL: TODAY WORK -->
-  <div id="adminRoutineModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div id="adminRoutineModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 class="text-lg font-bold">Today Work</h3>
@@ -549,7 +609,7 @@
   </div>
 
   <!-- MODAL: ADMIN ID & PASSWORD -->
-  <div id="adminOwnIdPassModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div id="adminOwnIdPassModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 class="text-lg font-bold">Edit Admin ID & Password</h3>
@@ -573,7 +633,7 @@
   </div>
 
   <!-- MODAL: BATCH ASSIGN -->
-  <div id="batchTaskModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-3 z-50 overflow-y-auto">
+  <div id="batchTaskModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-3 z-50 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-5xl w-full p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <div>
@@ -647,7 +707,7 @@
   </div>
 
   <!-- MODAL: CHANGE OWN PASSWORD -->
-  <div id="changePassModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div id="changePassModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 class="text-lg font-bold">Change My Password</h3>
@@ -675,7 +735,7 @@
   </div>
 
   <!-- MODAL: EDIT STAFF -->
-  <div id="adminEditUserModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+  <div id="adminEditUserModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 class="text-lg font-bold">Edit Staff Details & Lock</h3>
@@ -715,7 +775,7 @@
   </div>
 
   <!-- MODAL: CREATE STAFF -->
-  <div id="userModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div id="userModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 class="text-lg font-bold">Create Staff ID</h3>
@@ -743,7 +803,7 @@
   </div>
 
   <!-- MODAL: SINGLE WORK / NEW SELLER TODAY -->
-  <div id="taskModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+  <div id="taskModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 id="taskModalTitle" class="text-lg font-bold">Assign Work</h3>
@@ -805,7 +865,7 @@
   </div>
 
   <!-- MODAL: ADD / EDIT MASTER SELLER -->
-  <div id="sellerModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+  <div id="sellerModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 id="sellerModalTitle" class="text-lg font-bold">Add Master Seller</h3>
@@ -963,6 +1023,14 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const splash = document.getElementById('arSplashScreen');
+      if (splash) {
+        setTimeout(() => {
+          splash.style.opacity = '0';
+          splash.style.pointerEvents = 'none';
+          setTimeout(() => { splash.remove(); }, 500);
+        }, 1100);
+      }
       const saved = loadSavedSession();
       if (saved) {
         document.getElementById('loginUserId').value = saved.userId;
@@ -3547,6 +3615,14 @@
         bankAccount: document.getElementById('s_bankAccount').value,
         ifscCode: document.getElementById('s_ifscCode').value
       });
+    }
+
+    function toggleLoginPasswordVis(btn) {
+      const inp = document.getElementById('loginPassword');
+      if (!inp) return;
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      if (btn) btn.classList.toggle('text-indigo-600', isPass);
     }
 
     function closeModal(id) {
