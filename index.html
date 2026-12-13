@@ -116,6 +116,9 @@
         <button id="backupModalBtn" onclick="openBackupModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           Backup
         </button>
+        <button id="adminGeminiKeyBtn" onclick="openGeminiKeyModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-violet-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          AI Key
+        </button>
         <button id="adminIdPassBtn" onclick="openAdminOwnIdPassModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
           Admin ID & Password
         </button>
@@ -407,6 +410,138 @@
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Files (Original Quality)</h4>
             <div id="cat_filesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: AI SEO GENERATOR (GEMINI VISION) -->
+      <div id="tab_aiseo" class="tab-view hidden">
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">AI SEO Generator (Meesho & Flipkart)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Upload any product photo — Gemini AI automatically writes SEO Title, Keywords, Description & Hashtags.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="aiSeoKeyStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Checking AI...</span>
+              <button type="button" onclick="resetAiSeoPanel()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">Clear / New Photo</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LEFT: UPLOAD & CONTROLS -->
+            <div class="lg:col-span-5 space-y-3">
+              <label id="aiSeoDropZone" for="aiSeoFileInput"
+                ondragover="event.preventDefault(); this.classList.add('border-indigo-500','bg-indigo-50/50');"
+                ondragleave="this.classList.remove('border-indigo-500','bg-indigo-50/50');"
+                ondrop="event.preventDefault(); this.classList.remove('border-indigo-500','bg-indigo-50/50'); if(event.dataTransfer.files[0]) handleAiSeoFileSelect(event.dataTransfer.files[0]);"
+                class="block border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-xl p-4 text-center cursor-pointer bg-slate-50/70 transition">
+                <input type="file" id="aiSeoFileInput" accept="image/*" class="hidden" onchange="if(this.files[0]) handleAiSeoFileSelect(this.files[0])">
+                <div id="aiSeoEmptyPreview" class="py-6">
+                  <div class="w-11 h-11 mx-auto rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  </div>
+                  <p class="text-xs font-bold text-slate-800">Click or Drop Product Photo Here</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Works from Phone Camera, Gallery, or PC</p>
+                </div>
+                <div id="aiSeoImgPreviewWrap" class="hidden">
+                  <img id="aiSeoPreviewImg" src="" alt="Preview" class="max-h-60 mx-auto rounded-lg object-contain border bg-white">
+                  <p id="aiSeoFileName" class="text-[11px] font-semibold text-slate-600 mt-2 truncate"></p>
+                </div>
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Target Platform</label>
+                  <select id="aiSeoPlatform" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white font-semibold">
+                    <option value="Meesho & Flipkart">Meesho & Flipkart</option>
+                    <option value="Meesho">Meesho Only</option>
+                    <option value="Flipkart">Flipkart Only</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Optional Hint</label>
+                  <input type="text" id="aiSeoHint" placeholder="e.g. Cotton, Double Katori" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                </div>
+              </div>
+
+              <button type="button" id="aiSeoGenerateBtn" onclick="runAiSeoGeneration()" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                Generate AI SEO (Title, Keywords & Hashtags)
+              </button>
+            </div>
+
+            <!-- RIGHT: OUTPUT BOXES -->
+            <div class="lg:col-span-7 space-y-3">
+              <div id="aiSeoPlaceholderBox" class="border border-slate-200 rounded-xl p-8 text-center bg-slate-50/50 text-slate-500 text-xs">
+                Upload a photo on the left and click <strong>Generate AI SEO</strong>. Gemini AI will automatically generate Meesho & Flipkart ready Title, Keywords, Description, and Hashtags here.
+              </div>
+
+              <div id="aiSeoResultWrap" class="hidden space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                  <p id="aiSeoDetectedText" class="text-xs font-bold text-emerald-900"></p>
+                  <button type="button" onclick="copyAllAiSeo(this)" class="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-lg">Copy All</button>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-extrabold text-slate-800">SEO Product Title</label>
+                    <button type="button" onclick="copyAiSeoField('aiSeoOutTitle', this)" class="px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold">Copy</button>
+                  </div>
+                  <textarea id="aiSeoOutTitle" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white text-slate-900 font-medium"></textarea>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-extrabold text-slate-800">Search Keywords / Tags</label>
+                    <button type="button" onclick="copyAiSeoField('aiSeoOutKeywords', this)" class="px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold">Copy</button>
+                  </div>
+                  <textarea id="aiSeoOutKeywords" rows="3" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white text-slate-900"></textarea>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-extrabold text-slate-800">Product Description</label>
+                    <button type="button" onclick="copyAiSeoField('aiSeoOutDesc', this)" class="px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold">Copy</button>
+                  </div>
+                  <textarea id="aiSeoOutDesc" rows="4" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white text-slate-900"></textarea>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-extrabold text-slate-800">Hashtags</label>
+                    <button type="button" onclick="copyAiSeoField('aiSeoOutHashtags', this)" class="px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold">Copy</button>
+                  </div>
+                  <textarea id="aiSeoOutHashtags" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white text-indigo-800 font-medium"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN GEMINI API KEY SETTINGS -->
+  <div id="geminiKeyModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-start border-b pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Gemini AI Key Settings</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Saved securely on Google Apps Script server. Staff cannot see this key.</p>
+        </div>
+        <button onclick="closeModal('geminiKeyModal')" class="text-2xl font-bold text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700">
+          Status: <strong id="gk_statusText">Checking...</strong><br>
+          Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank" class="text-indigo-700 underline font-semibold">Google AI Studio</a> and paste it below.
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
+          <input type="password" id="gk_input" placeholder="AIzaSy..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('geminiKeyModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg">Cancel</button>
+          <button type="button" id="gk_saveBtn" onclick="saveGeminiKeyClient()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-lg">Save API Key</button>
         </div>
       </div>
     </div>
@@ -1231,6 +1366,7 @@
       document.getElementById('userSubtext').textContent = u.name;
 
       document.getElementById('backupModalBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
+      document.getElementById('adminGeminiKeyBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('adminIdPassBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('selfPassBtn').classList.toggle('hidden', u.role === 'Super_Admin');
       document.getElementById('adminTodayWorkBtnWrap').classList.toggle('hidden', u.role !== 'Super_Admin' && !isOpsManager);
@@ -1248,6 +1384,7 @@
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Sellers Master (${state.sellers.length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
+          <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_hubs" onclick="switchTab('hubs')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchises</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff & Managers</button>
         `;
@@ -1256,6 +1393,7 @@
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Work List (${state.sellers.length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
+          <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
         `;
       } else if (isManager) {
@@ -1268,6 +1406,7 @@
         nav.innerHTML = `
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">My Today's Tasks</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library (Photos & Excel)</button>
+          <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
         `;
       }
       renderAll();
@@ -3803,9 +3942,16 @@
                   <div class="text-[10px] text-slate-400 mt-0.5">${formatBytes(fl.size)}</div>
                 </div>
                 <div class="mt-2.5 space-y-1.5">
-                  <button type="button" onclick="downloadCatalogFile('${escapeHtml(fl.id)}', this)" class="w-full py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-[11px] font-bold">
-                    Download
-                  </button>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="downloadCatalogFile('${escapeHtml(fl.id)}', this)" class="flex-1 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-[11px] font-bold">
+                      Download
+                    </button>
+                    ${fl.isImage ? `
+                      <button type="button" onclick="generateSeoFromCatalogFile('${escapeHtml(fl.id)}', '${escapeHtml(fl.name)}', '${escapeHtml(fl.thumbUrl || fl.viewUrl || '')}')" class="px-2.5 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-[11px] font-bold">
+                        AI SEO
+                      </button>
+                    ` : ''}
+                  </div>
                   ${isAdmin ? `
                     <div class="flex justify-between px-1">
                       <button type="button" onclick="renameCatalogItemPrompt('${escapeHtml(fl.id)}', false)" class="text-[10px] font-bold text-slate-500 hover:text-indigo-700">Rename</button>
@@ -4078,6 +4224,193 @@
       const imgs = (catState.files || []).filter(f => f.isImage);
       const item = imgs[catState.previewIdx];
       if (item) downloadCatalogFile(item.id, document.getElementById('cpv_downloadBtn'));
+    }
+
+    // ==========================================
+    // GEMINI AI SEO GENERATOR (FRONTEND)
+    // ==========================================
+    let aiSeoState = { base64: '', mimeType: 'image/jpeg', fileName: '', fileId: '' };
+
+    function openAiSeoTab() {
+      switchTab('aiseo');
+      refreshAiSeoKeyStatus_();
+    }
+
+    function refreshAiSeoKeyStatus_() {
+      const badge = document.getElementById('aiSeoKeyStatusBadge');
+      if (!badge) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          badge.textContent = res.configured ? 'Gemini AI Ready ✓' : 'API Key Not Set';
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full ' +
+            (res.configured ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+        }
+      }).getGeminiSeoStatus(creds);
+    }
+
+    function openGeminiKeyModal() {
+      document.getElementById('gk_input').value = '';
+      document.getElementById('gk_statusText').textContent = 'Checking...';
+      document.getElementById('geminiKeyModal').classList.remove('hidden');
+      google.script.run.withSuccessHandler(res => {
+        const st = document.getElementById('gk_statusText');
+        if (res && res.success) {
+          st.textContent = res.configured ? 'Configured ✓ (Enter a new key below to replace it)' : 'Not Set Yet';
+        } else {
+          st.textContent = 'Unable to check status';
+        }
+      }).getGeminiSeoStatus(creds);
+    }
+
+    function saveGeminiKeyClient() {
+      const key = document.getElementById('gk_input').value.trim();
+      const btn = document.getElementById('gk_saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.textContent = 'Save API Key';
+        if (res && res.success) {
+          closeModal('geminiKeyModal');
+          refreshAiSeoKeyStatus_();
+          showToast(res.message || 'API Key saved!');
+        } else {
+          showToast(res ? res.message : 'Failed to save key.', 'error');
+        }
+      }).withFailureHandler(() => {
+        btn.disabled = false;
+        btn.textContent = 'Save API Key';
+        showToast('Network error.', 'error');
+      }).saveGeminiApiKey(creds, key);
+    }
+
+    function handleAiSeoFileSelect(file) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select an image file (JPG, PNG, WEBP).', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 1024;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+          aiSeoState = {
+            base64: dataUrl.split(',')[1],
+            mimeType: 'image/jpeg',
+            fileName: file.name,
+            fileId: ''
+          };
+          document.getElementById('aiSeoPreviewImg').src = dataUrl;
+          document.getElementById('aiSeoFileName').textContent = file.name;
+          document.getElementById('aiSeoEmptyPreview').classList.add('hidden');
+          document.getElementById('aiSeoImgPreviewWrap').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateSeoFromCatalogFile(fileId, fileName, previewUrl) {
+      openAiSeoTab();
+      aiSeoState = { base64: '', mimeType: 'image/jpeg', fileName: fileName || 'Catalog Image', fileId: fileId };
+      if (previewUrl) {
+        document.getElementById('aiSeoPreviewImg').src = previewUrl;
+        document.getElementById('aiSeoFileName').textContent = fileName || 'Catalog Image';
+        document.getElementById('aiSeoEmptyPreview').classList.add('hidden');
+        document.getElementById('aiSeoImgPreviewWrap').classList.remove('hidden');
+      }
+      runAiSeoGeneration();
+    }
+
+    function resetAiSeoPanel() {
+      aiSeoState = { base64: '', mimeType: 'image/jpeg', fileName: '', fileId: '' };
+      const inp = document.getElementById('aiSeoFileInput');
+      if (inp) inp.value = '';
+      document.getElementById('aiSeoHint').value = '';
+      document.getElementById('aiSeoPreviewImg').src = '';
+      document.getElementById('aiSeoEmptyPreview').classList.remove('hidden');
+      document.getElementById('aiSeoImgPreviewWrap').classList.add('hidden');
+      document.getElementById('aiSeoResultWrap').classList.add('hidden');
+      document.getElementById('aiSeoPlaceholderBox').classList.remove('hidden');
+    }
+
+    function runAiSeoGeneration() {
+      if (!aiSeoState.base64 && !aiSeoState.fileId) {
+        showToast('Please upload a product photo first.', 'error');
+        return;
+      }
+      const btn = document.getElementById('aiSeoGenerateBtn');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing Photo with Gemini AI...';
+
+      const payload = {
+        base64: aiSeoState.base64,
+        mimeType: aiSeoState.mimeType,
+        fileId: aiSeoState.fileId,
+        platform: document.getElementById('aiSeoPlatform').value,
+        hint: document.getElementById('aiSeoHint').value.trim()
+      };
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.textContent = 'Generate AI SEO (Title, Keywords & Hashtags)';
+        if (res && res.success && res.data) {
+          document.getElementById('aiSeoPlaceholderBox').classList.add('hidden');
+          document.getElementById('aiSeoResultWrap').classList.remove('hidden');
+          document.getElementById('aiSeoDetectedText').textContent = 'Detected: ' + (res.data.detected || 'Product');
+          document.getElementById('aiSeoOutTitle').value = res.data.title || '';
+          document.getElementById('aiSeoOutKeywords').value = res.data.keywords || '';
+          document.getElementById('aiSeoOutDesc').value = res.data.description || '';
+          document.getElementById('aiSeoOutHashtags').value = res.data.hashtags || '';
+          showToast('AI SEO Generated!');
+        } else {
+          if (res && res.needsApiKey && state.user && state.user.role === 'Super_Admin') {
+            openGeminiKeyModal();
+          }
+          showToast(res ? res.message : 'AI generation failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        btn.disabled = false;
+        btn.textContent = 'Generate AI SEO (Title, Keywords & Hashtags)';
+        showToast('Network error while calling Gemini AI.', 'error');
+      }).generateProductSeo(creds, payload);
+    }
+
+    function copyAiSeoField(elId, btn) {
+      const el = document.getElementById(elId);
+      if (el && el.value) copyText(el.value, btn);
+    }
+
+    function copyAllAiSeo(btn) {
+      const t = document.getElementById('aiSeoOutTitle').value;
+      const k = document.getElementById('aiSeoOutKeywords').value;
+      const d = document.getElementById('aiSeoOutDesc').value;
+      const h = document.getElementById('aiSeoOutHashtags').value;
+      const full = `Title:
+${t}
+
+Keywords:
+${k}
+
+Description:
+${d}
+
+Hashtags:
+${h}`;
+      copyText(full, btn);
     }
 
     function logout() {
