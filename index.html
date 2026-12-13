@@ -238,7 +238,7 @@
           </div>
           <div id="holdIssueBanner" class="hidden mb-3 p-3 rounded-xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-2"></div>
           <div id="staffWorkloadBar" class="hidden flex flex-wrap gap-2 mb-3 pb-3 border-b border-slate-100"></div>
-          <div id="tasksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div id="tasksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-start"></div>
         </div>
       </div>
 
@@ -2469,73 +2469,90 @@
         const isAccepted = t.status === 'Accepted';
 
         const statusBadgeHtml = isDuty
-          ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full ${isAccepted ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${isAccepted ? 'Accepted' : 'Not Accepted'}</span>`
-          : `<span class="text-xs font-bold px-2.5 py-1 rounded-full ${isDone ? 'bg-emerald-100 text-emerald-800' : t.status === 'Hold / Issue' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${isDone ? 'Completed' : 'Not Completed (' + escapeHtml(t.status) + ')'}</span>`;
+          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isAccepted ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${isAccepted ? 'Accepted' : 'Not Accepted'}</span>`
+          : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isDone ? 'bg-emerald-100 text-emerald-800' : t.status === 'Hold / Issue' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${isDone ? 'Completed' : 'Not Completed (' + escapeHtml(t.status) + ')'}</span>`;
 
-        const priorityBadgeHtml = isDuty
+        const priorityBadgeHtml = (isDuty || isDone)
           ? ''
           : (t.priority === 'Urgent'
-              ? '<span class="text-xs font-bold bg-red-600 text-white px-2 py-0.5 rounded">Urgent</span>'
-              : '<span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">Pending</span>');
+              ? '<span class="text-[11px] font-bold bg-red-600 text-white px-1.5 py-0.5 rounded">Urgent</span>'
+              : '');
+
+        const newSellerDetailsGrid = isNewSeller ? `
+          <div class="p-2 bg-emerald-50/80 border border-emerald-200 rounded grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1 text-[11px] mt-1">
+            <p class="truncate"><strong>Owner:</strong> ${escapeHtml(t.ownerName || '-')}</p>
+            <p class="truncate"><strong>GST:</strong> ${escapeHtml(t.gst || '-')} ${t.gst ? `<button onclick="copyTaskField(${t.rowIndex}, 'gst', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
+            <p class="truncate"><strong>PAN:</strong> ${escapeHtml(t.pan || '-')}</p>
+            <p class="truncate"><strong>Aadhaar:</strong> ${escapeHtml(t.adhar || '-')}</p>
+            <p class="truncate"><strong>Bank A/C:</strong> ${escapeHtml(t.bankAccount || '-')} ${t.bankAccount ? `<button onclick="copyTaskField(${t.rowIndex}, 'bankAccount', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
+            <p class="truncate"><strong>IFSC:</strong> ${escapeHtml(t.ifscCode || '-')} ${t.ifscCode ? `<button onclick="copyTaskField(${t.rowIndex}, 'ifscCode', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
+            <p class="sm:col-span-2 flex items-center justify-between gap-1 pt-0.5 border-t border-emerald-200/70">
+              <span class="truncate"><strong>Design:</strong> ${escapeHtml(t.desigine || '-')}</span>
+              ${(t.designDetails || t.desigine) ? `<button type="button" onclick="openTaskDesignReadOnly(${t.rowIndex})" class="px-1.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold flex-shrink-0">View Designs</button>` : ''}
+            </p>
+          </div>
+        ` : '';
 
         return `
-          <div class="bg-white p-4 rounded-xl border ${!isDuty && t.priority === 'Urgent' && !isDone ? 'border-red-300' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
+          <div class="bg-white p-3 rounded-xl border ${!isDuty && t.priority === 'Urgent' && !isDone ? 'border-red-300' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
             <div>
-              <div class="flex justify-between items-start gap-2 border-b pb-2 mb-2">
-                <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs font-extrabold bg-indigo-700 text-white px-2 py-0.5 rounded">#${seqNum}</span>
-                    <span class="text-xs font-bold bg-slate-800 text-white px-2 py-0.5 rounded">${escapeHtml(t.hub)}</span>
-                    <span class="text-xs font-semibold ${isNewSeller ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} px-2 py-0.5 rounded">${escapeHtml(t.category)}</span>
+              <div class="flex justify-between items-start gap-2 border-b pb-1.5 mb-1.5">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="text-[11px] font-extrabold bg-indigo-700 text-white px-1.5 py-0.5 rounded">#${seqNum}</span>
+                    <span class="text-[11px] font-bold bg-slate-800 text-white px-1.5 py-0.5 rounded">${escapeHtml(t.hub)}</span>
+                    <span class="text-[11px] font-semibold ${isNewSeller ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} px-1.5 py-0.5 rounded">${escapeHtml(t.category)}</span>
                     ${priorityBadgeHtml}
                   </div>
-                  <h4 class="font-bold text-base text-slate-900 mt-1.5">${escapeHtml(t.shopName)}</h4>
-                  <p class="text-xs text-slate-500">${escapeHtml(t.taskId)} | ${escapeHtml(t.date)} | Staff: <strong>${escapeHtml(t.assignedStaff)}</strong></p>
+                  <h4 class="font-bold text-sm text-slate-900 mt-1 truncate" title="${escapeHtml(t.shopName)}">${escapeHtml(t.shopName)}</h4>
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(t.taskId)} | ${escapeHtml(t.date)} | Staff: <strong>${escapeHtml(t.assignedStaff)}</strong></p>
                 </div>
                 ${statusBadgeHtml}
               </div>
 
-              <div class="text-xs space-y-1.5 text-slate-700">
-                <p class="bg-slate-100 p-2 rounded font-semibold text-slate-900">Work: ${escapeHtml(t.taskType)}</p>
-                ${t.mobile ? `<p><strong>Mobile:</strong> ${escapeHtml(t.mobile)} <button onclick="copyTaskField(${t.rowIndex}, 'mobile', this)" class="ml-1 text-indigo-600 underline">Copy</button></p>` : ''}
-                ${t.gmail ? `<p><strong>Gmail:</strong> ${escapeHtml(t.gmail)} <button onclick="copyTaskField(${t.rowIndex}, 'gmail', this)" class="ml-1 text-indigo-600 underline">Copy</button></p>` : ''}
-                ${t.password ? `<p><strong>Password:</strong> <span class="font-mono bg-slate-100 px-1">${escapeHtml(t.password)}</span> <button onclick="copyTaskField(${t.rowIndex}, 'password', this)" class="ml-1 text-indigo-600 underline">Copy</button></p>` : ''}
+              <div class="text-[11px] space-y-1 text-slate-700">
+                <p class="bg-slate-100 px-2 py-1 rounded font-semibold text-slate-900">Work: ${escapeHtml(t.taskType)}</p>
+                ${(t.mobile || t.password) ? `
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                    ${t.mobile ? `<span><strong>Mobile:</strong> ${escapeHtml(t.mobile)} <button onclick="copyTaskField(${t.rowIndex}, 'mobile', this)" class="ml-0.5 text-indigo-600 underline">Copy</button></span>` : ''}
+                    ${t.password ? `<span><strong>Pass:</strong> <span class="font-mono bg-slate-100 px-1 rounded">${escapeHtml(t.password)}</span> <button onclick="copyTaskField(${t.rowIndex}, 'password', this)" class="ml-0.5 text-indigo-600 underline">Copy</button></span>` : ''}
+                  </div>
+                ` : ''}
+                ${t.gmail ? `<p class="truncate"><strong>Gmail:</strong> ${escapeHtml(t.gmail)} <button onclick="copyTaskField(${t.rowIndex}, 'gmail', this)" class="ml-1 text-indigo-600 underline">Copy</button></p>` : ''}
                 ${(t.pinCode || t.village) ? `
-                  <p class="bg-indigo-50/70 p-1.5 rounded border border-indigo-100">
+                  <p class="bg-indigo-50/70 px-2 py-1 rounded border border-indigo-100 truncate">
                     ${t.pinCode ? `<strong>Pin:</strong> <span class="font-mono">${escapeHtml(t.pinCode)}</span> <button onclick="copyTaskField(${t.rowIndex}, 'pinCode', this)" class="mr-2 text-indigo-600 underline">Copy</button>` : ''}
                     ${t.village ? `<strong>Village:</strong> ${escapeHtml(t.village)} <button onclick="copyTaskField(${t.rowIndex}, 'village', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}
                   </p>
                 ` : ''}
                 ${(!isNewSeller && (t.designDetails || t.desigine)) ? `
-                  <p class="bg-indigo-50/70 p-1.5 rounded border border-indigo-100 flex items-center justify-between gap-2">
-                    <span><strong>Design:</strong> ${escapeHtml(t.desigine || 'Available')}</span>
-                    <button type="button" onclick="openTaskDesignReadOnly(${t.rowIndex})" class="px-2 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">View Designs</button>
+                  <p class="bg-indigo-50/70 px-2 py-1 rounded border border-indigo-100 flex items-center justify-between gap-2">
+                    <span class="truncate"><strong>Design:</strong> ${escapeHtml(t.desigine || 'Available')}</span>
+                    <button type="button" onclick="openTaskDesignReadOnly(${t.rowIndex})" class="px-2 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold flex-shrink-0">View Designs</button>
                   </p>
                 ` : ''}
-                ${isNewSeller ? `
-                  <div class="p-2 bg-emerald-50 border border-emerald-200 rounded space-y-1 mt-1">
-                    <p><strong>Owner:</strong> ${escapeHtml(t.ownerName || '-')}</p>
-                    <p><strong>GST:</strong> ${escapeHtml(t.gst || '-')} ${t.gst ? `<button onclick="copyTaskField(${t.rowIndex}, 'gst', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
-                    <p><strong>PAN:</strong> ${escapeHtml(t.pan || '-')} | <strong>Aadhaar:</strong> ${escapeHtml(t.adhar || '-')}</p>
-                    <p><strong>Design:</strong> ${escapeHtml(t.desigine || '-')} ${(t.designDetails || t.desigine) ? `<button type="button" onclick="openTaskDesignReadOnly(${t.rowIndex})" class="ml-1.5 px-2 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">View Designs</button>` : ''}</p>
-                    <p><strong>Bank A/C:</strong> ${escapeHtml(t.bankAccount || '-')} ${t.bankAccount ? `<button onclick="copyTaskField(${t.rowIndex}, 'bankAccount', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
-                    <p><strong>IFSC:</strong> ${escapeHtml(t.ifscCode || '-')} ${t.ifscCode ? `<button onclick="copyTaskField(${t.rowIndex}, 'ifscCode', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
-                  </div>
-                ` : ''}
-                ${t.remarks ? `<p class="text-xs text-amber-800 bg-amber-50 p-1.5 rounded"><strong>Remarks:</strong> ${escapeHtml(t.remarks)}</p>` : ''}
+                ${isNewSeller ? (
+                  isDone ? `
+                    <details class="mt-1">
+                      <summary class="cursor-pointer select-none px-2 py-1 bg-emerald-50 border border-emerald-200 rounded text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100">Show Seller Details (Owner, GST, Bank...)</summary>
+                      ${newSellerDetailsGrid}
+                    </details>
+                  ` : newSellerDetailsGrid
+                ) : ''}
+                ${t.remarks ? `<p class="text-[11px] text-amber-800 bg-amber-50 px-2 py-1 rounded"><strong>Remarks:</strong> ${escapeHtml(t.remarks)}</p>` : ''}
               </div>
             </div>
 
             ${state.user.role === 'Staff' ? (
               isDuty ? `
-                <div class="mt-3 pt-2 border-t">
+                <div class="mt-2 pt-1.5 border-t">
                   ${isAccepted
                     ? `<button disabled class="w-full py-2 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg cursor-default">Accepted ✓</button>`
                     : `<button onclick="acceptDutyByStaff(${t.rowIndex}, this)" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg">Accept</button>`
                   }
                 </div>
               ` : `
-                <div class="mt-3 pt-2 border-t space-y-2">
+                <div class="mt-2 pt-1.5 border-t space-y-1.5">
                   ${isNewSeller && !isDone ? `
                     <input type="text" id="newPass_${t.rowIndex}" placeholder="Set Created Meesho Password" class="w-full border p-1.5 rounded text-xs">
                   ` : ''}
@@ -2552,13 +2569,13 @@
                 </div>
               `
             ) : (canManageTasks ? `
-              <div class="mt-3 pt-2 border-t flex items-center gap-1.5">
+              <div class="mt-2 pt-1.5 border-t flex items-center gap-1.5">
                 ${!isDone ? `
                   <select id="reassign_${t.rowIndex}" class="border border-slate-300 rounded px-2 py-1 text-[11px] bg-white flex-1 min-w-0">
                     ${activeStaffOptions.map(n => `<option value="${escapeHtml(n)}" ${n === t.assignedStaff ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
                   </select>
                   <button type="button" onclick="reassignTaskStaffClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded text-[11px] font-semibold">Move</button>
-                ` : '<span class="text-[11px] text-emerald-700 font-semibold flex-1">Completed</span>'}
+                ` : '<span class="flex-1"></span>'}
                 <button type="button" onclick="deleteTaskRecordClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Delete</button>
               </div>
             ` : '')}
