@@ -237,8 +237,13 @@
               <h3 id="selectedHubTitle" class="font-bold text-sm text-slate-900">All Today's Assignments</h3>
               <div id="selectedHubTodayStats" class="hidden flex flex-wrap items-center gap-2 text-xs font-bold"></div>
             </div>
-            <button id="showAllHubsBtn" onclick="clearHubSelection()" class="text-xs font-semibold text-indigo-700 underline">Show All Franchises</button>
+            <div class="flex items-center gap-2">
+              <button id="whatsappReportBtn" onclick="copyWhatsAppDailyReport()" class="hidden px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg shadow-sm">WhatsApp Report</button>
+              <button id="showAllHubsBtn" onclick="clearHubSelection()" class="text-xs font-semibold text-indigo-700 underline">Show All Franchises</button>
+            </div>
           </div>
+          <div id="newAccountOpeningBar" class="hidden mb-3 p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex flex-wrap items-center justify-between gap-2"></div>
+          <div id="otpAlertBanner" class="hidden mb-3 p-3 rounded-xl bg-red-600 text-white shadow-md flex flex-wrap items-center justify-between gap-2 animate-pulse"></div>
           <div id="holdIssueBanner" class="hidden mb-3 p-3 rounded-xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-2"></div>
           <div id="staffWorkloadBar" class="hidden flex flex-wrap gap-2 mb-3 pb-3 border-b border-slate-100"></div>
           <div id="tasksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-start"></div>
@@ -975,7 +980,24 @@
           <div><label class="font-semibold">GST Number *</label><input id="t_gst" class="w-full border p-2 rounded mt-1 bg-white uppercase"></div>
           <div><label class="font-semibold">PAN Number *</label><input id="t_pan" class="w-full border p-2 rounded mt-1 bg-white uppercase"></div>
           <div><label class="font-semibold">Aadhaar Number *</label><input id="t_adhar" class="w-full border p-2 rounded mt-1 bg-white"></div>
-          <div><label class="font-semibold">Design *</label><input id="t_desigine" placeholder="Enter Design" class="w-full border p-2 rounded mt-1 bg-white"></div>
+          <div class="md:col-span-2 bg-white p-2.5 rounded-lg border border-emerald-300 space-y-2">
+            <label class="font-semibold text-xs text-emerald-900 block">Design & Colours * (Category → Design Code → Colours)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-3">
+                <select id="t_designCat" class="w-full border p-2 rounded text-xs bg-white font-semibold"></select>
+              </div>
+              <div class="sm:col-span-3">
+                <input id="t_designCode" placeholder="Code (e.g. 101)" class="w-full border p-2 rounded text-xs bg-white uppercase">
+              </div>
+              <div class="sm:col-span-4">
+                <input id="t_designColours" placeholder="Colours (e.g. RED, GREEN)" class="w-full border p-2 rounded text-xs bg-white uppercase">
+              </div>
+              <div class="sm:col-span-2">
+                <button type="button" onclick="addNewSellerDesignRow()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded">+ Add</button>
+              </div>
+            </div>
+            <div id="t_designChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
           <div><label class="font-semibold">Bank Account Number *</label><input id="t_bankAccount" placeholder="Enter Bank A/C No." class="w-full border p-2 rounded mt-1 bg-white"></div>
           <div><label class="font-semibold">IFSC Code *</label><input id="t_ifscCode" placeholder="Enter IFSC Code" class="w-full border p-2 rounded mt-1 bg-white uppercase"></div>
         </div>
@@ -1131,7 +1153,8 @@
         return '';
       }
     }
-    let creds = { userId: '', password: '' };
+    let creds = { userId: '', password: '', sessionId: '' };
+    let pendingForceSwitch = false;
     let state = { todayDate: '', last7Days: [], user: {}, hubs: [], staffList: [], sellers: [], tasks: [], masterCategories: [] };
     let selectedDate = '';
     let lastFilteredSellers = [];
@@ -1139,8 +1162,8 @@
     // Design Modal Working State
     let dmState = { sellerRowIndex: null, shopName: '', mobile: '', step: 'categories', data: [], masterCategories: [], selCatIdx: -1, selDesIdx: -1 };
 
-    function saveSession(u, p) {
-      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u, password: p })); } catch (e) {}
+    function saveSession(u, p, sid) {
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u, password: p, sessionId: sid !== undefined ? sid : (creds.sessionId || '') })); } catch (e) {}
     }
 
     function clearSession() {
@@ -1168,6 +1191,7 @@
       }
       const saved = loadSavedSession();
       if (saved) {
+        creds.sessionId = saved.sessionId || '';
         document.getElementById('loginUserId').value = saved.userId;
         document.getElementById('loginPassword').value = saved.password;
         handleLogin(true);
@@ -1228,7 +1252,7 @@
       renderAll();
     }
 
-    function handleLogin(isAuto = false) {
+    function handleLogin(isAuto = false, forceSwitch = false) {
       const uid = document.getElementById('loginUserId').value.trim();
       const pass = document.getElementById('loginPassword').value.trim();
       const err = document.getElementById('loginError');
@@ -1247,7 +1271,25 @@
       google.script.run.withSuccessHandler(res => {
         btn.disabled = false;
         btn.textContent = 'Sign In';
+        if (res && res.sessionConflict) {
+          const ok = confirm('This ID is already logged in on another browser or device.\n\nClick OK to log in here and log out the previous session.');
+          if (ok) {
+            handleLogin(false, true);
+          } else {
+            err.textContent = 'Login cancelled. Previous session remains active.';
+            err.classList.remove('hidden');
+          }
+          return;
+        }
+        if (res && res.loggedOutElsewhere) {
+          clearSession();
+          creds = { userId: '', password: '', sessionId: '' };
+          err.textContent = res.message || 'Logged out because this ID signed in elsewhere.';
+          err.classList.remove('hidden');
+          return;
+        }
         if (res && res.otpRequired) {
+          pendingForceSwitch = !!forceSwitch;
           document.getElementById('loginCredsForm').classList.add('hidden');
           document.getElementById('loginOtpForm').classList.remove('hidden');
           document.getElementById('otpSentInfo').textContent = 'Enter the 6-digit OTP sent to ' + (res.maskedGmail || 'your Gmail') + '.';
@@ -1258,8 +1300,9 @@
           return;
         }
         if (res && res.success) {
-          creds = { userId: uid, password: pass };
-          saveSession(uid, pass);
+          pendingForceSwitch = false;
+          creds = { userId: uid, password: pass, sessionId: res.sessionId || '' };
+          saveSession(uid, pass, creds.sessionId);
           state = res;
           selectedDate = res.todayDate;
           initPortal();
@@ -1273,7 +1316,7 @@
         btn.textContent = 'Sign In';
         err.textContent = 'Network error. Please try again.';
         err.classList.remove('hidden');
-      }).loginUser(uid, pass, getDeviceToken());
+      }).loginUser(uid, pass, getDeviceToken(), !!forceSwitch, isAuto ? (creds.sessionId || '') : '', !!isAuto);
     }
 
     function resetOtpStep() {
@@ -1304,10 +1347,11 @@
         btn.disabled = false;
         btn.textContent = 'Verify & Sign In';
         if (res && res.success) {
+          pendingForceSwitch = false;
           document.getElementById('loginOtpForm').classList.add('hidden');
           document.getElementById('loginCredsForm').classList.remove('hidden');
-          creds = { userId: uid, password: pass };
-          saveSession(uid, pass);
+          creds = { userId: uid, password: pass, sessionId: res.sessionId || '' };
+          saveSession(uid, pass, creds.sessionId);
           state = res;
           selectedDate = res.todayDate;
           initPortal();
@@ -1320,7 +1364,7 @@
         btn.textContent = 'Verify & Sign In';
         err.textContent = 'Network error. Please try again.';
         err.classList.remove('hidden');
-      }).verifyLoginOtp(uid, pass, otp, getDeviceToken(), trust);
+      }).verifyLoginOtp(uid, pass, otp, getDeviceToken(), trust, !!pendingForceSwitch);
     }
 
     function refreshPortal(showNotice = false) {
@@ -1333,12 +1377,12 @@
           if (showNotice) showToast('Data refreshed!', 'info');
         } else {
           showToast(res ? res.message : 'Session expired.', 'error');
-          logout();
+          logout(true);
         }
       }).withFailureHandler(() => {
         if (rBtn) { rBtn.disabled = false; rBtn.textContent = 'Refresh'; }
         showToast('Network error while refreshing.', 'error');
-      }).loginUser(creds.userId, creds.password, getDeviceToken());
+      }).loginUser(creds.userId, creds.password, getDeviceToken(), false, creds.sessionId || '', true);
     }
 
     function isCurrentManagerHubBlocked() {
@@ -1377,6 +1421,8 @@
       document.getElementById('addMasterSellerBtn').classList.toggle('hidden', u.role !== 'Super_Admin' && !isManager);
       document.getElementById('createStaffBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('showAllHubsBtn').classList.toggle('hidden', isManager);
+      const waBtn = document.getElementById('whatsappReportBtn');
+      if (waBtn) waBtn.classList.toggle('hidden', u.role === 'Staff');
 
       const nav = document.getElementById('navTabs');
       if (u.role === 'Super_Admin') {
@@ -1410,6 +1456,12 @@
         `;
       }
       renderAll();
+      startOtpPolling_();
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+      } catch (e) {}
     }
 
     function renderDateHistoryBar() {
@@ -2527,12 +2579,53 @@
         statsEl.classList.add('hidden');
       }
 
+      const pendingNewSellerTasks = (state.tasks || []).filter(t =>
+        t.date === activeDate && t.category === 'New Seller Today' && t.status !== 'Completed'
+      );
+      const newAccBar = document.getElementById('newAccountOpeningBar');
+      if (newAccBar) {
+        if (pendingNewSellerTasks.length > 0) {
+          newAccBar.classList.remove('hidden');
+          newAccBar.innerHTML = `
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="px-2 py-0.5 bg-white text-emerald-800 rounded-full font-extrabold">${pendingNewSellerTasks.length}</span>
+              <span>New Account Opening ${pendingNewSellerTasks.length === 1 ? 'Assignment' : 'Assignments'} Waiting! (${pendingNewSellerTasks.slice(0, 2).map(x => escapeHtml(x.shopName)).join(', ')}${pendingNewSellerTasks.length > 2 ? '...' : ''})</span>
+            </div>
+            <button type="button" onclick="toggleNewAccountOpeningFilter()" class="px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-900 rounded-lg text-xs font-extrabold shadow-sm">
+              ${window.onlyNewSellerFilter ? 'Show All Tasks' : 'Open Account Opening (' + pendingNewSellerTasks.length + ')'}
+            </button>
+          `;
+        } else {
+          window.onlyNewSellerFilter = false;
+          newAccBar.classList.add('hidden');
+        }
+      }
+
+      const otpReqTasks = pendingNewSellerTasks.filter(t => t.otpStatus === 'REQUESTED');
+      const otpBanner = document.getElementById('otpAlertBanner');
+      if (otpBanner) {
+        if (state.user.role !== 'Staff' && otpReqTasks.length > 0) {
+          otpBanner.classList.remove('hidden');
+          otpBanner.innerHTML = `
+            <div class="text-xs font-extrabold">
+              🔔 URGENT OTP REQUESTED! ${otpReqTasks.map(x => escapeHtml(x.shopName) + ' (' + escapeHtml(x.assignedStaff) + ')').join(', ')}
+            </div>
+            <button type="button" onclick="window.onlyNewSellerFilter = true; renderTasks();" class="px-3 py-1 bg-white text-red-700 rounded-lg text-xs font-extrabold">
+              Enter OTP Now
+            </button>
+          `;
+        } else {
+          otpBanner.classList.add('hidden');
+        }
+      }
+
       const list = state.tasks.filter(t => {
         const matchD = t.date === activeDate;
         const matchQ = (t.shopName + ' ' + t.assignedStaff + ' ' + t.taskType + ' ' + t.taskId + ' ' + t.hub + ' ' + (t.pinCode || '') + ' ' + (t.village || '')).toLowerCase().includes(q);
         const matchH = !hubF || t.hub === hubF;
         const matchS = !statusF || t.status === statusF;
-        return matchD && matchQ && matchH && matchS;
+        const matchNewOnly = !window.onlyNewSellerFilter || t.category === 'New Seller Today';
+        return matchD && matchQ && matchH && matchS && matchNewOnly;
       });
 
       const holdTasks = (state.tasks || []).filter(t => t.date === activeDate && t.status === 'Hold / Issue');
@@ -2618,19 +2711,59 @@
               : '');
 
         const newSellerDetailsGrid = isNewSeller ? `
-          <div class="p-2 bg-emerald-50/80 border border-emerald-200 rounded grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1 text-[11px] mt-1">
-            <p class="truncate"><strong>Owner:</strong> ${escapeHtml(t.ownerName || '-')}</p>
-            <p class="truncate"><strong>GST:</strong> ${escapeHtml(t.gst || '-')} ${t.gst ? `<button onclick="copyTaskField(${t.rowIndex}, 'gst', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
-            <p class="truncate"><strong>PAN:</strong> ${escapeHtml(t.pan || '-')}</p>
-            <p class="truncate"><strong>Aadhaar:</strong> ${escapeHtml(t.adhar || '-')}</p>
-            <p class="truncate"><strong>Bank A/C:</strong> ${escapeHtml(t.bankAccount || '-')} ${t.bankAccount ? `<button onclick="copyTaskField(${t.rowIndex}, 'bankAccount', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
-            <p class="truncate"><strong>IFSC:</strong> ${escapeHtml(t.ifscCode || '-')} ${t.ifscCode ? `<button onclick="copyTaskField(${t.rowIndex}, 'ifscCode', this)" class="ml-1 text-indigo-600 underline">Copy</button>` : ''}</p>
-            <p class="sm:col-span-2 flex items-center justify-between gap-1 pt-0.5 border-t border-emerald-200/70">
-              <span class="truncate"><strong>Design:</strong> ${escapeHtml(t.desigine || '-')}</span>
+          <div class="p-2 bg-emerald-50/80 border border-emerald-200 rounded space-y-1 text-[11px] mt-1">
+            <p class="break-words"><strong>Owner:</strong> ${escapeHtml(t.ownerName || '-')}</p>
+            <p class="flex items-start justify-between gap-1.5">
+              <span class="break-all"><strong>GST:</strong> ${escapeHtml(t.gst || '-')}</span>
+              ${t.gst ? `<button onclick="copyTaskField(${t.rowIndex}, 'gst', this)" class="text-indigo-600 underline font-semibold flex-shrink-0">Copy</button>` : ''}
+            </p>
+            <p class="break-all"><strong>PAN:</strong> ${escapeHtml(t.pan || '-')} | <strong>Aadhaar:</strong> ${escapeHtml(t.adhar || '-')}</p>
+            <p class="flex items-start justify-between gap-1.5">
+              <span class="break-all"><strong>Bank A/C:</strong> ${escapeHtml(t.bankAccount || '-')}</span>
+              ${t.bankAccount ? `<button onclick="copyTaskField(${t.rowIndex}, 'bankAccount', this)" class="text-indigo-600 underline font-semibold flex-shrink-0">Copy</button>` : ''}
+            </p>
+            <p class="flex items-start justify-between gap-1.5">
+              <span class="break-all"><strong>IFSC:</strong> ${escapeHtml(t.ifscCode || '-')}</span>
+              ${t.ifscCode ? `<button onclick="copyTaskField(${t.rowIndex}, 'ifscCode', this)" class="text-indigo-600 underline font-semibold flex-shrink-0">Copy</button>` : ''}
+            </p>
+            <p class="flex items-center justify-between gap-1 pt-0.5 border-t border-emerald-200/70">
+              <span class="break-words"><strong>Design:</strong> ${escapeHtml(t.desigine || '-')}</span>
               ${(t.designDetails || t.desigine) ? `<button type="button" onclick="openTaskDesignReadOnly(${t.rowIndex})" class="px-1.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold flex-shrink-0">View Designs</button>` : ''}
             </p>
           </div>
         ` : '';
+
+        const otpBoxHtml = (isNewSeller && !isDone) ? (
+          state.user.role === 'Staff' ? `
+            <div class="mt-1.5 p-2 rounded-lg border ${t.otpStatus === 'SENT' ? 'bg-emerald-50 border-emerald-300' : t.otpStatus === 'REQUESTED' ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'} space-y-1.5">
+              ${t.otpStatus === 'SENT' && t.otpValue ? `
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-emerald-900">OTP: <span class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-300">${escapeHtml(t.otpValue)}</span></span>
+                  <button type="button" onclick="copyText('${escapeHtml(t.otpValue)}', this)" class="px-2 py-0.5 bg-emerald-700 text-white rounded text-[10px] font-bold">Copy OTP</button>
+                </div>
+              ` : ''}
+              ${t.otpStatus === 'REQUESTED' ? `
+                <p class="text-[11px] font-bold text-amber-800">⏳ Waiting for Franchise OTP... (Gmail alert sent)</p>
+              ` : ''}
+              <div class="flex gap-1.5">
+                <input type="text" id="otpNote_${t.rowIndex}" placeholder="OTP Note (e.g. Meesho OTP)" class="flex-1 border rounded px-2 py-1 text-[11px] bg-white">
+                <button type="button" onclick="requestTaskOtpClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded text-[11px] font-bold whitespace-nowrap">${t.otpStatus === 'REQUESTED' ? 'Resend Alert' : 'Request OTP'}</button>
+              </div>
+            </div>
+          ` : `
+            ${(t.otpStatus === 'REQUESTED' || t.otpStatus === 'SENT') ? `
+              <div class="mt-1.5 p-2 rounded-lg border ${t.otpStatus === 'REQUESTED' ? 'bg-red-50 border-red-300' : 'bg-emerald-50 border-emerald-200'} space-y-1.5">
+                <p class="text-[11px] font-extrabold ${t.otpStatus === 'REQUESTED' ? 'text-red-800' : 'text-emerald-800'}">
+                  ${t.otpStatus === 'REQUESTED' ? '🔔 Staff Requested OTP!' + (t.otpNote ? ' (' + escapeHtml(t.otpNote) + ')' : '') : '✓ OTP Sent: ' + escapeHtml(t.otpValue || '')}
+                </p>
+                <div class="flex gap-1.5">
+                  <input type="text" id="otpSend_${t.rowIndex}" value="${t.otpStatus === 'SENT' ? escapeHtml(t.otpValue || '') : ''}" placeholder="Enter OTP" class="flex-1 border rounded px-2 py-1 text-xs font-mono bg-white">
+                  <button type="button" onclick="submitTaskOtpClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-indigo-700 hover:bg-indigo-800 text-white rounded text-[11px] font-bold">Send OTP</button>
+                </div>
+              </div>
+            ` : ''}
+          `
+        ) : '';
 
         return `
           <div class="bg-white p-3 rounded-xl border ${!isDuty && t.priority === 'Urgent' && !isDone ? 'border-red-300' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
@@ -2679,6 +2812,7 @@
                   ` : newSellerDetailsGrid
                 ) : ''}
                 ${t.remarks ? `<p class="text-[11px] text-amber-800 bg-amber-50 px-2 py-1 rounded"><strong>Remarks:</strong> ${escapeHtml(t.remarks)}</p>` : ''}
+                ${otpBoxHtml}
               </div>
             </div>
 
@@ -3304,9 +3438,12 @@
                   <h5 class="font-bold text-base text-slate-900">${escapeHtml(st.name)}</h5>
                   <p class="text-xs font-semibold ${st.role === 'Manager' ? 'text-amber-700' : 'text-indigo-700'}">${st.role === 'Manager' ? 'Manager (Work & Staff)' : 'Staff'} ${hubLabel ? '(' + escapeHtml(hubLabel) + ')' : ''}</p>
                 </div>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-600 text-white'}">
-                  ${isActive ? 'Active' : 'Locked'}
-                </span>
+                <div class="flex items-center gap-1.5">
+                  ${state.user.role === 'Super_Admin' && st.hasActiveSession ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-green-600 text-white">Online</span>' : ''}
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-600 text-white'}">
+                    ${isActive ? 'Active' : 'Locked'}
+                  </span>
+                </div>
               </div>
               <div class="text-xs space-y-1 text-slate-700">
                 <p><strong>Mobile:</strong> ${escapeHtml(st.mobile)}</p>
@@ -3316,10 +3453,11 @@
               </div>
             </div>
             ${state.user.role === 'Super_Admin' ? `
-              <div class="mt-3 pt-2 border-t flex gap-2">
+              <div class="mt-3 pt-2 border-t flex flex-wrap gap-1.5">
                 <button onclick="openAdminEditUserModalByRow(${st.rowIndex})" class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg">
-                  Edit Details / Lock Account
+                  Edit Details / Lock
                 </button>
+                ${st.hasActiveSession && st.userId ? `<button onclick="adminForceLogout('${escapeHtml(st.userId)}', '${escapeHtml(st.name)}', this)" class="px-2.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">Force Logout</button>` : ''}
                 <button onclick="handleDeleteStaff(${st.rowIndex}, this)" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg">
                   Delete
                 </button>
@@ -3350,7 +3488,10 @@
                 <h5 class="font-extrabold text-base text-slate-900">${escapeHtml(h.hubName)}</h5>
                 <p class="text-xs text-slate-500">${escapeHtml(h.hubId)}</p>
               </div>
-              <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${escapeHtml(h.status || 'Active')}</span>
+              <div class="flex items-center gap-1.5">
+                ${state.user.role === 'Super_Admin' && h.hasActiveSession ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-green-600 text-white">Online</span>' : ''}
+                <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${escapeHtml(h.status || 'Active')}</span>
+              </div>
             </div>
             <div class="text-xs space-y-1 text-slate-700">
               <p><strong>Owner:</strong> ${escapeHtml(h.ownerName || '-')}</p>
@@ -3361,8 +3502,9 @@
               <p><strong>Password:</strong> <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(h.password || '-')}</span></p>
             </div>
           </div>
-          <div class="mt-3 pt-2 border-t flex gap-2">
+          <div class="mt-3 pt-2 border-t flex flex-wrap gap-1.5">
             <button onclick="openHubModalByRow(${h.rowIndex})" class="flex-1 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg">Edit</button>
+            ${state.user.role === 'Super_Admin' && h.hasActiveSession && h.userId ? `<button onclick="adminForceLogout('${escapeHtml(h.userId)}', '${escapeHtml(h.hubName)}', this)" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">Force Logout</button>` : ''}
             <button onclick="handleDeleteHub(${h.rowIndex}, this)" class="flex-1 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg">Delete</button>
           </div>
         </div>
@@ -3528,9 +3670,16 @@
       if (gmailInp) gmailInp.required = (state.user.role !== 'Manager');
       if (document.getElementById('t_sellerSearch')) document.getElementById('t_sellerSearch').value = '';
 
-      ['t_gst', 't_pan', 't_adhar', 't_desigine', 't_bankAccount', 't_ifscCode'].forEach(id => {
+      ['t_gst', 't_pan', 't_adhar', 't_bankAccount', 't_ifscCode'].forEach(id => {
         document.getElementById(id).required = isNew;
       });
+      tNewDesignsList = [];
+      const catSel = document.getElementById('t_designCat');
+      if (catSel) {
+        const cats = (state.masterCategories && state.masterCategories.length > 0) ? state.masterCategories : ['BLOUSE', 'NIGHTY'];
+        catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+      renderNewSellerDesignChips_();
 
       const hubSel = document.getElementById('t_hub');
       if (state.user.role === 'Hub_Manager' || state.user.role === 'Franchise_Manager') {
@@ -3607,8 +3756,27 @@
       const btn = document.getElementById('submitTaskBtn');
       btn.disabled = true; btn.textContent = 'Assigning...';
 
+      const catVal = document.getElementById('t_category').value;
+      let builtDesigine = '';
+      let builtDesignDetails = '';
+      if (catVal === 'New Seller Today') {
+        const pendingCode = document.getElementById('t_designCode') ? document.getElementById('t_designCode').value.trim().toUpperCase() : '';
+        const pendingCols = document.getElementById('t_designColours') ? document.getElementById('t_designColours').value.trim().toUpperCase() : '';
+        const pendingCat = document.getElementById('t_designCat') ? document.getElementById('t_designCat').value.trim().toUpperCase() : 'BLOUSE';
+        if (pendingCode) {
+          addNewSellerDesignRow(true);
+        }
+        if (tNewDesignsList.length === 0) {
+          btn.disabled = false; btn.textContent = 'Assign Task';
+          showToast('Please select Category, enter Design Code & Colours.', 'error');
+          return;
+        }
+        builtDesignDetails = JSON.stringify(tNewDesignsList);
+        builtDesigine = summarizeDesignDetails(tNewDesignsList);
+      }
+
       const payload = {
-        category: document.getElementById('t_category').value,
+        category: catVal,
         hub: document.getElementById('t_hub').value,
         assignedStaff: document.getElementById('t_staff').value,
         shopName: document.getElementById('t_shopName').value,
@@ -3621,7 +3789,8 @@
         gst: document.getElementById('t_gst').value,
         pan: document.getElementById('t_pan').value,
         adhar: document.getElementById('t_adhar').value,
-        desigine: document.getElementById('t_desigine').value,
+        desigine: builtDesigine,
+        designDetails: builtDesignDetails,
         bankAccount: document.getElementById('t_bankAccount').value,
         ifscCode: document.getElementById('t_ifscCode').value,
         taskType: document.getElementById('t_taskType').value,
@@ -4413,10 +4582,328 @@ ${h}`;
       copyText(full, btn);
     }
 
-    function logout() {
+    // ==========================================
+    // NEW SELLER 3-STEP DESIGN BUILDER
+    // ==========================================
+    let tNewDesignsList = [];
+
+    function addNewSellerDesignRow(silent) {
+      const cat = (document.getElementById('t_designCat').value || 'BLOUSE').trim().toUpperCase();
+      const code = (document.getElementById('t_designCode').value || '').trim().toUpperCase();
+      const colRaw = (document.getElementById('t_designColours').value || '').trim().toUpperCase();
+      if (!code) {
+        if (!silent) showToast('Enter a Design Code (e.g. 101).', 'error');
+        return;
+      }
+      const cols = colRaw ? colRaw.split(/[,/]+/).map(x => x.trim()).filter(Boolean) : [];
+      let catObj = tNewDesignsList.find(c => c.category.toUpperCase() === cat);
+      if (!catObj) {
+        catObj = { category: cat, designs: [] };
+        tNewDesignsList.push(catObj);
+      }
+      let desObj = catObj.designs.find(d => d.code.toUpperCase() === code);
+      if (!desObj) {
+        catObj.designs.push({ code: code, colours: cols });
+      } else {
+        cols.forEach(cl => { if (desObj.colours.indexOf(cl) === -1) desObj.colours.push(cl); });
+      }
+      document.getElementById('t_designCode').value = '';
+      document.getElementById('t_designColours').value = '';
+      renderNewSellerDesignChips_();
+    }
+
+    function removeNewSellerDesignChip(catIdx, desIdx) {
+      if (!tNewDesignsList[catIdx]) return;
+      tNewDesignsList[catIdx].designs.splice(desIdx, 1);
+      if (tNewDesignsList[catIdx].designs.length === 0) tNewDesignsList.splice(catIdx, 1);
+      renderNewSellerDesignChips_();
+    }
+
+    function renderNewSellerDesignChips_() {
+      const wrap = document.getElementById('t_designChips');
+      if (!wrap) return;
+      if (tNewDesignsList.length === 0) {
+        wrap.innerHTML = '<span class="text-[11px] text-slate-400">Select Category, type Code & Colours, then click + Add (or Assign Task directly).</span>';
+        return;
+      }
+      const html = [];
+      tNewDesignsList.forEach((c, ci) => {
+        (c.designs || []).forEach((d, di) => {
+          html.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">${escapeHtml(c.category)} · ${escapeHtml(d.code)}${d.colours.length ? ' (' + escapeHtml(d.colours.join(', ')) + ')' : ''} <button type="button" onclick="removeNewSellerDesignChip(${ci}, ${di})" class="text-red-600 hover:text-red-800 font-extrabold">&times;</button></span>`);
+        });
+      });
+      wrap.innerHTML = html.join('');
+    }
+
+    function toggleNewAccountOpeningFilter() {
+      window.onlyNewSellerFilter = !window.onlyNewSellerFilter;
+      renderTasks();
+    }
+
+    // ==========================================
+    // LIVE OTP REQUEST, SOUND ALERT & POLLING
+    // ==========================================
+    let otpPollTimer = null;
+    let lastOtpAlertSig = '';
+
+    function playOtpAlertSound_() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.22, 0.44].forEach((delay, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = idx === 2 ? 980 : 780;
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + 0.18);
+        });
+      } catch (e) {}
+    }
+
+    function requestTaskOtpClient(rowIndex, btn) {
+      const t = (state.tasks || []).find(x => x.rowIndex === rowIndex);
+      const noteEl = document.getElementById('otpNote_' + rowIndex);
+      const note = noteEl ? noteEl.value.trim() : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      google.script.run.withSuccessHandler(res => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Request OTP'; }
+        if (res && res.success) {
+          applyPortalData(res.portalData);
+          showToast(res.emailSent ? 'OTP Alert sent to Franchise Gmail & Portal!' : 'OTP Alert sent to Portal!');
+        } else {
+          showToast(res ? res.message : 'Failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Request OTP'; }
+        showToast('Network error.', 'error');
+      }).requestTaskOtp(creds, { rowIndex: rowIndex, taskId: t ? t.taskId : '', note: note });
+    }
+
+    function submitTaskOtpClient(rowIndex, btn) {
+      const t = (state.tasks || []).find(x => x.rowIndex === rowIndex);
+      const inp = document.getElementById('otpSend_' + rowIndex);
+      const otp = inp ? inp.value.trim() : '';
+      if (!otp) { showToast('Please enter OTP first.', 'error'); return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      google.script.run.withSuccessHandler(res => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+        if (res && res.success) {
+          applyPortalData(res.portalData);
+          showToast('OTP sent to Staff!');
+        } else {
+          showToast(res ? res.message : 'Failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+        showToast('Network error.', 'error');
+      }).submitTaskOtp(creds, { rowIndex: rowIndex, taskId: t ? t.taskId : '', otp: otp });
+    }
+
+    let lastOtpReminderTs = 0;
+
+    function showDesktopNotification_(title, body) {
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body: body });
+        }
+      } catch (e) {}
+    }
+
+    function copyWhatsAppDailyReport() {
+      const targetDate = selectedDate || state.todayDate;
+      const dayTasks = (state.tasks || []).filter(t =>
+        t.date === targetDate &&
+        t.category !== 'Today Franchise Duty' &&
+        t.category !== 'Today Hub Assignment'
+      );
+      if (dayTasks.length === 0) {
+        showToast('No tasks found for ' + targetDate, 'info');
+        return;
+      }
+      const total = dayTasks.length;
+      const done = dayTasks.filter(t => t.status === 'Completed').length;
+      const pend = total - done;
+      const newAccTotal = dayTasks.filter(t => t.category === 'New Seller Today').length;
+      const newAccDone = dayTasks.filter(t => t.category === 'New Seller Today' && t.status === 'Completed').length;
+
+      const byStaff = {};
+      dayTasks.forEach(t => {
+        const st = (t.assignedStaff || 'Unassigned').trim();
+        if (!byStaff[st]) byStaff[st] = { total: 0, done: 0 };
+        byStaff[st].total++;
+        if (t.status === 'Completed') byStaff[st].done++;
+      });
+
+      const lines = [
+        `*A R ENTERPRISE — WORK REPORT (${targetDate})*`,
+        `Total Tasks: ${total} | Done: ${done} | Pending: ${pend}`,
+        `New Seller Accounts: ${newAccDone}/${newAccTotal}`,
+        ``,
+        `*Staff Breakdown:*`
+      ];
+      Object.keys(byStaff).sort().forEach(st => {
+        const s = byStaff[st];
+        lines.push(`• ${st}: ${s.done}/${s.total} Done (${s.total - s.done} Pending)`);
+      });
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('WhatsApp Daily Report copied!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('WhatsApp Daily Report copied!');
+      }
+    }
+
+    function adminForceLogout(targetUserId, displayName, btn) {
+      if (!confirm(`Force logout "${displayName}" (${targetUserId}) from their active browser/device?`)) return;
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          (state.staffList || []).forEach(s => { if (String(s.userId || '').toLowerCase() === String(targetUserId).toLowerCase()) s.hasActiveSession = false; });
+          (state.hubs || []).forEach(h => { if (String(h.userId || '').toLowerCase() === String(targetUserId).toLowerCase()) h.hasActiveSession = false; });
+          renderStaff();
+          renderHubsList();
+          showToast(`${displayName} logged out!`);
+        } else {
+          if (btn) { btn.disabled = false; btn.textContent = 'Force Logout'; }
+          showToast(res ? res.message : 'Failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Force Logout'; }
+        showToast('Network error.', 'error');
+      }).adminForceLogoutUser(creds, targetUserId);
+    }
+
+    function startOtpPolling_() {
+      if (otpPollTimer) clearInterval(otpPollTimer);
+      otpPollTimer = setInterval(() => {
+        if (!creds || !creds.userId || document.getElementById('portalSection').classList.contains('hidden')) return;
+        google.script.run.withSuccessHandler(res => {
+          if (!res) return;
+          if (res.sessionValid === false) {
+            showToast('Logged out: Your ID was logged in on another browser/device.', 'error');
+            logout(true);
+            return;
+          }
+          if (!res.success) return;
+
+          if (!res.unchanged && Array.isArray(res.todayTasks)) {
+            const oldById = {};
+            (state.tasks || []).forEach(t => { if (t.taskId) oldById[t.taskId] = t; });
+
+            let hasNewTask = false;
+            let hasNewAccountOpening = false;
+            let otpBeep = false;
+            let otpMsg = '';
+
+            res.todayTasks.forEach(nt => {
+              const prev = oldById[nt.taskId];
+              if (!prev) {
+                if (nt.status !== 'Completed') {
+                  hasNewTask = true;
+                  if (nt.category === 'New Seller Today') hasNewAccountOpening = true;
+                }
+              } else if (prev.otpStatus !== nt.otpStatus || prev.otpValue !== nt.otpValue) {
+                if (state.user.role !== 'Staff' && nt.otpStatus === 'REQUESTED') {
+                  otpBeep = true;
+                  otpMsg = 'URGENT: Staff Requested OTP for ' + (nt.shopName || 'New Seller') + '!';
+                }
+                if (state.user.role === 'Staff' && nt.otpStatus === 'SENT' && nt.otpValue) {
+                  otpBeep = true;
+                  otpMsg = 'OTP Received: ' + nt.otpValue + ' (' + (nt.shopName || 'Seller') + ')';
+                }
+              }
+            });
+
+            state.tasks = (state.tasks || []).filter(t => t.date !== state.todayDate).concat(res.todayTasks);
+            if (res.tasksVer) state.tasksVer = res.tasksVer;
+            renderTasks();
+            updateStats();
+
+            if (otpBeep) {
+              lastOtpReminderTs = Date.now();
+              playOtpAlertSound_();
+              showToast(otpMsg);
+              showDesktopNotification_('A R Enterprise - OTP Alert', otpMsg);
+            } else if (hasNewTask) {
+              playOtpAlertSound_();
+              const msg = hasNewAccountOpening ? 'URGENT: New Account Opening assigned!' : 'New task assigned!';
+              showToast(msg, 'info');
+              showDesktopNotification_('A R Enterprise - New Task', msg);
+            }
+            return;
+          }
+
+          // Repeating OTP reminder every ~18s while Franchise Manager/Admin has an unfulfilled OTP request
+          if (state.user && state.user.role !== 'Staff') {
+            const pendingOtp = (state.tasks || []).find(t =>
+              t.date === state.todayDate &&
+              t.category === 'New Seller Today' &&
+              t.status !== 'Completed' &&
+              t.otpStatus === 'REQUESTED'
+            );
+            if (pendingOtp && (Date.now() - lastOtpReminderTs >= 18000)) {
+              lastOtpReminderTs = Date.now();
+              playOtpAlertSound_();
+              const msg = 'Reminder: OTP still pending for ' + (pendingOtp.shopName || 'New Seller') + '!';
+              showToast(msg, 'error');
+              showDesktopNotification_('A R Enterprise - OTP Pending', msg);
+            }
+          }
+        }).pollOtpAlerts(creds, state.tasksVer || '');
+      }, 8000);
+    }
+
+    // ==========================================
+    // AUTO UPPERCASE FOR FORM FIELDS
+    // ==========================================
+    (function setupAutoUppercase_() {
+      const skipIds = new Set([
+        'loginUserId', 'loginPassword', 'loginOtpInput', 'gk_input',
+        't_gmail', 't_password', 's_gmail', 's_password', 'u_userId', 'u_password', 'u_gmail',
+        'h_userId', 'h_password', 'h_gmail', 'ad_userId', 'ad_password',
+        'cp_oldPass', 'cp_newPass', 'cp_confirmPass',
+        'sellerSearch', 'taskSearch', 't_sellerSearch', 'aiSeoHint',
+        'aiSeoOutTitle', 'aiSeoOutKeywords', 'aiSeoOutDesc', 'aiSeoOutHashtags'
+      ]);
+      document.addEventListener('input', function(e) {
+        const el = e.target;
+        if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+        const type = (el.type || '').toLowerCase();
+        if (type === 'password' || type === 'email' || type === 'file' || type === 'number' || type === 'date' || type === 'checkbox' || type === 'hidden') return;
+        const id = el.id || '';
+        if (skipIds.has(id) || /gmail|email|pass|userid|search|otp|hint/i.test(id)) return;
+        const val = el.value;
+        const up = val.toUpperCase();
+        if (val !== up) {
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          el.value = up;
+          try { if (start !== null && end !== null) el.setSelectionRange(start, end); } catch (err) {}
+        }
+      });
+    })();
+
+    function logout(skipServerClear = false) {
+      if (otpPollTimer) { clearInterval(otpPollTimer); otpPollTimer = null; }
+      if (!skipServerClear && creds && creds.userId && creds.sessionId) {
+        try { google.script.run.logoutUserSession(creds, creds.sessionId); } catch (e) {}
+      }
       clearSession();
       catState = { rootId: '', currentFolderId: '', breadcrumbs: [], folders: [], files: [], loaded: false, previewIdx: -1, cache: {} };
-      creds = { userId: '', password: '' };
+      creds = { userId: '', password: '', sessionId: '' };
       document.getElementById('portalSection').classList.add('hidden');
       document.getElementById('loginSection').classList.remove('hidden');
       document.getElementById('loginPassword').value = '';
