@@ -1013,9 +1013,12 @@
             <option value="Urgent">Urgent</option>
           </select>
         </div>
-        <div class="md:col-span-2 flex justify-end gap-2 mt-3 pt-3 border-t">
+        <div class="md:col-span-2 flex items-center justify-between gap-2 mt-3 pt-3 border-t">
+          <span class="text-[10px] text-slate-400 font-mono">v2.6</span>
+          <div class="flex gap-2">
           <button type="button" onclick="closeModal('taskModal')" class="px-4 py-2 bg-slate-200 rounded-lg">Cancel</button>
           <button type="submit" id="submitTaskBtn" class="px-5 py-2 bg-indigo-700 text-white font-semibold rounded-lg">Assign Task</button>
+          </div>
         </div>
       </form>
     </div>
@@ -1109,13 +1112,18 @@
                 if (typeof failureHandler === 'function') failureHandler(new Error(msg));
                 return;
               }
+              const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+              const timeoutMs = (prop === 'generateProductSeo' || prop === 'uploadCatalogFile') ? 55000 : 25000;
+              const timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
               fetch(APPS_SCRIPT_URL, {
                 method: 'POST',
                 redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: prop, args: args })
+                body: JSON.stringify({ action: prop, args: args }),
+                signal: controller ? controller.signal : undefined
               })
               .then(function (r) {
+                if (timer) clearTimeout(timer);
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.json();
               })
@@ -1124,6 +1132,8 @@
                 if (typeof successHandler === 'function') successHandler(data);
               })
               .catch(function (err) {
+                if (timer) clearTimeout(timer);
+                if (err && err.name === 'AbortError') err = new Error('Request timed out. Please try again.');
                 if (typeof failureHandler === 'function') failureHandler(err);
               });
             };
@@ -3769,6 +3779,7 @@
       e.preventDefault();
       const btn = document.getElementById('submitTaskBtn');
       btn.disabled = true; btn.textContent = 'Assigning...';
+      try {
 
       const catVal = document.getElementById('t_category').value;
       let builtDesigine = '';
@@ -3829,10 +3840,14 @@
         } else {
           showToast(res ? res.message : 'Failed.', 'error');
         }
-      }).withFailureHandler(() => {
+      }).withFailureHandler(err => {
         btn.disabled = false; btn.textContent = 'Assign Task';
-        showToast('Network error.', 'error');
+        showToast((err && err.message) ? err.message : 'Network error.', 'error');
       }).assignTask(creds, payload);
+      } catch (jsErr) {
+        btn.disabled = false; btn.textContent = 'Assign Task';
+        showToast('Form Error: ' + (jsErr && jsErr.message ? jsErr.message : jsErr), 'error');
+      }
     }
 
     function openCreateUserModal() {
@@ -4623,9 +4638,9 @@ ${h}`;
         catObj = { category: cat, designs: [] };
         tNewDesignsList.push(catObj);
       }
-      let desObj = catObj.designs.find(d => d.code.toUpperCase() === code);
+      let desObj = catObj.designs.find(d => String(d.name || d.code || '').toUpperCase() === code);
       if (!desObj) {
-        catObj.designs.push({ code: code, colours: cols });
+        catObj.designs.push({ name: code, colours: cols });
       } else {
         cols.forEach(cl => { if (desObj.colours.indexOf(cl) === -1) desObj.colours.push(cl); });
       }
@@ -4651,10 +4666,34 @@ ${h}`;
       const html = [];
       tNewDesignsList.forEach((c, ci) => {
         (c.designs || []).forEach((d, di) => {
-          html.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">${escapeHtml(c.category)} · ${escapeHtml(d.code)}${d.colours.length ? ' (' + escapeHtml(d.colours.join(', ')) + ')' : ''} <button type="button" onclick="removeNewSellerDesignChip(${ci}, ${di})" class="text-red-600 hover:text-red-800 font-extrabold">&times;</button></span>`);
+          const dCode = String(d.name || d.code || '').trim();
+          html.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">${escapeHtml(c.category)} · ${escapeHtml(dCode)}${d.colours.length ? ' (' + escapeHtml(d.colours.join(', ')) + ')' : ''} <button type="button" onclick="removeNewSellerDesignChip(${ci}, ${di})" class="text-red-600 hover:text-red-800 font-extrabold">&times;</button></span>`);
         });
       });
       wrap.innerHTML = html.join('');
+    }
+
+    function summarizeDesignDetails(designArr) {
+      if (!Array.isArray(designArr) || designArr.length === 0) return '';
+      const parts = [];
+      designArr.forEach(cat => {
+        const catName = String(cat.category || '').trim();
+        const dNames = (cat.designs || [])
+          .map(d => {
+            const dn = String(d.name || d.code || '').trim();
+            const cols = Array.isArray(d.colours) && d.colours.length ? ' [' + d.colours.join(', ') + ']' : '';
+            return dn ? (dn + cols) : '';
+          })
+          .filter(Boolean);
+        if (catName && dNames.length > 0) {
+          parts.push(`${catName} (${dNames.join(', ')})`);
+        } else if (catName) {
+          parts.push(catName);
+        } else if (dNames.length > 0) {
+          parts.push(dNames.join(', '));
+        }
+      });
+      return parts.join(' | ');
     }
 
     function toggleNewAccountOpeningFilter() {
