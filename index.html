@@ -3616,7 +3616,14 @@
       google.script.run.withSuccessHandler(res => {
         if (btn) { btn.disabled = false; btn.textContent = 'Move'; }
         if (res && res.success) {
-          applyPortalData(res.portalData);
+          if (res.assignedStaff) {
+            if (t) t.assignedStaff = res.assignedStaff;
+            if (res.tasksVer) state.tasksVer = res.tasksVer;
+            renderTasks();
+            updateStats();
+          } else if (res.portalData) {
+            applyPortalData(res.portalData);
+          }
           showToast('Task moved to ' + sel.value);
         } else {
           showToast(res ? res.message : 'Failed.', 'error');
@@ -3638,7 +3645,14 @@
       google.script.run.withSuccessHandler(res => {
         if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
         if (res && res.success) {
-          applyPortalData(res.portalData);
+          if (res.portalData) {
+            applyPortalData(res.portalData);
+          } else {
+            state.tasks = (state.tasks || []).filter(x => !(x.rowIndex === rowIndex && (!t || x.taskId === t.taskId)));
+            if (res.tasksVer) state.tasksVer = res.tasksVer;
+            renderTasks();
+            updateStats();
+          }
           showToast('Task deleted.');
         } else {
           showToast(res ? res.message : 'Failed.', 'error');
@@ -3802,7 +3816,15 @@
         if (res && res.success) {
           document.getElementById('taskForm').reset();
           closeModal('taskModal');
-          applyPortalData(res.portalData);
+          if (res.task) {
+            state.tasks = state.tasks || [];
+            state.tasks.push(res.task);
+            if (res.tasksVer) state.tasksVer = res.tasksVer;
+            renderTasks();
+            updateStats();
+          } else if (res.portalData) {
+            applyPortalData(res.portalData);
+          }
           showToast('Task assigned successfully!');
         } else {
           showToast(res ? res.message : 'Failed.', 'error');
@@ -4674,7 +4696,17 @@ ${h}`;
       google.script.run.withSuccessHandler(res => {
         if (btn) { btn.disabled = false; btn.textContent = 'Request OTP'; }
         if (res && res.success) {
-          applyPortalData(res.portalData);
+          if (res.portalData) {
+            applyPortalData(res.portalData);
+          } else {
+            if (t) {
+              t.otpStatus = res.otpStatus || 'REQUESTED';
+              t.otpValue = res.otpValue || '';
+              t.otpNote = res.otpNote || note;
+            }
+            if (res.tasksVer) state.tasksVer = res.tasksVer;
+            renderTasks();
+          }
           showToast(res.emailSent ? 'OTP Alert sent to Franchise Gmail & Portal!' : 'OTP Alert sent to Portal!');
         } else {
           showToast(res ? res.message : 'Failed.', 'error');
@@ -4694,7 +4726,16 @@ ${h}`;
       google.script.run.withSuccessHandler(res => {
         if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
         if (res && res.success) {
-          applyPortalData(res.portalData);
+          if (res.portalData) {
+            applyPortalData(res.portalData);
+          } else {
+            if (t) {
+              t.otpStatus = res.otpStatus || 'SENT';
+              t.otpValue = res.otpValue || otp;
+            }
+            if (res.tasksVer) state.tasksVer = res.tasksVer;
+            renderTasks();
+          }
           showToast('OTP sent to Staff!');
         } else {
           showToast(res ? res.message : 'Failed.', 'error');
