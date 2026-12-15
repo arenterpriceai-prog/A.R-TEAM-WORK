@@ -84,7 +84,7 @@
         </div>
         <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
           <input type="checkbox" id="trustDeviceCb" checked class="w-4 h-4 accent-indigo-600">
-          Remember ONLY this device (other devices will require OTP)
+          Remember this device (max 2 devices allowed; 3rd device requires OTP)
         </label>
         <p id="otpError" class="text-red-600 text-sm font-semibold hidden"></p>
         <button type="submit" id="verifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">
@@ -114,7 +114,7 @@
         </div>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        This ID is already signed in on another browser or device. Continuing here will <strong>log out the previous session</strong> and verify your identity via Gmail OTP (for Admin / Manager).
+        This ID is already signed in on 2 browsers or devices. Continuing here will <strong>log out the oldest session</strong> and verify your identity via Gmail OTP (for Admin / Manager).
       </p>
       <div class="flex items-center justify-end gap-2 pt-2">
         <button type="button" onclick="resolveSessionConflict(false)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition">Cancel</button>
@@ -376,6 +376,43 @@
             <thead id="sellersTableHead" class="bg-slate-800 text-white sticky top-0 z-10"></thead>
             <tbody id="sellersTableBody" class="divide-y divide-slate-200"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- TAB 2B: LAST 7 DAYS NEW ACCOUNTS (ADMIN & MANAGER) -->
+      <div id="tab_newAccounts" class="tab-view hidden">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Last 7 Days New Accounts</h2>
+              <p class="text-xs text-slate-500">New accounts opened in the last 7 days. Click <strong>Move to Old Sellers</strong> once work is done to move them to the regular list.</p>
+            </div>
+            <span id="newAccountsCountBadge" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg">0 New Accounts</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <div id="newAccountsDateBar" class="flex flex-wrap items-center gap-1.5"></div>
+            <select id="newAccountsHubFilter" onchange="renderNewAccountsTab()" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold ml-auto">
+              <option value="">All Franchises</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-white uppercase text-[11px]">
+                <tr>
+                  <th class="p-2.5 border-r border-slate-600">SL</th>
+                  <th class="p-2.5 border-r border-slate-600">OPEN DATE</th>
+                  <th class="p-2.5 border-r border-slate-600">SHOP NAME</th>
+                  <th class="p-2.5 border-r border-slate-600">OWNER</th>
+                  <th class="p-2.5 border-r border-slate-600">FRANCHISE</th>
+                  <th class="p-2.5 border-r border-slate-600">MOBILE</th>
+                  <th class="p-2.5 border-r border-slate-600">PACK</th>
+                  <th class="p-2.5 border-r border-slate-600">LAST WORK DATE</th>
+                  <th class="p-2.5">ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="newAccountsTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -1054,7 +1091,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.15</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.19</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1491,6 +1528,7 @@
         nav.innerHTML = `
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Sellers Master (${state.sellers.length})</button>
+          <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_hubs" onclick="switchTab('hubs')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchises</button>
@@ -1500,6 +1538,7 @@
         nav.innerHTML = `
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Work List (${state.sellers.length})</button>
+          <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
@@ -1648,6 +1687,7 @@
       }
       if (tabName === 'tasks') renderTasks();
       else if (tabName === 'sellers') renderSellers();
+      else if (tabName === 'newAccounts') renderNewAccountsTab();
       else if (tabName === 'staff') renderStaff();
       else if (tabName === 'hubs') renderHubsList();
     }
@@ -1668,6 +1708,7 @@
       updatePackExpiryBanner();
       renderTasks();
       renderSellers();
+      renderNewAccountsTab();
       renderStaff();
       renderHubsList();
     }
@@ -2249,6 +2290,10 @@
       const navSellers = document.getElementById('nav_sellers');
       if (navSellers) {
         navSellers.textContent = (state.user.role === 'Super_Admin' ? 'Sellers Master' : (state.user.role === 'Manager' ? 'Work List' : 'Franchise Sellers')) + ` (${state.sellers.length})`;
+      }
+      const navNewAcc = document.getElementById('nav_newAccounts');
+      if (navNewAcc) {
+        navNewAcc.textContent = `Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})`;
       }
     }
 
@@ -2943,6 +2988,146 @@
     }
 
 
+
+    function parsePortalDateMs_(str) {
+      const s = String(str || '').trim();
+      if (!s) return NaN;
+      let m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+      m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+      const parsed = Date.parse(s);
+      if (!isNaN(parsed)) {
+        const d = new Date(parsed);
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      }
+      return NaN;
+    }
+
+    function matchNewSellerFilter_(s, lastWorkF) {
+      if (lastWorkF !== 'NEW_NO_WORK' && lastWorkF !== 'NEW_3PLUS_NO_WORK') return null;
+      const hasWork = String(s.lastWorkDate || '').trim() !== '';
+      if (hasWork) return false;
+      if (lastWorkF === 'NEW_NO_WORK') return true;
+      const todayMs = parsePortalDateMs_(state.todayDate) || new Date().setHours(0, 0, 0, 0);
+      const startMs = parsePortalDateMs_(s.startingDate || s.accountOpen);
+      if (isNaN(startMs)) return false;
+      const ageDays = Math.floor((todayMs - startMs) / 86400000);
+      return ageDays >= 3;
+    }
+
+
+    window.selectedNewAccDate = '';
+
+    function getLast7DaysNewAccountsList() {
+      const validDates = new Set((state.last7Days || []).map(d => String(d.dateStr || '').trim()));
+      const todayMs = parsePortalDateMs_(state.todayDate) || new Date().setHours(0, 0, 0, 0);
+      return (state.sellers || []).filter(s => {
+        if (String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF') return false;
+        if (String(s.newQueueStatus || '').toUpperCase() === 'MOVED') return false;
+        const openStr = String(s.startingDate || s.accountOpen || '').trim();
+        if (!openStr) return false;
+        if (validDates.has(openStr)) return true;
+        const openMs = parsePortalDateMs_(openStr);
+        if (isNaN(openMs)) return false;
+        const diff = Math.floor((todayMs - openMs) / 86400000);
+        return diff >= 0 && diff <= 6;
+      });
+    }
+
+    function selectNewAccDate(dateStr) {
+      window.selectedNewAccDate = dateStr || '';
+      renderNewAccountsTab();
+    }
+
+    function renderNewAccountsTab() {
+      const tbody = document.getElementById('newAccountsTableBody');
+      if (!tbody || !state.user) return;
+      if (state.user.role !== 'Super_Admin' && state.user.role !== 'Manager') return;
+
+      const hubSel = document.getElementById('newAccountsHubFilter');
+      if (hubSel) {
+        const curH = hubSel.value;
+        hubSel.innerHTML = '<option value="">All Franchises</option>' + (state.hubs || []).map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.value = curH;
+      }
+
+      const dateBar = document.getElementById('newAccountsDateBar');
+      if (dateBar) {
+        const days = state.last7Days || [];
+        dateBar.innerHTML = `<button type="button" onclick="selectNewAccDate('')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${!window.selectedNewAccDate ? 'bg-indigo-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">All 7 Days</button>` +
+          days.map(d => `<button type="button" onclick="selectNewAccDate('${escapeHtml(d.dateStr)}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${window.selectedNewAccDate === d.dateStr ? 'bg-indigo-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">${escapeHtml(d.label)}</button>`).join('');
+      }
+
+      const allNew = getLast7DaysNewAccountsList();
+      const hubF = hubSel ? hubSel.value : '';
+      const filtered = allNew.filter(s => {
+        const openStr = String(s.startingDate || s.accountOpen || '').trim();
+        const matchD = !window.selectedNewAccDate || openStr === window.selectedNewAccDate;
+        const matchH = !hubF || String(s.hub || '').trim().toUpperCase() === String(hubF).trim().toUpperCase();
+        return matchD && matchH;
+      }).sort((a, b) => {
+        const ta = parsePortalDateMs_(a.startingDate || a.accountOpen) || 0;
+        const tb = parsePortalDateMs_(b.startingDate || b.accountOpen) || 0;
+        return tb - ta;
+      });
+
+      const badge = document.getElementById('newAccountsCountBadge');
+      if (badge) badge.textContent = `${filtered.length} New Account${filtered.length === 1 ? '' : 's'}`;
+      const navNewAcc = document.getElementById('nav_newAccounts');
+      if (navNewAcc) navNewAcc.textContent = `Last 7 Days New Accounts (${allNew.length})`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-500">No pending new accounts found for this filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const openStr = String(s.startingDate || s.accountOpen || '-');
+        return `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-indigo-50">
+            <td class="p-2.5 border-r font-bold text-slate-700">${idx + 1}</td>
+            <td class="p-2.5 border-r font-semibold text-indigo-800 whitespace-nowrap">${escapeHtml(openStr)}</td>
+            <td class="p-2.5 border-r font-bold text-slate-900">${escapeHtml(s.shopName || '-')}</td>
+            <td class="p-2.5 border-r">${escapeHtml(s.owner || '-')}</td>
+            <td class="p-2.5 border-r"><span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">${escapeHtml(s.hub || '-')}</span></td>
+            <td class="p-2.5 border-r font-mono">${escapeHtml(s.mobile || '-')}</td>
+            <td class="p-2.5 border-r font-bold text-indigo-700">${escapeHtml(s.pack || '-')}</td>
+            <td class="p-2.5 border-r font-semibold ${s.lastWorkDate ? 'text-emerald-700' : 'text-amber-700'}">${escapeHtml(s.lastWorkDate || 'No Work Yet')}</td>
+            <td class="p-2.5">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openTaskModalForSeller(${s.rowIndex})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold whitespace-nowrap">Assign Work</button>
+                <button type="button" onclick="moveNewSellerToOldClient(${s.rowIndex}, this)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded text-[11px] font-bold whitespace-nowrap">Move to Old Sellers</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function moveNewSellerToOldClient(rowIndex, btn) {
+      const s = (state.sellers || []).find(x => x.rowIndex === rowIndex);
+      if (!s) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Moving...'; }
+      google.script.run.withSuccessHandler(res => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Move to Old Sellers'; }
+        if (res && res.success) {
+          s.newQueueStatus = 'MOVED';
+          renderNewAccountsTab();
+          showToast(s.shopName + ' moved to Old Sellers list!');
+        } else {
+          showToast(res ? res.message : 'Failed to move.', 'error');
+        }
+      }).withFailureHandler(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Move to Old Sellers'; }
+        showToast('Network error.', 'error');
+      }).moveNewSellerToOld(creds, {
+        rowIndex: s.rowIndex,
+        shopName: s.shopName,
+        mobile: s.mobile
+      });
+    }
+
     function updatePackExpiryBanner() {
       const banner = document.getElementById('packExpiryBanner');
       if (!banner || !state.user) return;
@@ -3475,10 +3660,11 @@
         const matchPack = matchExtraFilter(s.pack, packF);
         const matchExp = !expF || getExpiryInfo(s.expDate).status === expF;
         const isOff = String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF';
-        const isPendingWorkFilter = (lastWorkF === 'NEVER' || lastWorkF === 'NOT_TODAY' || lastWorkF === '3PLUS' || lastWorkF === '7PLUS' || lastWorkF === '30PLUS');
+        const isPendingWorkFilter = (lastWorkF === 'NEVER' || lastWorkF === 'NOT_TODAY' || lastWorkF === '3PLUS' || lastWorkF === '7PLUS' || lastWorkF === '30PLUS' || lastWorkF === 'NEW_NO_WORK' || lastWorkF === 'NEW_3PLUS_NO_WORK');
         if (isPendingWorkFilter && isOff) return false;
         const matchWorkStat = !workStatF || (workStatF === 'OFF' ? isOff : !isOff);
-        const matchLastWork = matchLastWorkDate(s.lastWorkDate, lastWorkF);
+        const newSellerMatch = matchNewSellerFilter_(s, lastWorkF);
+        const matchLastWork = (newSellerMatch !== null) ? newSellerMatch : matchLastWorkDate(s.lastWorkDate, lastWorkF);
         const matchAcc = matchExtraFilter(s.accountOpen, accOpenF);
         const matchStart = matchExtraFilter(s.startingDate, startDateF);
         return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart;
@@ -4174,6 +4360,7 @@
         pool = pool.filter(s => s.hub === selectedHub);
       }
 
+      pool = pool.filter(s => String(s.workStatus || 'ACTIVE').toUpperCase() !== 'OFF');
       sellerSel.innerHTML = `<option value="">${q ? `-- ${pool.length} Match(es) --` : '-- Select Shop --'}</option>` +
         pool.map(s => `<option value="${s.rowIndex}">${escapeHtml(s.shopName)} [${escapeHtml(s.hub)}] (${escapeHtml(s.mobile || '-')})</option>`).join('');
     }
