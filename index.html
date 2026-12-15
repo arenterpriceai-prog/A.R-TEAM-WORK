@@ -1023,7 +1023,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.8</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.10</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1606,6 +1606,10 @@
         activeBtn.classList.remove('bg-white', 'border', 'text-slate-800');
         activeBtn.classList.add('bg-indigo-700', 'text-white');
       }
+      if (tabName === 'tasks') renderTasks();
+      else if (tabName === 'sellers') renderSellers();
+      else if (tabName === 'staff') renderStaff();
+      else if (tabName === 'hubs') renderHubsList();
     }
 
     function renderAll() {
@@ -2644,7 +2648,7 @@
       const list = state.tasks.filter(t => {
         const matchD = t.date === activeDate;
         const matchQ = (t.shopName + ' ' + t.assignedStaff + ' ' + t.taskType + ' ' + t.taskId + ' ' + t.hub + ' ' + (t.pinCode || '') + ' ' + (t.village || '')).toLowerCase().includes(q);
-        const matchH = !hubF || t.hub === hubF;
+        const matchH = !hubF || String(t.hub || '').trim().toUpperCase() === String(hubF).trim().toUpperCase();
         const matchS = !statusF || t.status === statusF;
         const matchNewOnly = !window.onlyNewSellerFilter || t.category === 'New Seller Today';
         return matchD && matchQ && matchH && matchS && matchNewOnly;
@@ -2676,6 +2680,7 @@
 
       const wlBar = document.getElementById('staffWorkloadBar');
       const canManageTasks = (state.user.role === 'Super_Admin' || state.user.role === 'Manager');
+      const isManager = (state.user.role === 'Hub_Manager' || state.user.role === 'Franchise_Manager');
       if (wlBar) {
         if (canManageTasks) {
           const staffCounts = {};
@@ -3206,6 +3211,7 @@
     }
 
     function toggleSellerWorkStatusClient(rowIndex, btn) {
+      if (!state.user || state.user.role !== 'Super_Admin') return;
       const s = (state.sellers || []).find(x => x.rowIndex === rowIndex);
       if (!s) return;
       const nextStatus = String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'ACTIVE' : 'OFF';
@@ -3259,7 +3265,7 @@
           (s.designDetails || '') + ' ' + (s.lastWorkDate || '')
         ).toLowerCase();
         const matchQ = searchBlob.includes(q);
-        const matchH = !hubF || s.hub === hubF;
+        const matchH = !hubF || String(s.hub || '').trim().toUpperCase() === String(hubF).trim().toUpperCase();
         const matchPack = matchExtraFilter(s.pack, packF);
         const matchExp = !expF || getExpiryInfo(s.expDate).status === expF;
         const isOff = String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF';
@@ -3392,7 +3398,7 @@
             <td class="p-2 border-r font-semibold text-slate-900">
               <div class="flex items-center justify-between gap-2">
                 <span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>
-                <button type="button" onclick="toggleSellerWorkStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'}">${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'OFF' : 'ON'}</button>
+                ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 bg-red-100 text-red-700 border border-red-300">OFF</span>' : ''}
               </div>
             </td>
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
@@ -3442,7 +3448,7 @@
             <td class="p-2 border-r font-semibold text-slate-900">
               <div class="flex items-center justify-between gap-2">
                 <span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>
-                <button type="button" onclick="toggleSellerWorkStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'}">${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'OFF' : 'ON'}</button>
+                ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 bg-red-100 text-red-700 border border-red-300">OFF</span>' : ''}
               </div>
             </td>
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
@@ -3467,7 +3473,7 @@
             <td class="p-2 border-r font-mono">${escapeHtml(s.password || '-')}</td>
             <td class="p-2 border-r font-semibold ${s.lastWorkDate ? 'text-emerald-700' : 'text-slate-400'}">${escapeHtml(s.lastWorkDate || '-')}</td>
             <td class="p-2 border-r">${(() => {
-              const done = (state.tasks || []).find(t =>
+              const done = (state.tasks || []).slice().reverse().find(t =>
                 t.status === 'Completed' &&
                 String(t.shopName || '').trim().toLowerCase() === String(s.shopName || '').trim().toLowerCase() &&
                 String(t.hub || '').trim().toUpperCase() === String(s.hub || '').trim().toUpperCase()
