@@ -951,6 +951,8 @@
       </div>
       <form id="taskForm" onsubmit="submitTaskForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
         <input type="hidden" id="t_category">
+        <input type="hidden" id="t_editRowIndex">
+        <input type="hidden" id="t_editTaskId">
         <div>
           <label class="font-semibold">Franchise *</label>
           <select id="t_hub" required onchange="onTaskHubChange()" class="w-full border p-2 rounded mt-1 bg-white"></select>
@@ -1013,11 +1015,15 @@
             <option value="Urgent">Urgent</option>
           </select>
         </div>
-        <div class="md:col-span-2 flex items-center justify-between gap-2 mt-3 pt-3 border-t">
-          <span class="text-[10px] text-slate-400 font-mono">v2.6</span>
+        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-slate-400 font-mono">v2.7</span>
+            <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
+            <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
+          </div>
           <div class="flex gap-2">
-          <button type="button" onclick="closeModal('taskModal')" class="px-4 py-2 bg-slate-200 rounded-lg">Cancel</button>
-          <button type="submit" id="submitTaskBtn" class="px-5 py-2 bg-indigo-700 text-white font-semibold rounded-lg">Assign Task</button>
+            <button type="button" onclick="closeModal('taskModal')" class="px-4 py-2 bg-slate-200 rounded-lg">Cancel</button>
+            <button type="submit" id="submitTaskBtn" class="px-5 py-2 bg-indigo-700 text-white font-semibold rounded-lg">Assign Task</button>
           </div>
         </div>
       </form>
@@ -2852,16 +2858,21 @@
                 </div>
               `
             ) : (canManageTasks ? `
-              <div class="mt-2 pt-1.5 border-t flex items-center gap-1.5">
+              <div class="mt-2 pt-1.5 border-t flex flex-wrap items-center gap-1.5">
                 ${!isDone ? `
                   <select id="reassign_${t.rowIndex}" class="border border-slate-300 rounded px-2 py-1 text-[11px] bg-white flex-1 min-w-0">
                     ${activeStaffOptions.map(n => `<option value="${escapeHtml(n)}" ${n === t.assignedStaff ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
                   </select>
                   <button type="button" onclick="reassignTaskStaffClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded text-[11px] font-semibold">Move</button>
                 ` : '<span class="flex-1"></span>'}
+                ${!isDuty ? `<button type="button" onclick="openEditTaskModal(${t.rowIndex})" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>` : ''}
                 <button type="button" onclick="deleteTaskRecordClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Delete</button>
               </div>
-            ` : '')}
+            ` : (isManager && !isDone && !isDuty ? `
+              <div class="mt-2 pt-1.5 border-t flex justify-end">
+                <button type="button" onclick="openEditTaskModal(${t.rowIndex})" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit Details</button>
+              </div>
+            ` : ''))}
           </div>
         `;
       }).join('');
@@ -3676,18 +3687,102 @@
       });
     }
 
-    function openTaskModal(category) {
-      if (isCurrentManagerHubBlocked()) {
-        showToast('No staff assigned to your franchise today (None).', 'error');
-        return;
+    function getTaskDraftKey_(category) {
+      const uid = (creds && creds.userId) ? String(creds.userId).trim().toLowerCase() : 'user';
+      return 'ar_task_draft_v1_' + uid + '_' + String(category || 'Regular Task');
+    }
+
+    function saveTaskDraft() {
+      const cat = document.getElementById('t_category').value || 'Regular Task';
+      const draft = {
+        hub: document.getElementById('t_hub').value,
+        assignedStaff: document.getElementById('t_staff').value,
+        shopName: document.getElementById('t_shopName').value,
+        ownerName: document.getElementById('t_ownerName').value,
+        mobile: document.getElementById('t_mobile').value,
+        gmail: document.getElementById('t_gmail').value,
+        pinCode: document.getElementById('t_pinCode').value,
+        village: document.getElementById('t_village').value,
+        password: document.getElementById('t_password').value,
+        gst: document.getElementById('t_gst').value,
+        pan: document.getElementById('t_pan').value,
+        adhar: document.getElementById('t_adhar').value,
+        bankAccount: document.getElementById('t_bankAccount').value,
+        ifscCode: document.getElementById('t_ifscCode').value,
+        taskType: document.getElementById('t_taskType').value,
+        priority: document.getElementById('t_priority').value,
+        designCat: document.getElementById('t_designCat') ? document.getElementById('t_designCat').value : '',
+        designCode: document.getElementById('t_designCode') ? document.getElementById('t_designCode').value : '',
+        designColours: document.getElementById('t_designColours') ? document.getElementById('t_designColours').value : '',
+        designs: tNewDesignsList || []
+      };
+      try {
+        localStorage.setItem(getTaskDraftKey_(cat), JSON.stringify(draft));
+        closeModal('taskModal');
+        showToast('Draft saved! Re-open the form anytime to continue.');
+      } catch (e) {
+        showToast('Could not save draft.', 'error');
       }
+    }
+
+    function clearTaskDraft(resetForm) {
+      const cat = document.getElementById('t_category').value || 'Regular Task';
+      try { localStorage.removeItem(getTaskDraftKey_(cat)); } catch (e) {}
+      const clrBtn = document.getElementById('clearTaskDraftBtn');
+      if (clrBtn) clrBtn.classList.add('hidden');
+      if (resetForm) {
+        openTaskModal(cat);
+        showToast('Draft cleared.', 'info');
+      }
+    }
+
+    function applyTaskDraftIfPresent_(category) {
+      try {
+        const raw = localStorage.getItem(getTaskDraftKey_(category));
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d) return false;
+        if (d.hub) {
+          document.getElementById('t_hub').value = d.hub;
+          onTaskHubChange();
+        }
+        if (d.assignedStaff) document.getElementById('t_staff').value = d.assignedStaff;
+        document.getElementById('t_shopName').value = d.shopName || '';
+        document.getElementById('t_ownerName').value = d.ownerName || '';
+        document.getElementById('t_mobile').value = d.mobile || '';
+        document.getElementById('t_gmail').value = d.gmail || '';
+        document.getElementById('t_pinCode').value = d.pinCode || '';
+        document.getElementById('t_village').value = d.village || '';
+        document.getElementById('t_password').value = d.password || '';
+        document.getElementById('t_gst').value = d.gst || '';
+        document.getElementById('t_pan').value = d.pan || '';
+        document.getElementById('t_adhar').value = d.adhar || '';
+        document.getElementById('t_bankAccount').value = d.bankAccount || '';
+        document.getElementById('t_ifscCode').value = d.ifscCode || '';
+        if (d.taskType) document.getElementById('t_taskType').value = d.taskType;
+        if (d.priority) document.getElementById('t_priority').value = d.priority;
+        if (d.designCat && document.getElementById('t_designCat')) document.getElementById('t_designCat').value = d.designCat;
+        if (document.getElementById('t_designCode')) document.getElementById('t_designCode').value = d.designCode || '';
+        if (document.getElementById('t_designColours')) document.getElementById('t_designColours').value = d.designColours || '';
+        tNewDesignsList = Array.isArray(d.designs) ? d.designs : [];
+        renderNewSellerDesignChips_();
+        const clrBtn = document.getElementById('clearTaskDraftBtn');
+        if (clrBtn) clrBtn.classList.remove('hidden');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setupTaskModalBase_(category, isEditMode) {
       document.getElementById('taskForm').reset();
       document.getElementById('t_category').value = category;
-      document.getElementById('taskModalTitle').textContent = category === 'New Seller Today' ? 'Assign New Seller Today (Account Opening)' : 'Assign Single Work';
+      document.getElementById('t_editRowIndex').value = '';
+      document.getElementById('t_editTaskId').value = '';
 
       const isNew = category === 'New Seller Today';
       document.getElementById('newSellerExtraFields').classList.toggle('hidden', !isNew);
-      document.getElementById('existingSellerPicker').classList.toggle('hidden', isNew);
+      document.getElementById('existingSellerPicker').classList.toggle('hidden', isNew || isEditMode);
       document.getElementById('regularPassField').classList.toggle('hidden', isNew);
       document.getElementById('t_taskType').value = isNew ? 'New Seller Account Opening' : '';
       const gmailInp = document.getElementById('t_gmail');
@@ -3712,6 +3807,57 @@
         hubSel.innerHTML = state.hubs.map(h => `<option value="${h.hubName}">${h.hubName}</option>`).join('');
       }
       onTaskHubChange();
+
+      const saveDraftBtn = document.getElementById('saveTaskDraftBtn');
+      const clrDraftBtn = document.getElementById('clearTaskDraftBtn');
+      if (saveDraftBtn) saveDraftBtn.classList.toggle('hidden', !!isEditMode);
+      if (clrDraftBtn) clrDraftBtn.classList.add('hidden');
+      document.getElementById('submitTaskBtn').textContent = isEditMode ? 'Update Task' : 'Assign Task';
+    }
+
+    function openTaskModal(category) {
+      if (isCurrentManagerHubBlocked()) {
+        showToast('No staff assigned to your franchise today (None).', 'error');
+        return;
+      }
+      setupTaskModalBase_(category, false);
+      document.getElementById('taskModalTitle').textContent = category === 'New Seller Today' ? 'Assign New Seller Today (Account Opening)' : 'Assign Single Work';
+      const restored = applyTaskDraftIfPresent_(category);
+      document.getElementById('taskModal').classList.remove('hidden');
+      if (restored) showToast('Saved draft restored!', 'info');
+    }
+
+    function openEditTaskModal(rowIndex) {
+      const t = (state.tasks || []).find(x => x.rowIndex === rowIndex);
+      if (!t) return;
+      const cat = t.category || 'Regular Task';
+      setupTaskModalBase_(cat, true);
+      document.getElementById('taskModalTitle').textContent = `Edit Task (${t.taskId || ''})`;
+      document.getElementById('t_editRowIndex').value = t.rowIndex;
+      document.getElementById('t_editTaskId').value = t.taskId || '';
+
+      if (t.hub) {
+        document.getElementById('t_hub').value = t.hub;
+        onTaskHubChange();
+      }
+      if (t.assignedStaff) document.getElementById('t_staff').value = t.assignedStaff;
+      document.getElementById('t_shopName').value = t.shopName || '';
+      document.getElementById('t_ownerName').value = t.ownerName || '';
+      document.getElementById('t_mobile').value = t.mobile || '';
+      document.getElementById('t_gmail').value = t.gmail || '';
+      document.getElementById('t_pinCode').value = t.pinCode || '';
+      document.getElementById('t_village').value = t.village || '';
+      document.getElementById('t_password').value = t.password || '';
+      document.getElementById('t_gst').value = t.gst || '';
+      document.getElementById('t_pan').value = t.pan || '';
+      document.getElementById('t_adhar').value = t.adhar || '';
+      document.getElementById('t_bankAccount').value = t.bankAccount || '';
+      document.getElementById('t_ifscCode').value = t.ifscCode || '';
+      document.getElementById('t_taskType').value = t.taskType || '';
+      document.getElementById('t_priority').value = t.priority || 'Normal';
+
+      tNewDesignsList = parseSellerDesignData({ desigine: t.desigine || '', designDetails: t.designDetails || '' });
+      renderNewSellerDesignChips_();
       document.getElementById('taskModal').classList.remove('hidden');
     }
 
@@ -3822,28 +3968,45 @@
         priority: document.getElementById('t_priority').value
       };
 
-      google.script.run.withSuccessHandler(res => {
-        btn.disabled = false; btn.textContent = 'Assign Task';
+      const editRowIdx = document.getElementById('t_editRowIndex') ? document.getElementById('t_editRowIndex').value : '';
+      const editTaskId = document.getElementById('t_editTaskId') ? document.getElementById('t_editTaskId').value : '';
+      const isEdit = !!editRowIdx;
+      btn.textContent = isEdit ? 'Updating...' : 'Assigning...';
+      if (isEdit) {
+        payload.rowIndex = Number(editRowIdx);
+        payload.taskId = editTaskId;
+      }
+
+      const runner = google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.textContent = isEdit ? 'Update Task' : 'Assign Task';
         if (res && res.success) {
+          if (!isEdit) clearTaskDraft(false);
           document.getElementById('taskForm').reset();
           closeModal('taskModal');
           if (res.task) {
             state.tasks = state.tasks || [];
-            state.tasks.push(res.task);
+            if (isEdit) {
+              const idx = state.tasks.findIndex(x => x.rowIndex === res.task.rowIndex || (res.task.taskId && x.taskId === res.task.taskId));
+              if (idx >= 0) state.tasks[idx] = res.task;
+            } else {
+              state.tasks.push(res.task);
+            }
             if (res.tasksVer) state.tasksVer = res.tasksVer;
             renderTasks();
             updateStats();
           } else if (res.portalData) {
             applyPortalData(res.portalData);
           }
-          showToast('Task assigned successfully!');
+          showToast(isEdit ? 'Task updated successfully!' : 'Task assigned successfully!');
         } else {
           showToast(res ? res.message : 'Failed.', 'error');
         }
       }).withFailureHandler(err => {
-        btn.disabled = false; btn.textContent = 'Assign Task';
+        btn.disabled = false; btn.textContent = isEdit ? 'Update Task' : 'Assign Task';
         showToast((err && err.message) ? err.message : 'Network error.', 'error');
-      }).assignTask(creds, payload);
+      });
+      if (isEdit) runner.editTaskRecord(creds, payload);
+      else runner.assignTask(creds, payload);
       } catch (jsErr) {
         btn.disabled = false; btn.textContent = 'Assign Task';
         showToast('Form Error: ' + (jsErr && jsErr.message ? jsErr.message : jsErr), 'error');
