@@ -84,7 +84,7 @@
         </div>
         <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
           <input type="checkbox" id="trustDeviceCb" checked class="w-4 h-4 accent-indigo-600">
-          Trust this device for 30 days (don't ask OTP again)
+          Remember ONLY this device (other devices will require OTP)
         </label>
         <p id="otpError" class="text-red-600 text-sm font-semibold hidden"></p>
         <button type="submit" id="verifyOtpBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">
@@ -244,8 +244,10 @@
           </div>
           <div id="newAccountOpeningBar" class="hidden mb-3 p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex flex-wrap items-center justify-between gap-2"></div>
           <div id="otpAlertBanner" class="hidden mb-3 p-3 rounded-xl bg-red-600 text-white shadow-md flex flex-wrap items-center justify-between gap-2 animate-pulse"></div>
+          <div id="packExpiryBanner" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2"></div>
           <div id="holdIssueBanner" class="hidden mb-3 p-3 rounded-xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-2"></div>
           <div id="staffWorkloadBar" class="hidden flex flex-wrap gap-2 mb-3 pb-3 border-b border-slate-100"></div>
+          <div id="staff7DayReportWrap" class="hidden mb-3 bg-slate-50 border border-slate-200 rounded-xl p-3 overflow-x-auto"></div>
           <div id="tasksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-start"></div>
         </div>
       </div>
@@ -489,7 +491,10 @@
               <div id="aiSeoResultWrap" class="hidden space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
                   <p id="aiSeoDetectedText" class="text-xs font-bold text-emerald-900"></p>
-                  <button type="button" onclick="copyAllAiSeo(this)" class="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-lg">Copy All</button>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="runAiSeoGeneration()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold rounded-lg">Regenerate (New Angle)</button>
+                    <button type="button" onclick="copyAllAiSeo(this)" class="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-lg">Copy All</button>
+                  </div>
                 </div>
 
                 <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
@@ -976,16 +981,17 @@
             </select>
           </div>
         </div>
-        <div><label class="font-semibold">Shop / Seller Name *</label><input required id="t_shopName" class="w-full border p-2 rounded mt-1"></div>
+        <div id="taskDupAlert" class="hidden md:col-span-2 p-2.5 rounded-lg bg-red-50 border border-red-300 text-red-800 text-xs font-bold"></div>
+        <div><label class="font-semibold">Shop / Seller Name *</label><input required id="t_shopName" oninput="checkTaskDuplicateAlert()" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">Owner Name</label><input id="t_ownerName" class="w-full border p-2 rounded mt-1"></div>
-        <div><label class="font-semibold">Mobile Number *</label><input required id="t_mobile" class="w-full border p-2 rounded mt-1"></div>
+        <div><label class="font-semibold">Mobile Number *</label><input required id="t_mobile" oninput="checkTaskDuplicateAlert()" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">Gmail ID *</label><input required id="t_gmail" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">Pin Code</label><input id="t_pinCode" placeholder="e.g. 731204" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">Village</label><input id="t_village" placeholder="Enter Village Name" class="w-full border p-2 rounded mt-1"></div>
         <div id="regularPassField"><label class="font-semibold">Seller Account Password</label><input id="t_password" class="w-full border p-2 rounded mt-1"></div>
 
         <div id="newSellerExtraFields" class="hidden md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3 bg-emerald-50 p-3 rounded-lg border border-emerald-200">
-          <div><label class="font-semibold">GST Number *</label><input id="t_gst" class="w-full border p-2 rounded mt-1 bg-white uppercase"></div>
+          <div><label class="font-semibold">GST Number *</label><input id="t_gst" oninput="checkTaskDuplicateAlert()" class="w-full border p-2 rounded mt-1 bg-white uppercase"></div>
           <div><label class="font-semibold">PAN Number *</label><input id="t_pan" class="w-full border p-2 rounded mt-1 bg-white uppercase"></div>
           <div><label class="font-semibold">Aadhaar Number *</label><input id="t_adhar" class="w-full border p-2 rounded mt-1 bg-white"></div>
           <div class="md:col-span-2 bg-white p-2.5 rounded-lg border border-emerald-300 space-y-2">
@@ -1023,7 +1029,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.10</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.14</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1049,17 +1055,18 @@
         <input type="hidden" id="s_oldMobile">
         <input type="hidden" id="s_sl">
         <input type="hidden" id="s_createdByStaff">
-        <div><label class="font-semibold">SHOP NAME *</label><input required id="s_shopName" class="w-full border p-2 rounded mt-1"></div>
+        <div id="sellerDupAlert" class="hidden md:col-span-2 p-2.5 rounded-lg bg-red-50 border border-red-300 text-red-800 text-xs font-bold"></div>
+        <div><label class="font-semibold">SHOP NAME *</label><input required id="s_shopName" oninput="checkSellerDuplicateAlert()" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">OWNER *</label><input required id="s_owner" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">FRANCHISE *</label><select id="s_hub" class="w-full border p-2 rounded mt-1 bg-white"></select></div>
-        <div><label class="font-semibold">MOBILE *</label><input required id="s_mobile" class="w-full border p-2 rounded mt-1"></div>
+        <div><label class="font-semibold">MOBILE *</label><input required id="s_mobile" oninput="checkSellerDuplicateAlert()" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">GMAIL *</label><input required id="s_gmail" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">PASSWORD</label><input id="s_password" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">PIN CODE</label><input id="s_pinCode" placeholder="e.g. 731204" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">VILLAGE</label><input id="s_village" placeholder="Enter Village Name" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">PAN</label><input id="s_pan" class="w-full border p-2 rounded mt-1 uppercase"></div>
         <div><label class="font-semibold">ADHAR</label><input id="s_adhar" class="w-full border p-2 rounded mt-1"></div>
-        <div><label class="font-semibold">GST</label><input id="s_gst" class="w-full border p-2 rounded mt-1 uppercase"></div>
+        <div><label class="font-semibold">GST</label><input id="s_gst" oninput="checkSellerDuplicateAlert()" class="w-full border p-2 rounded mt-1 uppercase"></div>
         <div><label class="font-semibold">ACCOUNT OPEN</label><input id="s_accountOpen" placeholder="DD-MM-YYYY" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">DESIGINE</label><input id="s_desigine" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">PACK</label><input id="s_pack" class="w-full border p-2 rounded mt-1"></div>
@@ -1125,7 +1132,7 @@
                 return;
               }
               const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-              const timeoutMs = (prop === 'generateProductSeo' || prop === 'uploadCatalogFile') ? 55000 : 25000;
+              const timeoutMs = (prop === 'generateProductSeo' || prop === 'uploadCatalogFile') ? 75000 : 25000;
               const timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
               fetch(APPS_SCRIPT_URL, {
                 method: 'POST',
@@ -1625,6 +1632,7 @@
       populateSellerExtraFilters();
       renderDateHistoryBar();
       updateStats();
+      updatePackExpiryBanner();
       renderTasks();
       renderSellers();
       renderStaff();
@@ -2701,9 +2709,13 @@
               entries.map(name => {
                 const c = staffCounts[name];
                 return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800">${escapeHtml(name)}: <span class="text-amber-700 font-bold">${c.pending} Pending</span> · <span class="text-emerald-700 font-bold">${c.done} Done</span></span>`;
-              }).join('');
+              }).join('') +
+              ` <button type="button" onclick="toggleStaff7DayReport()" class="ml-auto px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg text-xs font-bold">7-Day Staff Report</button>`;
+            renderStaff7DayReport(false);
           } else {
             wlBar.classList.add('hidden');
+            const repWrap = document.getElementById('staff7DayReportWrap');
+            if (repWrap) repWrap.classList.add('hidden');
           }
         } else {
           wlBar.classList.add('hidden');
@@ -2895,6 +2907,167 @@
           </div>
         `;
       }).join('');
+    }
+
+
+    function updatePackExpiryBanner() {
+      const banner = document.getElementById('packExpiryBanner');
+      if (!banner || !state.user) return;
+      const role = state.user.role;
+      if (role !== 'Super_Admin' && role !== 'Hub_Manager' && role !== 'Franchise_Manager') {
+        banner.classList.add('hidden');
+        return;
+      }
+      const activeSellers = (state.sellers || []).filter(s => String(s.workStatus || 'ACTIVE').toUpperCase() !== 'OFF');
+      let expiredCnt = 0;
+      let soonCnt = 0;
+      activeSellers.forEach(s => {
+        const st = getExpiryInfo(s.expDate).status;
+        if (st === 'EXPIRED') expiredCnt++;
+        else if (st === 'SOON') soonCnt++;
+      });
+      if (expiredCnt === 0 && soonCnt === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="text-xs text-amber-900 font-bold">
+          ⏰ Pack Alert: ${soonCnt > 0 ? `<span class="text-amber-800">${soonCnt} Expiring Soon (7d)</span>` : ''}${(soonCnt > 0 && expiredCnt > 0) ? ' · ' : ''}${expiredCnt > 0 ? `<span class="text-red-700">${expiredCnt} Expired</span>` : ''}
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${soonCnt > 0 ? `<button type="button" onclick="openExpiryFilteredSellers('SOON')" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-bold">View Expiring Soon (${soonCnt})</button>` : ''}
+          ${expiredCnt > 0 ? `<button type="button" onclick="openExpiryFilteredSellers('EXPIRED')" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[11px] font-bold">View Expired (${expiredCnt})</button>` : ''}
+        </div>
+      `;
+    }
+
+    function openExpiryFilteredSellers(expStatus) {
+      switchTab('sellers');
+      const expEl = document.getElementById('sellerExpiryFilter');
+      if (expEl) expEl.value = expStatus;
+      const wsEl = document.getElementById('sellerWorkStatusFilter');
+      if (wsEl) wsEl.value = 'ACTIVE';
+      renderSellers();
+    }
+
+    window.showStaff7DayReport = false;
+    function toggleStaff7DayReport() {
+      window.showStaff7DayReport = !window.showStaff7DayReport;
+      renderStaff7DayReport(true);
+    }
+
+    function renderStaff7DayReport(forceShowState) {
+      const wrap = document.getElementById('staff7DayReportWrap');
+      if (!wrap) return;
+      if (!window.showStaff7DayReport || !state.user || (state.user.role !== 'Super_Admin' && state.user.role !== 'Manager')) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      const stats = {};
+      (state.staffList || []).filter(st => (st.role === 'Staff' || !st.role)).forEach(st => {
+        stats[st.name] = { done7: 0, newAcc7: 0, hold7: 0, pendToday: 0 };
+      });
+      (state.tasks || []).forEach(t => {
+        if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return;
+        const name = t.assignedStaff || 'Unassigned';
+        if (!stats[name]) stats[name] = { done7: 0, newAcc7: 0, hold7: 0, pendToday: 0 };
+        if (t.status === 'Completed') {
+          stats[name].done7++;
+          if (t.category === 'New Seller Today') stats[name].newAcc7++;
+        } else if (t.status === 'Hold / Issue') {
+          stats[name].hold7++;
+        }
+        if (t.date === state.todayDate && t.status !== 'Completed') {
+          stats[name].pendToday++;
+        }
+      });
+      const rows = Object.keys(stats).sort((a, b) => stats[b].done7 - stats[a].done7);
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-xs font-extrabold text-slate-800">Last 7 Days Staff Performance</h4>
+          <button type="button" onclick="toggleStaff7DayReport()" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">Close</button>
+        </div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-200/70 text-slate-700">
+              <th class="p-1.5 rounded-l">Staff Name</th>
+              <th class="p-1.5 text-center">Completed (7d)</th>
+              <th class="p-1.5 text-center">New Accounts (7d)</th>
+              <th class="p-1.5 text-center">Hold / Issue (7d)</th>
+              <th class="p-1.5 text-center rounded-r">Pending Today</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(n => {
+              const s = stats[n];
+              return `<tr class="border-b border-slate-200/60">
+                <td class="p-1.5 font-bold text-slate-900">${escapeHtml(n)}</td>
+                <td class="p-1.5 text-center font-extrabold text-emerald-700">${s.done7}</td>
+                <td class="p-1.5 text-center font-bold text-indigo-700">${s.newAcc7}</td>
+                <td class="p-1.5 text-center font-bold ${s.hold7 > 0 ? 'text-red-600' : 'text-slate-400'}">${s.hold7}</td>
+                <td class="p-1.5 text-center font-bold ${s.pendToday > 0 ? 'text-amber-700' : 'text-slate-400'}">${s.pendToday}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function findSellerDuplicates_(shop, mobile, gst, ignoreRowIdx) {
+      const cShop = String(shop || '').trim().toLowerCase();
+      const cMob = String(mobile || '').replace(/\D/g, '');
+      const cGst = String(gst || '').trim().toUpperCase();
+      const hits = [];
+      (state.sellers || []).forEach(s => {
+        if (ignoreRowIdx && Number(s.rowIndex) === Number(ignoreRowIdx)) return;
+        const reasons = [];
+        if (cMob && cMob.length >= 8 && String(s.mobile || '').replace(/\D/g, '') === cMob) reasons.push('Mobile');
+        if (cGst && cGst.length >= 10 && String(s.gst || '').trim().toUpperCase() === cGst) reasons.push('GST');
+        if (cShop && cShop.length >= 3 && String(s.shopName || '').trim().toLowerCase() === cShop) reasons.push('Shop Name');
+        if (reasons.length > 0) {
+          hits.push(`${reasons.join('/')} match: ${s.shopName} (${s.hub})`);
+        }
+      });
+      return hits;
+    }
+
+    function checkTaskDuplicateAlert() {
+      const box = document.getElementById('taskDupAlert');
+      if (!box) return;
+      const cat = document.getElementById('t_category').value;
+      if (cat !== 'New Seller Today') { box.classList.add('hidden'); return; }
+      const hits = findSellerDuplicates_(
+        document.getElementById('t_shopName').value,
+        document.getElementById('t_mobile').value,
+        document.getElementById('t_gst').value,
+        0
+      );
+      if (hits.length > 0) {
+        box.textContent = '⚠️ Duplicate Seller Alert: ' + hits.slice(0, 2).join(' | ');
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function checkSellerDuplicateAlert() {
+      const box = document.getElementById('sellerDupAlert');
+      if (!box) return;
+      const ignoreRow = Number(document.getElementById('s_rowIndex').value || 0);
+      const hits = findSellerDuplicates_(
+        document.getElementById('s_shopName').value,
+        document.getElementById('s_mobile').value,
+        document.getElementById('s_gst').value,
+        ignoreRow
+      );
+      if (hits.length > 0) {
+        box.textContent = '⚠️ Duplicate Seller Alert: ' + hits.slice(0, 2).join(' | ');
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
     }
 
     function copyTaskField(rowIndex, field, btn) {
@@ -3896,6 +4069,7 @@
       setupTaskModalBase_(category, false);
       document.getElementById('taskModalTitle').textContent = category === 'New Seller Today' ? 'Assign New Seller Today (Account Opening)' : 'Assign Single Work';
       const restored = applyTaskDraftIfPresent_(category);
+      checkTaskDuplicateAlert();
       document.getElementById('taskModal').classList.remove('hidden');
       if (restored) showToast('Saved draft restored!', 'info');
     }
@@ -4167,6 +4341,7 @@
         document.getElementById('s_sl').value = '';
         document.getElementById('s_createdByStaff').value = isManager ? (u.name || 'Franchise') : 'Admin';
       }
+      checkSellerDuplicateAlert();
       document.getElementById('sellerModal').classList.remove('hidden');
     }
 
@@ -4736,7 +4911,7 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const maxDim = 640;
+          const maxDim = 512;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -4748,7 +4923,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           aiSeoState = {
             base64: dataUrl.split(',')[1],
             mimeType: 'image/jpeg',
@@ -4796,7 +4971,7 @@
       }
       const btn = document.getElementById('aiSeoGenerateBtn');
       btn.disabled = true;
-      btn.textContent = 'Analyzing Photo with Gemini AI...';
+      btn.textContent = 'Searching Meesho Trends & Generating SEO...';
 
       const payload = {
         base64: aiSeoState.base64,
@@ -4824,10 +4999,10 @@
           }
           showToast(res ? res.message : 'AI generation failed.', 'error');
         }
-      }).withFailureHandler(() => {
+      }).withFailureHandler((err) => {
         btn.disabled = false;
         btn.textContent = 'Generate AI SEO (Title, Keywords & Hashtags)';
-        showToast('Network error while calling Gemini AI.', 'error');
+        showToast((err && err.message) ? err.message : 'Network error while calling Gemini AI.', 'error');
       }).generateProductSeo(creds, payload);
     }
 
