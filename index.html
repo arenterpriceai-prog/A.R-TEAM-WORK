@@ -305,8 +305,8 @@
               <option value="30PLUS">Not Worked 30+ Days</option>
             </select>
             <select id="sellerWorkStatusFilter" onchange="renderSellers()" class="px-3 py-2 bg-white border rounded-lg text-sm">
+              <option value="ACTIVE" selected>ON (Active Only)</option>
               <option value="">All Accounts (ON & OFF)</option>
-              <option value="ACTIVE">ON (Active Only)</option>
               <option value="OFF">OFF (Paused Only)</option>
             </select>
             <div id="adminSellerFiltersWrap" class="hidden flex flex-wrap items-center gap-2">
@@ -415,6 +415,42 @@
                 </tr>
               </thead>
               <tbody id="newAccountsTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2C: ADS RUNNING (ADMIN & MANAGER) -->
+      <div id="tab_ads" class="tab-view hidden">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Advertise — Active Ads Running</h2>
+              <p class="text-xs text-slate-500">Accounts where Meesho Ads are currently <strong>AD ON</strong>. Click <strong>AD OFF</strong> when you stop running ads on an account.</p>
+            </div>
+            <span id="adsRunningCountBadge" class="text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1.5 rounded-lg">0 Ads Running</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <input type="text" id="adsSearchInput" onkeyup="renderAdsTab()" placeholder="Search shop, owner, mobile..." class="px-3 py-1.5 bg-white border rounded-lg text-xs min-w-[200px]">
+            <select id="adsHubFilter" onchange="renderAdsTab()" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold">
+              <option value="">All Franchises</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-white uppercase text-[11px]">
+                <tr>
+                  <th class="p-2.5 border-r border-slate-600">SL</th>
+                  <th class="p-2.5 border-r border-slate-600">SHOP NAME</th>
+                  <th class="p-2.5 border-r border-slate-600">OWNER</th>
+                  <th class="p-2.5 border-r border-slate-600">FRANCHISE</th>
+                  <th class="p-2.5 border-r border-slate-600">MOBILE</th>
+                  <th class="p-2.5 border-r border-slate-600">PACK</th>
+                  <th class="p-2.5 border-r border-slate-600">LAST WORK DATE</th>
+                  <th class="p-2.5">ADVERTISE ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="adsRunningTableBody" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
         </div>
@@ -1095,7 +1131,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.20</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.22</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1344,6 +1380,8 @@
       if (!selectedDate || selectedDate === prevToday || state.user.role === 'Staff') {
         selectedDate = newData.todayDate;
       }
+      const wsDef = document.getElementById('sellerWorkStatusFilter');
+      if (wsDef) wsDef.value = 'ACTIVE';
       renderAll();
     }
 
@@ -1535,6 +1573,7 @@
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Sellers Master (${state.sellers.length})</button>
           <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
+          <button id="nav_ads" onclick="switchTab('ads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Ads Running (${getAdsRunningList().length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_hubs" onclick="switchTab('hubs')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchises</button>
@@ -1545,6 +1584,7 @@
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Work List (${state.sellers.length})</button>
           <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
+          <button id="nav_ads" onclick="switchTab('ads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Ads Running (${getAdsRunningList().length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
@@ -1694,6 +1734,7 @@
       if (tabName === 'tasks') renderTasks();
       else if (tabName === 'sellers') renderSellers();
       else if (tabName === 'newAccounts') renderNewAccountsTab();
+      else if (tabName === 'ads') renderAdsTab();
       else if (tabName === 'staff') renderStaff();
       else if (tabName === 'hubs') renderHubsList();
     }
@@ -1715,6 +1756,7 @@
       renderTasks();
       renderSellers();
       renderNewAccountsTab();
+      renderAdsTab();
       renderStaff();
       renderHubsList();
     }
@@ -1793,10 +1835,12 @@
       if (state.user.role === 'Super_Admin') {
         document.getElementById('sellerHubFilter').value = '';
       }
-      ['sellerPackFilter', 'sellerExpiryFilter', 'sellerLastWorkFilter', 'sellerWorkStatusFilter', 'sellerAccountOpenFilter', 'sellerStartDateFilter'].forEach(id => {
+      ['sellerPackFilter', 'sellerExpiryFilter', 'sellerLastWorkFilter', 'sellerAccountOpenFilter', 'sellerStartDateFilter'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      const wsR = document.getElementById('sellerWorkStatusFilter');
+      if (wsR) wsR.value = 'ACTIVE';
       renderSellers();
     }
 
@@ -2301,6 +2345,10 @@
       if (navNewAcc) {
         navNewAcc.textContent = `Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})`;
       }
+      const navAds = document.getElementById('nav_ads');
+      if (navAds) {
+        navAds.textContent = `Ads Running (${getAdsRunningList().length})`;
+      }
     }
 
     function openAdminTodayRoutineModal() {
@@ -2742,8 +2790,9 @@
         const matchQ = (t.shopName + ' ' + t.assignedStaff + ' ' + t.taskType + ' ' + t.taskId + ' ' + t.hub + ' ' + (t.pinCode || '') + ' ' + (t.village || '')).toLowerCase().includes(q);
         const matchH = !hubF || String(t.hub || '').trim().toUpperCase() === String(hubF).trim().toUpperCase();
         const matchS = !statusF || t.status === statusF;
+        const matchStf = !window.selectedWorkloadStaff || String(t.assignedStaff || '').trim().toUpperCase() === String(window.selectedWorkloadStaff).trim().toUpperCase();
         const matchNewOnly = !window.onlyNewSellerFilter || t.category === 'New Seller Today';
-        return matchD && matchQ && matchH && matchS && matchNewOnly;
+        return matchD && matchQ && matchH && matchS && matchStf && matchNewOnly;
       });
 
       const holdTasks = (state.tasks || []).filter(t => t.date === activeDate && t.status === 'Hold / Issue');
@@ -2790,9 +2839,11 @@
           if (entries.length > 0) {
             wlBar.classList.remove('hidden');
             wlBar.innerHTML = '<span class="text-xs font-bold text-slate-500 self-center mr-1">Staff Workload:</span>' +
+              (window.selectedWorkloadStaff ? `<button type="button" onclick="toggleWorkloadStaffFilter('')" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-100 text-indigo-900 text-xs font-bold hover:bg-indigo-200">All Staff</button>` : '') +
               entries.map(name => {
                 const c = staffCounts[name];
-                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800">${escapeHtml(name)}: <span class="text-amber-700 font-bold">${c.pending} Pending</span> · <span class="text-emerald-700 font-bold">${c.done} Done</span></span>`;
+                const isSel = window.selectedWorkloadStaff && window.selectedWorkloadStaff.toUpperCase() === name.toUpperCase();
+                return `<button type="button" onclick="toggleWorkloadStaffFilter('${escapeHtml(name).replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition cursor-pointer ${isSel ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm' : 'border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-800'}">${escapeHtml(name)}: <span class="${isSel ? 'text-amber-200' : 'text-amber-700'} font-bold">${c.pending} Pending</span> · <span class="${isSel ? 'text-emerald-200' : 'text-emerald-700'} font-bold">${c.done} Done</span></button>`;
               }).join('') +
               ` <button type="button" onclick="toggleStaff7DayReport()" class="ml-auto px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg text-xs font-bold">7-Day Staff Report</button>`;
             renderStaff7DayReport(false);
@@ -3607,6 +3658,106 @@
       });
     }
 
+
+    window.selectedWorkloadStaff = '';
+    function toggleWorkloadStaffFilter(staffName) {
+      const clean = String(staffName || '').trim();
+      if (!clean || (window.selectedWorkloadStaff && window.selectedWorkloadStaff.toUpperCase() === clean.toUpperCase())) {
+        window.selectedWorkloadStaff = '';
+      } else {
+        window.selectedWorkloadStaff = clean;
+      }
+      renderTasks();
+    }
+
+    function getAdsRunningList() {
+      return (state.sellers || []).filter(s => String(s.adsStatus || 'OFF').toUpperCase() === 'ON');
+    }
+
+    function renderAdsTab() {
+      const tbody = document.getElementById('adsRunningTableBody');
+      if (!tbody || !state.user) return;
+      if (state.user.role !== 'Super_Admin' && state.user.role !== 'Manager') return;
+
+      const hubSel = document.getElementById('adsHubFilter');
+      if (hubSel) {
+        const curH = hubSel.value;
+        hubSel.innerHTML = '<option value="">All Franchises</option>' + (state.hubs || []).map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.value = curH;
+      }
+
+      const allAds = getAdsRunningList();
+      const q = (document.getElementById('adsSearchInput') ? document.getElementById('adsSearchInput').value : '').toLowerCase();
+      const hubF = hubSel ? hubSel.value : '';
+      const filtered = allAds.filter(s => {
+        const matchQ = !q || ((s.shopName || '') + ' ' + (s.owner || '') + ' ' + (s.mobile || '') + ' ' + (s.hub || '')).toLowerCase().includes(q);
+        const matchH = !hubF || String(s.hub || '').trim().toUpperCase() === String(hubF).trim().toUpperCase();
+        return matchQ && matchH;
+      });
+
+      const badge = document.getElementById('adsRunningCountBadge');
+      if (badge) badge.textContent = `${filtered.length} Ad${filtered.length === 1 ? '' : 's'} Running`;
+      const navAds = document.getElementById('nav_ads');
+      if (navAds) navAds.textContent = `Ads Running (${allAds.length})`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">No active Ads running right now. Turn <strong>AD ON</strong> from Sellers Master or Work List.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-purple-50">
+          <td class="p-2.5 border-r font-bold text-slate-700">${idx + 1}</td>
+          <td class="p-2.5 border-r font-bold text-slate-900">
+            <div class="flex items-center gap-1.5">
+              <span>${escapeHtml(s.shopName || '-')}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-purple-100 text-purple-800 border border-purple-300">AD ON</span>
+            </div>
+          </td>
+          <td class="p-2.5 border-r">${escapeHtml(s.owner || '-')}</td>
+          <td class="p-2.5 border-r"><span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">${escapeHtml(s.hub || '-')}</span></td>
+          <td class="p-2.5 border-r font-mono">${escapeHtml(s.mobile || '-')}</td>
+          <td class="p-2.5 border-r font-bold text-indigo-700">${escapeHtml(s.pack || '-')}</td>
+          <td class="p-2.5 border-r font-semibold ${s.lastWorkDate ? 'text-emerald-700' : 'text-slate-400'}">${escapeHtml(s.lastWorkDate || '-')}</td>
+          <td class="p-2.5">
+            <button type="button" onclick="toggleSellerAdsStatusClient(${s.rowIndex}, this)" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-bold">Turn AD OFF</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleSellerAdsStatusClient(rowIndex, btn) {
+      if (!state.user || (state.user.role !== 'Super_Admin' && state.user.role !== 'Manager')) return;
+      const s = (state.sellers || []).find(x => x.rowIndex === rowIndex);
+      if (!s) return;
+      const curOff = String(s.adsStatus || 'OFF').toUpperCase() !== 'ON';
+      const nextStatus = curOff ? 'ON' : 'OFF';
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          s.adsStatus = res.adsStatus || nextStatus;
+          renderSellers();
+          renderAdsTab();
+          showToast(s.shopName + ': Ads ' + s.adsStatus);
+        } else {
+          if (btn) btn.disabled = false;
+          renderSellers();
+          renderAdsTab();
+          showToast(res ? res.message : 'Failed to update Ads status.', 'error');
+        }
+      }).withFailureHandler(() => {
+        if (btn) btn.disabled = false;
+        renderSellers();
+        renderAdsTab();
+        showToast('Network error.', 'error');
+      }).toggleSellerAdsStatus(creds, {
+        rowIndex: s.rowIndex,
+        shopName: s.shopName,
+        mobile: s.mobile,
+        adsStatus: nextStatus
+      });
+    }
+
     function toggleSellerWorkStatusClient(rowIndex, btn) {
       if (!state.user || state.user.role !== 'Super_Admin') return;
       const s = (state.sellers || []).find(x => x.rowIndex === rowIndex);
@@ -3745,7 +3896,10 @@
             <td class="p-2 border-r font-semibold text-slate-900">
               <div class="flex items-center justify-between gap-2">
                 <div><span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>${getTodayAssignedBadge(s)}</div>
-                <button type="button" onclick="toggleSellerWorkStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'}">${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'OFF' : 'ON'}</button>
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <button type="button" onclick="toggleSellerAdsStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${String(s.adsStatus || 'OFF').toUpperCase() === 'ON' ? 'bg-purple-600 text-white border border-purple-700 hover:bg-purple-700' : 'bg-slate-100 text-slate-500 border border-slate-300 hover:bg-purple-50 hover:text-purple-700'}">${String(s.adsStatus || 'OFF').toUpperCase() === 'ON' ? 'AD ON' : 'AD OFF'}</button>
+                  <button type="button" onclick="toggleSellerWorkStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'}">${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'OFF' : 'ON'}</button>
+                </div>
               </div>
             </td>
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
@@ -3815,7 +3969,10 @@
             <td class="p-2 border-r font-semibold text-slate-900">
               <div class="flex items-center justify-between gap-2">
                 <div><span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>${getTodayAssignedBadge(s)}</div>
-                ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 bg-red-100 text-red-700 border border-red-300">OFF</span>' : ''}
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <button type="button" onclick="toggleSellerAdsStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${String(s.adsStatus || 'OFF').toUpperCase() === 'ON' ? 'bg-purple-600 text-white border border-purple-700 hover:bg-purple-700' : 'bg-slate-100 text-slate-500 border border-slate-300 hover:bg-purple-50 hover:text-purple-700'}">${String(s.adsStatus || 'OFF').toUpperCase() === 'ON' ? 'AD ON' : 'AD OFF'}</button>
+                  ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 border border-red-300">OFF</span>' : ''}
+                </div>
               </div>
             </td>
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
