@@ -253,6 +253,9 @@
             <button onclick="openTaskModal('New Seller Today')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
               + New Seller Today
             </button>
+            <button type="button" onclick="openHubDesignCatalogModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
+              My Hub Design & Colour Presets
+            </button>
           </div>
         </div>
 
@@ -494,6 +497,9 @@
               <p id="leadsTabSubtitle" class="text-xs text-slate-500">Save callers manually, assign to a Branch (e.g. Beldanga, Bolpur, Main Office), and send that branch's <strong>Google Map + Mobile</strong> in 1 click.</p>
             </div>
             <div id="leadsAdminActionBtns" class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyPublicEnquiryLink(this)" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 rounded-lg text-xs font-bold">
+                Copy Facebook Form Link
+              </button>
               <button type="button" onclick="openLeadShareConfigModal()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold">
                 Branch Details Setup (Map & Mobile)
               </button>
@@ -501,6 +507,15 @@
                 + Add New Lead
               </button>
             </div>
+          </div>
+
+          <div id="leadsBucketTabs" class="flex flex-wrap items-center gap-2 mb-3 border-b pb-2.5">
+            <button type="button" id="leadBucketBtn_MANUAL" onclick="switchLeadBucket('MANUAL')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-700 text-white shadow-sm">
+              Manual Leads (0)
+            </button>
+            <button type="button" id="leadBucketBtn_SOCIAL" onclick="switchLeadBucket('SOCIAL')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Social Media Enquiries (0)
+            </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 mb-3">
@@ -1196,18 +1211,20 @@
             <label class="font-semibold text-xs text-emerald-900 block">Design & Colours * (Category → Design Code → Colours)</label>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <div class="sm:col-span-3">
-                <select id="t_designCat" class="w-full border p-2 rounded text-xs bg-white font-semibold"></select>
+                <select id="t_designCat" onchange="refreshTaskDesignPresetList_(); onNewSellerDesignCodeInput();" class="w-full border p-2 rounded text-xs bg-white font-semibold"></select>
               </div>
               <div class="sm:col-span-3">
-                <input id="t_designCode" placeholder="Code (e.g. 101)" class="w-full border p-2 rounded text-xs bg-white uppercase">
+                <input id="t_designCode" list="t_designCodeList" oninput="onNewSellerDesignCodeInput()" onchange="onNewSellerDesignCodeInput()" placeholder="Code (e.g. 101)" class="w-full border p-2 rounded text-xs bg-white uppercase">
+                <datalist id="t_designCodeList"></datalist>
               </div>
               <div class="sm:col-span-4">
-                <input id="t_designColours" placeholder="Colours (e.g. RED, GREEN)" class="w-full border p-2 rounded text-xs bg-white uppercase">
+                <input id="t_designColours" oninput="renderPresetColourPreview_()" placeholder="Colours (auto-fills from Hub preset)" class="w-full border p-2 rounded text-xs bg-white uppercase">
               </div>
               <div class="sm:col-span-2">
                 <button type="button" onclick="addNewSellerDesignRow()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded">+ Add</button>
               </div>
             </div>
+            <div id="t_presetColourPreview" class="hidden flex flex-wrap items-center gap-1.5 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200"></div>
             <div id="t_designChips" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div><label class="font-semibold">Bank Account Number *</label><input id="t_bankAccount" placeholder="Enter Bank A/C No." class="w-full border p-2 rounded mt-1 bg-white"></div>
@@ -1227,7 +1244,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.27</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.31</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1298,6 +1315,145 @@
         <button type="button" id="cpv_downloadBtn" onclick="downloadCurrentPreviewFile()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
           Download Original
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLIC ENQUIRY FORM SCREEN (?enquiry=1) -->
+  <div id="publicEnquiryScreen" class="hidden min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+      <div class="bg-gradient-to-r from-indigo-700 via-indigo-800 to-slate-900 text-white px-6 py-5 text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white text-indigo-800 font-black text-lg shadow-lg mb-2">AR</div>
+        <h1 class="text-xl font-extrabold tracking-wide">A R ENTERPRISE</h1>
+        <p class="text-[11px] text-indigo-100 mt-0.5 font-medium">Meesho & Flipkart Seller Support • Wholesale • Franchise Network</p>
+        <div class="flex flex-wrap justify-center gap-1.5 mt-3 text-[10px] font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">✓ Free Guidance</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">✓ Complete Catalog Support</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">✓ Direct Branch Visit</span>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <p class="text-xs text-slate-600 text-center mb-4 font-medium">
+          আমাদের সিস্টেম দেখতে, ফ্র্যাঞ্চাইজি নিতে বা অনলাইন ব্যবসা শুরু করতে নিচের ফর্মটি ভরুন। আমাদের টিম নিজে থেকে আপনাকে কল করবে।
+        </p>
+
+        <form id="publicEnquiryForm" onsubmit="submitPublicEnquiryForm(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold text-slate-700">আপনার পুরো নাম *</label>
+              <input required id="pe_name" placeholder="যেমন: Rahul Sk" class="w-full border border-slate-300 p-2.5 rounded-xl mt-1 focus:outline-none focus:border-indigo-600">
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">মোবাইল / WhatsApp নাম্বার *</label>
+              <div class="flex items-center border border-slate-300 rounded-xl mt-1 overflow-hidden focus-within:border-indigo-600">
+                <span class="px-2.5 py-2.5 bg-slate-100 text-slate-600 font-bold border-r border-slate-300">+91</span>
+                <input required id="pe_mobile" type="tel" maxlength="10" placeholder="10-digit Mobile" class="w-full p-2.5 focus:outline-none font-mono">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold text-slate-700">জেলা / জায়গা *</label>
+              <input required id="pe_location" placeholder="যেমন: Murshidabad, Birbhum" class="w-full border border-slate-300 p-2.5 rounded-xl mt-1 focus:outline-none focus:border-indigo-600">
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">কখন কল করলে সুবিধা হবে?</label>
+              <select id="pe_callTime" class="w-full border border-slate-300 p-2.5 rounded-xl mt-1 bg-white font-semibold">
+                <option value="Anytime">যেকোনো সময়</option>
+                <option value="Morning (10 AM - 2 PM)">সকাল ১০টা – দুপুর ২টা</option>
+                <option value="Afternoon (2 PM - 6 PM)">দুপুর ২টা – সন্ধ্যা ৬টা</option>
+                <option value="Evening (6 PM - 9 PM)">সন্ধ্যা ৬টা – রাত ৯টা</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700">আপনি কী বিষয়ে আগ্রহী? *</label>
+            <select id="pe_interest" class="w-full border border-slate-300 p-2.5 rounded-xl mt-1 bg-white font-semibold">
+              <option value="Franchise">Franchise / নিজের এলাকায় ব্রাঞ্চ নিতে চাই</option>
+              <option value="Seller Account">Meesho / Flipkart Seller অ্যাকাউন্ট খুলতে চাই</option>
+              <option value="Stock / Wholesale">Blouse / Nighty পাইকারি স্টক নিতে চাই</option>
+              <option value="General Enquiry">অফিসে এসে পুরো সিস্টেম দেখতে চাই</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700">কোনো প্রশ্ন বা বার্তা (Optional)</label>
+            <textarea id="pe_notes" rows="2" placeholder="কিছু জানার থাকলে এখানে লিখুন..." class="w-full border border-slate-300 p-2.5 rounded-xl mt-1 focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+
+          <button type="submit" id="pe_submitBtn" class="w-full py-3 bg-gradient-to-r from-indigo-700 to-indigo-800 hover:from-indigo-800 hover:to-slate-900 text-white rounded-xl font-extrabold text-sm shadow-lg transition">
+            Submit Details & Request Callback
+          </button>
+          <p class="text-[10px] text-slate-400 text-center">আপনার মোবাইল নম্বর সম্পূর্ণ সুরক্ষিত থাকবে।</p>
+        </form>
+
+        <div id="publicEnquirySuccess" class="hidden text-center py-6 space-y-3">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-3xl font-black shadow-inner">✓</div>
+          <h2 class="text-lg font-extrabold text-emerald-800">ধন্যবাদ! আপনার আবেদন জমা হয়েছে।</h2>
+          <p id="pe_refBadge" class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 text-xs font-bold border border-indigo-200"></p>
+          <p class="text-xs text-slate-600 leading-relaxed">আমাদের টিম খুব শীঘ্রই আপনার দেওয়া সময়ে কল করে অফিস লোকেশন ও পুরো সিস্টেম বুঝিয়ে দেবে।</p>
+          <button type="button" onclick="resetPublicEnquiryForm()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">নতুন আরেকটি ফর্ম ভরুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUB DESIGN & COLOUR PRESETS MODAL (HUB MANAGER SELF-SETUP) -->
+  <div id="hubDesignCatalogModal" class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <div>
+          <h3 id="hdc_title" class="font-extrabold text-base text-slate-900">My Hub Design & Colour Presets</h3>
+          <p class="text-[11px] text-slate-500">Save each Design Code & all its Colours once. When opening a New Seller, typing the Code will auto-fill all Colours (click &times; to remove any).</p>
+        </div>
+        <button type="button" onclick="closeHubDesignCatalogModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+
+      <div id="hdc_hubSelectWrap" class="hidden mb-3">
+        <label class="text-xs font-bold text-slate-700">Select Hub:</label>
+        <select id="hdc_hubSelect" onchange="loadHubPresetListForEditor()" class="ml-2 border rounded-lg px-3 py-1.5 text-xs font-bold bg-white"></select>
+      </div>
+
+      <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 mb-4 space-y-2 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-3">
+            <label class="font-semibold text-[11px]">Category</label>
+            <select id="hdc_cat" class="w-full border bg-white p-2 rounded mt-0.5 font-semibold"></select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="font-semibold text-[11px]">Design Code *</label>
+            <input id="hdc_code" placeholder="e.g. 101, A" class="w-full border bg-white p-2 rounded mt-0.5 uppercase font-bold">
+          </div>
+          <div class="sm:col-span-6">
+            <label class="font-semibold text-[11px]">All Available Colours (comma separated) *</label>
+            <input id="hdc_colours" placeholder="e.g. RED, BLACK, MAROON, GREEN, NAVY" class="w-full border bg-white p-2 rounded mt-0.5 uppercase">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-[10px] font-bold text-slate-500">Quick Tap:</span>
+          <button type="button" onclick="appendPresetColour('ALL COLOUR')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ ALL COLOUR</button>
+          <button type="button" onclick="appendPresetColour('RED')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ RED</button>
+          <button type="button" onclick="appendPresetColour('BLACK')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ BLACK</button>
+          <button type="button" onclick="appendPresetColour('MAROON')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ MAROON</button>
+          <button type="button" onclick="appendPresetColour('GREEN')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ GREEN</button>
+          <button type="button" onclick="appendPresetColour('NAVY')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ NAVY</button>
+          <button type="button" onclick="appendPresetColour('PINK')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ PINK</button>
+          <button type="button" onclick="appendPresetColour('YELLOW')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ YELLOW</button>
+          <button type="button" onclick="appendPresetColour('RAMA')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ RAMA</button>
+          <button type="button" onclick="appendPresetColour('WINE')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ WINE</button>
+          <button type="button" onclick="appendPresetColour('MUSTARD')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ MUSTARD</button>
+          <button type="button" onclick="appendPresetColour('WHITE')" class="px-2 py-0.5 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[10px] font-bold text-slate-700">+ WHITE</button>
+          <button type="button" onclick="addOrUpdateHubPresetItem()" class="ml-auto px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold">+ Save Code</button>
+        </div>
+      </div>
+
+      <div id="hdc_listWrap" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+
+      <div class="flex justify-end gap-2 pt-3 mt-4 border-t">
+        <button type="button" onclick="closeHubDesignCatalogModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold text-xs">Close</button>
       </div>
     </div>
   </div>
@@ -1531,8 +1687,27 @@
       } catch (e) {}
     }
 
+    function isPublicEnquiryMode() {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('enquiry') === '1' || sp.get('form') === 'enquiry') return true;
+        if ((window.location.hash || '').toLowerCase() === '#enquiry') return true;
+      } catch (e) {}
+      return false;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const splash = document.getElementById('arSplashScreen');
+      if (isPublicEnquiryMode()) {
+        if (splash) splash.remove();
+        const ls = document.getElementById('loginScreen');
+        const ap = document.getElementById('appScreen');
+        const pe = document.getElementById('publicEnquiryScreen');
+        if (ls) ls.classList.add('hidden');
+        if (ap) ap.classList.add('hidden');
+        if (pe) pe.classList.remove('hidden');
+        return;
+      }
       if (splash) {
         setTimeout(() => {
           splash.style.opacity = '0';
@@ -4854,7 +5029,9 @@
         if (document.getElementById('t_designCode')) document.getElementById('t_designCode').value = d.designCode || '';
         if (document.getElementById('t_designColours')) document.getElementById('t_designColours').value = d.designColours || '';
         tNewDesignsList = Array.isArray(d.designs) ? d.designs : [];
-        renderNewSellerDesignChips_();
+        refreshTaskDesignPresetList_();
+      renderPresetColourPreview_();
+      renderNewSellerDesignChips_();
         const clrBtn = document.getElementById('clearTaskDraftBtn');
         if (clrBtn) clrBtn.classList.remove('hidden');
         return true;
@@ -5901,6 +6078,7 @@ ${h}`;
       }
       document.getElementById('t_designCode').value = '';
       document.getElementById('t_designColours').value = '';
+      renderPresetColourPreview_();
       renderNewSellerDesignChips_();
     }
 
@@ -6320,6 +6498,33 @@ ${h}`;
       copyText(getLeadShareText(l ? l.name : '', br), btn);
     }
 
+    window.currentLeadBucket = 'MANUAL';
+
+    function switchLeadBucket(bucket) {
+      window.currentLeadBucket = bucket === 'SOCIAL' ? 'SOCIAL' : 'MANUAL';
+      renderLeadsTab();
+    }
+
+    function moveSocialToManualClient(rowIndex) {
+      const l = (state.leads || []).find(x => x.rowIndex === rowIndex);
+      if (!l) return;
+      l.leadBucket = 'MANUAL';
+      renderLeadsTab();
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          showToast(`"${l.name}" moved to Manual Leads!`);
+        } else {
+          l.leadBucket = 'SOCIAL';
+          renderLeadsTab();
+          showToast(res ? res.message : 'Move failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        l.leadBucket = 'SOCIAL';
+        renderLeadsTab();
+        showToast('Network error.', 'error');
+      }).moveSocialLeadToManual(creds, rowIndex);
+    }
+
     function renderLeadsTab() {
       const tbody = document.getElementById('leadsTableBody');
       if (!tbody) return;
@@ -6365,7 +6570,30 @@ ${h}`;
       const srcFilter = document.getElementById('leadSourceFilter')?.value || '';
       const today = state.todayDate || '';
 
+      const bucketTabsWrap = document.getElementById('leadsBucketTabs');
+      if (bucketTabsWrap) bucketTabsWrap.classList.toggle('hidden', !isAdminOrOpsMgr);
+      const manualLeadsCount = leads.filter(l => (l.leadBucket || 'MANUAL') !== 'SOCIAL').length;
+      const socialLeadsCount = leads.filter(l => l.leadBucket === 'SOCIAL').length;
+      const btnM = document.getElementById('leadBucketBtn_MANUAL');
+      const btnS = document.getElementById('leadBucketBtn_SOCIAL');
+      if (btnM) {
+        btnM.textContent = `Manual Leads (${manualLeadsCount})`;
+        btnM.className = window.currentLeadBucket === 'MANUAL'
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-700 text-white shadow-sm'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      }
+      if (btnS) {
+        btnS.textContent = `Social Media Enquiries (${socialLeadsCount})`;
+        btnS.className = window.currentLeadBucket === 'SOCIAL'
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-blue-700 text-white shadow-sm'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      }
+
       const filtered = leads.filter(l => {
+        if (isAdminOrOpsMgr) {
+          const b = l.leadBucket === 'SOCIAL' ? 'SOCIAL' : 'MANUAL';
+          if (b !== window.currentLeadBucket) return false;
+        }
         if (brFilter && (l.assignedBranch || 'MAIN OFFICE') !== brFilter) return false;
         if (stFilter === 'TODAY_FOLLOWUP') {
           const isToday = (l.followUpDate && today && l.followUpDate <= today && l.status !== 'Joined' && l.status !== 'Not Interested');
@@ -6406,6 +6634,7 @@ ${h}`;
 
         const actionBtnsHtml = isAdminOrOpsMgr
           ? `<div class="flex flex-wrap gap-1.5">
+               ${l.leadBucket === 'SOCIAL' ? `<button type="button" onclick="moveSocialToManualClient(${l.rowIndex})" class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-bold whitespace-nowrap">Move to Manual</button>` : ''}
                <button type="button" onclick="sendLeadDetailsWhatsApp(${l.rowIndex})" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold whitespace-nowrap">Send Details</button>
                <button type="button" onclick="copyLeadShareDetails(${l.rowIndex}, this)" class="px-2 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded text-[11px] font-bold whitespace-nowrap">Copy Details</button>
                <button type="button" onclick="openLeadModal(${l.rowIndex})" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-[11px] font-bold">Edit</button>
@@ -6484,7 +6713,16 @@ ${h}`;
       const tail = mob.slice(-10);
       const dup = (state.leads || []).find(x => x.rowIndex !== curRow && String(x.mobile || '').replace(/\D/g, '').slice(-10) === tail);
       if (dup) {
-        alertBox.textContent = `⚠️ Already Saved! ${dup.name} (${dup.createdDate || ''}) — Branch: ${dup.assignedBranch || 'MAIN OFFICE'}, Status: ${dup.status}.`;
+        if (dup.leadBucket === 'SOCIAL') {
+          alertBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span>⚠️ এই নম্বরটি <strong>Social Media Enquiries</strong>-এ অলরেডি আছে (${escapeHtml(dup.name)}, ${escapeHtml(dup.createdDate || '')})!</span>
+              <button type="button" onclick="moveSocialToManualClient(${dup.rowIndex}); closeLeadModal(); switchLeadBucket('MANUAL');" class="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded text-[11px] font-bold">Move to Manual Leads</button>
+            </div>
+          `;
+        } else {
+          alertBox.textContent = `⚠️ Already Saved in Manual Leads! ${dup.name} (${dup.createdDate || ''}) — Branch: ${dup.assignedBranch || 'MAIN OFFICE'}, Status: ${dup.status}.`;
+        }
         alertBox.classList.remove('hidden');
       } else {
         alertBox.classList.add('hidden');
@@ -6692,6 +6930,244 @@ ${h}`;
         btn.disabled = false; btn.textContent = 'Save All Branch Details';
         showToast('Network error.', 'error');
       }).saveLeadBranchConfigs(creds, editingBranchConfigs);
+    }
+
+    function copyPublicEnquiryLink(btn) {
+      const base = window.location.origin + window.location.pathname;
+      const url = base + '?enquiry=1';
+      copyText(url, btn);
+      showToast('Facebook Enquiry Form link copied! Paste it on Facebook / YouTube.');
+    }
+
+    function submitPublicEnquiryForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('pe_submitBtn');
+      const callTime = (document.getElementById('pe_callTime') || {}).value || 'Anytime';
+      const rawNote = document.getElementById('pe_notes').value.trim();
+      const combinedNote = `Call Time: ${callTime}` + (rawNote ? ` | ${rawNote}` : '');
+      const payload = {
+        name: document.getElementById('pe_name').value.trim(),
+        mobile: document.getElementById('pe_mobile').value.trim(),
+        location: document.getElementById('pe_location').value.trim(),
+        interest: document.getElementById('pe_interest').value,
+        source: 'Facebook Form',
+        notes: combinedNote
+      };
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.textContent = 'Submit Details & Request Callback';
+        if (res && res.success) {
+          const refEl = document.getElementById('pe_refBadge');
+          if (refEl) refEl.textContent = res.leadId ? `Reference ID: ${res.leadId}` : 'Enquiry Received';
+          document.getElementById('publicEnquiryForm').classList.add('hidden');
+          document.getElementById('publicEnquirySuccess').classList.remove('hidden');
+        } else {
+          showToast((res && res.message) ? res.message : 'Please check your Name & 10-digit Mobile.', 'error');
+        }
+      }).withFailureHandler(() => {
+        btn.disabled = false;
+        btn.textContent = 'Submit Details & Request Callback';
+        showToast('Network error. Please try again.', 'error');
+      }).submitPublicEnquiry(payload);
+    }
+
+    function resetPublicEnquiryForm() {
+      document.getElementById('publicEnquiryForm').reset();
+      document.getElementById('publicEnquirySuccess').classList.add('hidden');
+      document.getElementById('publicEnquiryForm').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // HUB DESIGN CODE -> COLOURS PRESET LIBRARY
+    // ==========================================
+    let hdcEditingHub = '';
+    let hdcEditingItems = [];
+
+    function getActiveTaskHubForPresets_() {
+      const hubEl = document.getElementById('t_hub');
+      const val = hubEl ? String(hubEl.value || '').trim().toUpperCase() : '';
+      if (val) return val;
+      return String((state.user && state.user.assignedHub) || '').trim().toUpperCase();
+    }
+
+    function refreshTaskDesignPresetList_() {
+      const dl = document.getElementById('t_designCodeList');
+      if (!dl) return;
+      const hub = getActiveTaskHubForPresets_();
+      const cat = String((document.getElementById('t_designCat') || {}).value || 'BLOUSE').trim().toUpperCase();
+      const presets = ((state.hubDesignPresets || {})[hub] || []).filter(p => String(p.category || '').toUpperCase() === cat);
+      dl.innerHTML = presets.map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.code)} (${(p.colours || []).length} colours)</option>`).join('');
+    }
+
+    function onNewSellerDesignCodeInput() {
+      const hub = getActiveTaskHubForPresets_();
+      const cat = String((document.getElementById('t_designCat') || {}).value || 'BLOUSE').trim().toUpperCase();
+      const code = String((document.getElementById('t_designCode') || {}).value || '').trim().toUpperCase();
+      const colInput = document.getElementById('t_designColours');
+      if (!colInput) return;
+      if (!code) {
+        renderPresetColourPreview_();
+        return;
+      }
+      const list = (state.hubDesignPresets || {})[hub] || [];
+      const match = list.find(p => String(p.category || '').toUpperCase() === cat && String(p.code || '').toUpperCase() === code);
+      if (match && Array.isArray(match.colours) && match.colours.length > 0) {
+        colInput.value = match.colours.join(', ');
+      }
+      renderPresetColourPreview_();
+    }
+
+    function renderPresetColourPreview_() {
+      const wrap = document.getElementById('t_presetColourPreview');
+      const colInput = document.getElementById('t_designColours');
+      if (!wrap || !colInput) return;
+      const cols = String(colInput.value || '').split(/[,/]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (cols.length === 0) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = '<span class="text-[10px] font-bold text-emerald-800 mr-1">Selected Colours (click &times; to remove):</span>' +
+        cols.map((c, idx) => `
+          <span class="inline-flex items-center gap-1 bg-white border border-emerald-300 text-emerald-900 px-2 py-0.5 rounded-full text-[11px] font-bold">
+            <span>${escapeHtml(c)}</span>
+            <button type="button" onclick="removePreviewColour(${idx})" class="text-rose-600 hover:text-rose-800 font-extrabold leading-none">&times;</button>
+          </span>
+        `).join('');
+    }
+
+    function removePreviewColour(idx) {
+      const colInput = document.getElementById('t_designColours');
+      if (!colInput) return;
+      const cols = String(colInput.value || '').split(/[,/]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      cols.splice(idx, 1);
+      colInput.value = cols.join(', ');
+      renderPresetColourPreview_();
+    }
+
+    function openHubDesignCatalogModal() {
+      const u = state.user || {};
+      const isHubMgr = (u.role === 'Hub_Manager' || u.role === 'Franchise_Manager');
+      const hubWrap = document.getElementById('hdc_hubSelectWrap');
+      const hubSel = document.getElementById('hdc_hubSelect');
+      const catSel = document.getElementById('hdc_cat');
+      const cats = (state.masterCategories && state.masterCategories.length) ? state.masterCategories : ['BLOUSE', 'NIGHTY'];
+      if (catSel) catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      if (isHubMgr) {
+        hdcEditingHub = String(u.assignedHub || '').trim().toUpperCase();
+        if (hubWrap) hubWrap.classList.add('hidden');
+        document.getElementById('hdc_title').textContent = `${hdcEditingHub} — My Design & Colour Presets`;
+      } else {
+        const hubs = (state.hubs || []).map(h => String(h.hubName || '').trim().toUpperCase()).filter(Boolean);
+        if (hubWrap) hubWrap.classList.remove('hidden');
+        if (hubSel) {
+          hubSel.innerHTML = hubs.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+          hdcEditingHub = hubSel.value || hubs[0] || '';
+        }
+        document.getElementById('hdc_title').textContent = 'Hub Design & Colour Presets';
+      }
+      loadHubPresetListForEditor();
+      document.getElementById('hubDesignCatalogModal').classList.remove('hidden');
+    }
+
+    function closeHubDesignCatalogModal() {
+      document.getElementById('hubDesignCatalogModal').classList.add('hidden');
+    }
+
+    function loadHubPresetListForEditor() {
+      const u = state.user || {};
+      const isHubMgr = (u.role === 'Hub_Manager' || u.role === 'Franchise_Manager');
+      if (!isHubMgr) {
+        const hubSel = document.getElementById('hdc_hubSelect');
+        if (hubSel) hdcEditingHub = hubSel.value;
+      }
+      const list = (state.hubDesignPresets || {})[hdcEditingHub] || [];
+      hdcEditingItems = JSON.parse(JSON.stringify(list));
+      renderHubPresetEditorList();
+    }
+
+    function appendPresetColour(col) {
+      const inp = document.getElementById('hdc_colours');
+      if (!inp) return;
+      const cur = String(inp.value || '').split(/[,/]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (cur.indexOf(col) === -1) cur.push(col);
+      inp.value = cur.join(', ');
+    }
+
+    function addOrUpdateHubPresetItem() {
+      const cat = String(document.getElementById('hdc_cat').value || 'BLOUSE').trim().toUpperCase();
+      const code = String(document.getElementById('hdc_code').value || '').trim().toUpperCase();
+      const cols = String(document.getElementById('hdc_colours').value || '').split(/[,/]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (!code) return showToast('Enter a Design Code.', 'error');
+      if (!cols.length) return showToast('Enter at least 1 colour.', 'error');
+
+      const idx = hdcEditingItems.findIndex(x => String(x.category).toUpperCase() === cat && String(x.code).toUpperCase() === code);
+      if (idx >= 0) hdcEditingItems[idx].colours = cols;
+      else hdcEditingItems.unshift({ category: cat, code: code, colours: cols });
+
+      saveHubPresetsToBackend_(() => {
+        document.getElementById('hdc_code').value = '';
+        document.getElementById('hdc_colours').value = '';
+      });
+    }
+
+    function editHubPresetItem(idx) {
+      const it = hdcEditingItems[idx];
+      if (!it) return;
+      document.getElementById('hdc_cat').value = it.category || 'BLOUSE';
+      document.getElementById('hdc_code').value = it.code || '';
+      document.getElementById('hdc_colours').value = (it.colours || []).join(', ');
+    }
+
+    function deleteHubPresetItem(idx) {
+      hdcEditingItems.splice(idx, 1);
+      saveHubPresetsToBackend_();
+    }
+
+    function saveHubPresetsToBackend_(onDone) {
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          state.hubDesignPresets = state.hubDesignPresets || {};
+          state.hubDesignPresets[res.hub] = res.items;
+          renderHubPresetEditorList();
+          refreshTaskDesignPresetList_();
+          showToast('Design preset saved!');
+          if (onDone) onDone();
+        } else {
+          showToast(res ? res.message : 'Save failed.', 'error');
+        }
+      }).withFailureHandler(() => showToast('Network error.', 'error')).saveHubDesignPresets(creds, {
+        hub: hdcEditingHub,
+        items: hdcEditingItems
+      });
+    }
+
+    function renderHubPresetEditorList() {
+      const wrap = document.getElementById('hdc_listWrap');
+      if (!wrap) return;
+      if (!hdcEditingItems.length) {
+        wrap.innerHTML = '<div class="p-4 text-center text-slate-400 border rounded-xl">No design presets saved for this hub yet. Add one above!</div>';
+        return;
+      }
+      wrap.innerHTML = hdcEditingItems.map((it, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="min-w-0 flex-1">
+            <span class="px-1.5 py-0.5 bg-indigo-100 text-indigo-800 rounded font-bold text-[10px] mr-1">${escapeHtml(it.category)}</span>
+            <span class="font-extrabold text-slate-900">Code: ${escapeHtml(it.code)}</span>
+            <div class="flex flex-wrap gap-1 mt-1">
+              ${(it.colours || []).map(c => `<span class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-semibold text-slate-700">${escapeHtml(c)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="editHubPresetItem(${idx})" class="text-indigo-600 font-bold underline">Edit</button>
+            <button type="button" onclick="deleteHubPresetItem(${idx})" class="text-rose-600 font-bold underline">Del</button>
+          </div>
+        </div>
+      `).join('');
     }
   </script>
 </body>
