@@ -317,6 +317,10 @@
                 <option value="">All Starting Dates</option>
               </select>
             </div>
+            <label id="hideTodayAssignedWrap" class="hidden inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-indigo-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="hideTodayAssignedCb" checked onchange="renderSellers()" class="w-4 h-4 accent-indigo-600 cursor-pointer">
+              <span>Hide Today Assigned</span>
+            </label>
             <button type="button" onclick="resetSellerFilters()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg">
               Reset
             </button>
@@ -1091,7 +1095,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.19</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.20</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1515,6 +1519,8 @@
       document.getElementById('adminTodayWorkBtnWrap').classList.toggle('hidden', u.role !== 'Super_Admin' && !isOpsManager);
       document.getElementById('adminSellerFiltersWrap').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('sellerExpiryFilter').classList.toggle('hidden', isOpsManager);
+      const hideTodayWrap = document.getElementById('hideTodayAssignedWrap');
+      if (hideTodayWrap) hideTodayWrap.classList.toggle('hidden', u.role !== 'Super_Admin' && !isOpsManager);
       document.getElementById('manageCategoriesBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('exportCsvBtn').classList.toggle('hidden', isOpsManager);
       document.getElementById('addMasterSellerBtn').classList.toggle('hidden', u.role !== 'Super_Admin' && !isManager);
@@ -3631,6 +3637,21 @@
 
     function renderSellers() {
       const q = document.getElementById('sellerSearch').value.toLowerCase();
+      const hideTodayCb = document.getElementById('hideTodayAssignedCb');
+      const hideToday = !!(hideTodayCb && hideTodayCb.checked && state.user && (state.user.role === 'Super_Admin' || state.user.role === 'Manager'));
+      const todayAssignedMap = {};
+      (state.tasks || []).forEach(t => {
+        if (t.date !== state.todayDate) return;
+        if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return;
+        const key = String(t.shopName || '').trim().toUpperCase() + '|' + String(t.hub || '').trim().toUpperCase();
+        todayAssignedMap[key] = t;
+      });
+      const getTodayAssignedBadge = (s) => {
+        const key = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
+        const t = todayAssignedMap[key];
+        if (!t) return '';
+        return `<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-bold whitespace-nowrap">Today: ${escapeHtml(t.assignedStaff || '-')} (${escapeHtml(t.status || 'Pending')})</span></div>`;
+      };
       const hubF = document.getElementById('sellerHubFilter').value;
       const packF = document.getElementById('sellerPackFilter') ? document.getElementById('sellerPackFilter').value : '';
       const expF = document.getElementById('sellerExpiryFilter') ? document.getElementById('sellerExpiryFilter').value : '';
@@ -3667,6 +3688,10 @@
         const matchLastWork = (newSellerMatch !== null) ? newSellerMatch : matchLastWorkDate(s.lastWorkDate, lastWorkF);
         const matchAcc = matchExtraFilter(s.accountOpen, accOpenF);
         const matchStart = matchExtraFilter(s.startingDate, startDateF);
+        if (hideToday) {
+          const tKey = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
+          if (todayAssignedMap[tKey]) return false;
+        }
         return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart;
       });
 
@@ -3719,7 +3744,7 @@
             <td class="p-2 border-r font-bold text-slate-700">${escapeHtml(s.sl || (idx + 1))}</td>
             <td class="p-2 border-r font-semibold text-slate-900">
               <div class="flex items-center justify-between gap-2">
-                <span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>
+                <div><span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>${getTodayAssignedBadge(s)}</div>
                 <button type="button" onclick="toggleSellerWorkStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'}">${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'OFF' : 'ON'}</button>
               </div>
             </td>
@@ -3789,7 +3814,7 @@
             <td class="p-2 border-r font-bold text-slate-700">${escapeHtml(s.sl || (idx + 1))}</td>
             <td class="p-2 border-r font-semibold text-slate-900">
               <div class="flex items-center justify-between gap-2">
-                <span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>
+                <div><span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>${getTodayAssignedBadge(s)}</div>
                 ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 bg-red-100 text-red-700 border border-red-300">OFF</span>' : ''}
               </div>
             </td>
