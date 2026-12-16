@@ -1244,7 +1244,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.31</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.33</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1691,7 +1691,8 @@
       try {
         const sp = new URLSearchParams(window.location.search || '');
         if (sp.get('enquiry') === '1' || sp.get('form') === 'enquiry') return true;
-        if ((window.location.hash || '').toLowerCase() === '#enquiry') return true;
+        if (String(window.location.search || '').toLowerCase().indexOf('enquiry=1') !== -1) return true;
+        if ((window.location.hash || '').toLowerCase().indexOf('enquiry') !== -1) return true;
       } catch (e) {}
       return false;
     }
@@ -1700,12 +1701,12 @@
       const splash = document.getElementById('arSplashScreen');
       if (isPublicEnquiryMode()) {
         if (splash) splash.remove();
-        const ls = document.getElementById('loginScreen');
-        const ap = document.getElementById('appScreen');
+        const ls = document.getElementById('loginSection');
+        const ps = document.getElementById('portalSection');
         const pe = document.getElementById('publicEnquiryScreen');
-        if (ls) ls.classList.add('hidden');
-        if (ap) ap.classList.add('hidden');
-        if (pe) pe.classList.remove('hidden');
+        if (ls) { ls.classList.add('hidden'); ls.style.display = 'none'; }
+        if (ps) { ps.classList.add('hidden'); ps.style.display = 'none'; }
+        if (pe) { pe.classList.remove('hidden'); }
         return;
       }
       if (splash) {
@@ -1726,11 +1727,8 @@
         // Instant open from local cache while live data syncs in background
         const cached = loadPortalCache_(saved.userId);
         if (cached) {
-          applyPortalData(cached, true);
-          document.getElementById('loginScreen').classList.add('hidden');
-          document.getElementById('appScreen').classList.remove('hidden');
-          buildNav();
-          switchTab('tasks');
+          state = cached;
+          initPortal();
           showToast('Syncing live data...', 'info');
         }
         handleLogin(true);
@@ -3579,7 +3577,7 @@
         todayAssignedSet = new Set();
         const td = state.todayDate || '';
         (state.tasks || []).forEach(t => {
-          if (t.date === td && t.shopName) {
+          if (t.date === td && t.shopName && t.category !== 'New Seller Today' && t.category !== 'Today Franchise Duty' && t.category !== 'Today Hub Assignment') {
             todayAssignedSet.add(String(t.shopName || '').trim().toUpperCase() + '|' + String(t.hub || '').trim().toUpperCase());
           }
         });
@@ -3861,7 +3859,7 @@
         stats[st.name] = { done7: 0, newAcc7: 0, hold7: 0, pendToday: 0 };
       });
       (state.tasks || []).forEach(t => {
-        if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return;
+        if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment' || t.category === 'New Seller Today') return;
         const name = t.assignedStaff || 'Unassigned';
         if (!stats[name]) stats[name] = { done7: 0, newAcc7: 0, hold7: 0, pendToday: 0 };
         if (t.status === 'Completed') {
