@@ -395,9 +395,15 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 mb-3">
             <div id="newAccountsDateBar" class="flex flex-wrap items-center gap-1.5"></div>
-            <select id="newAccountsHubFilter" onchange="renderNewAccountsTab()" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold ml-auto">
-              <option value="">All Franchises</option>
-            </select>
+            <div class="flex flex-wrap items-center gap-2 ml-auto">
+              <label class="flex items-center gap-1.5 px-2.5 py-1.5 bg-indigo-50 border border-indigo-200 rounded-lg text-xs font-bold text-indigo-800 cursor-pointer select-none">
+                <input type="checkbox" id="newAccHideTodayAssigned" checked onchange="renderNewAccountsTab()" class="w-3.5 h-3.5 accent-indigo-700 cursor-pointer">
+                <span>Hide Today Assigned</span>
+              </label>
+              <select id="newAccountsHubFilter" onchange="renderNewAccountsTab()" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold">
+                <option value="">All Franchises</option>
+              </select>
+            </div>
           </div>
           <div id="newAccBulkBar" class="hidden mb-3 bg-indigo-50 border border-indigo-200 rounded-xl p-3 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -415,6 +421,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="clearSelectedNewAcc()" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg">Clear</button>
+                <button type="button" id="na_moveBtn" onclick="submitBulkMoveNewAccToOld()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow-sm">Move Selected to Old Sellers</button>
                 <button type="button" id="na_submitBtn" onclick="submitBulkNewAccWork()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm">Send Work to Staff</button>
               </div>
             </div>
@@ -1220,7 +1227,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.26</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.27</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1498,20 +1505,59 @@
       return null;
     }
 
+    const PORTAL_CACHE_PREFIX = 'ar_portal_cache_v1_';
+
+    function savePortalCache_(userId, data) {
+      try {
+        if (!userId || !data || !data.success) return;
+        localStorage.setItem(PORTAL_CACHE_PREFIX + userId, JSON.stringify({ ts: Date.now(), data: data }));
+      } catch (e) {}
+    }
+
+    function loadPortalCache_(userId) {
+      try {
+        if (!userId) return null;
+        const raw = localStorage.getItem(PORTAL_CACHE_PREFIX + userId);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data && parsed.data.success) return parsed.data;
+      } catch (e) {}
+      return null;
+    }
+
+    function clearPortalCache_(userId) {
+      try {
+        if (userId) localStorage.removeItem(PORTAL_CACHE_PREFIX + userId);
+      } catch (e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const splash = document.getElementById('arSplashScreen');
       if (splash) {
         setTimeout(() => {
           splash.style.opacity = '0';
           splash.style.pointerEvents = 'none';
-          setTimeout(() => { splash.remove(); }, 500);
-        }, 1100);
+          setTimeout(() => { splash.remove(); }, 250);
+        }, 250);
       }
       const saved = loadSavedSession();
       if (saved) {
+        creds.userId = saved.userId;
+        creds.password = saved.password;
         creds.sessionId = saved.sessionId || '';
         document.getElementById('loginUserId').value = saved.userId;
         document.getElementById('loginPassword').value = saved.password;
+
+        // Instant open from local cache while live data syncs in background
+        const cached = loadPortalCache_(saved.userId);
+        if (cached) {
+          applyPortalData(cached, true);
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('appScreen').classList.remove('hidden');
+          buildNav();
+          switchTab('tasks');
+          showToast('Syncing live data...', 'info');
+        }
         handleLogin(true);
       }
     });
@@ -1560,10 +1606,13 @@
       return { status: 'ACTIVE', label: 'Active', badgeClass: 'bg-emerald-100 text-emerald-800' };
     }
 
-    function applyPortalData(newData) {
+    function applyPortalData(newData, isFromCache = false) {
       if (!newData || !newData.success) return;
       const prevToday = state.todayDate;
       state = newData;
+      if (!isFromCache && creds && creds.userId) {
+        savePortalCache_(creds.userId, newData);
+      }
       if (!selectedDate || selectedDate === prevToday || state.user.role === 'Staff') {
         selectedDate = newData.todayDate;
       }
@@ -1596,7 +1645,8 @@
           return;
         }
         if (res && res.loggedOutElsewhere) {
-          clearSession();
+          clearPortalCache_(creds.userId);
+      clearSession();
           creds = { userId: '', password: '', sessionId: '' };
           err.textContent = res.message || 'Logged out because this ID signed in elsewhere.';
           err.classList.remove('hidden');
@@ -1837,7 +1887,13 @@
     }
 
     function openBackupModal() {
-      document.getElementById('backupResultBox').classList.add('hidden');
+      const box = document.getElementById('backupResultBox');
+      if (state && state.autoBackupEnabled) {
+        box.innerHTML = '<strong class="text-emerald-700">✓ Daily Auto Backup is ACTIVE</strong> (Runs automatically every night at 11 PM IST).';
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
       document.getElementById('backupModal').classList.remove('hidden');
     }
 
@@ -1909,7 +1965,10 @@
       }).updateAdminIdPassword(creds, newUid, newPass);
     }
 
+    window.currentActiveTab = 'tasks';
+
     function switchTab(tabName) {
+      window.currentActiveTab = tabName || 'tasks';
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab_' + tabName).classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -1944,13 +2003,25 @@
       renderDateHistoryBar();
       updateStats();
       updatePackExpiryBanner();
-      renderTasks();
-      renderSellers();
-      renderNewAccountsTab();
-      renderAdsTab();
-      renderLeadsTab();
-      renderStaff();
-      renderHubsList();
+      // Update nav counts quickly without rendering hidden tables
+      const navNewAcc = document.getElementById('nav_newAccounts');
+      if (navNewAcc) navNewAcc.textContent = `Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})`;
+      const navAds = document.getElementById('nav_ads');
+      if (navAds) navAds.textContent = `Ads Running (${getAdsRunningList().length})`;
+      const navLeads = document.getElementById('nav_leads');
+      if (navLeads) {
+        const isHubMgr = (u.role === 'Hub_Manager' || u.role === 'Franchise_Manager');
+        navLeads.textContent = isHubMgr ? `Assigned Leads (${(state.leads || []).length})` : `Leads / Enquiries (${(state.leads || []).length})`;
+      }
+
+      const active = window.currentActiveTab || 'tasks';
+      if (active === 'tasks') renderTasks();
+      else if (active === 'sellers') renderSellers();
+      else if (active === 'newAccounts') renderNewAccountsTab();
+      else if (active === 'ads') renderAdsTab();
+      else if (active === 'leads') renderLeadsTab();
+      else if (active === 'staff') renderStaff();
+      else if (active === 'hubs') renderHubsList();
     }
 
     function populateHubDropdowns() {
@@ -3326,11 +3397,28 @@
 
       const allNew = getLast7DaysNewAccountsList();
       const hubF = hubSel ? hubSel.value : '';
+      const hideTodayCb = document.getElementById('newAccHideTodayAssigned');
+      const hideToday = hideTodayCb ? hideTodayCb.checked : false;
+      let todayAssignedSet = null;
+      if (hideToday) {
+        todayAssignedSet = new Set();
+        const td = state.todayDate || '';
+        (state.tasks || []).forEach(t => {
+          if (t.date === td && t.shopName) {
+            todayAssignedSet.add(String(t.shopName || '').trim().toUpperCase() + '|' + String(t.hub || '').trim().toUpperCase());
+          }
+        });
+      }
       const filtered = allNew.filter(s => {
         const openStr = String(s.startingDate || s.accountOpen || '').trim();
         const matchD = !window.selectedNewAccDate || openStr === window.selectedNewAccDate;
         const matchH = !hubF || String(s.hub || '').trim().toUpperCase() === String(hubF).trim().toUpperCase();
-        return matchD && matchH;
+        if (!matchD || !matchH) return false;
+        if (todayAssignedSet) {
+          const key = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
+          if (todayAssignedSet.has(key)) return false;
+        }
+        return true;
       }).sort((a, b) => {
         const ta = parsePortalDateMs_(a.startingDate || a.accountOpen) || 0;
         const tb = parsePortalDateMs_(b.startingDate || b.accountOpen) || 0;
@@ -3493,6 +3581,27 @@
         assignedStaff: staff,
         items: items
       });
+    }
+
+    function submitBulkMoveNewAccToOld() {
+      if (selectedNewAccRows.size === 0) return showToast('Select at least 1 account first.', 'error');
+      const rows = Array.from(selectedNewAccRows);
+      if (!confirm(`Move ${rows.length} selected account(s) to Old Sellers?`)) return;
+      const btn = document.getElementById('na_moveBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Moving...'; }
+      google.script.run.withSuccessHandler(res => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Move Selected to Old Sellers'; }
+        if (res && res.success) {
+          selectedNewAccRows.clear();
+          applyPortalData(res.portalData);
+          showToast(`${res.count} account(s) moved to Old Sellers!`);
+        } else {
+          showToast(res ? res.message : 'Failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Move Selected to Old Sellers'; }
+        showToast('Network error.', 'error');
+      }).moveNewSellersBatchToOld(creds, rows);
     }
 
     function moveNewSellerToOldClient(rowIndex, btn) {
