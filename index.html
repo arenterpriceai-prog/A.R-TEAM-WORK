@@ -690,6 +690,14 @@
                 </div>
               </div>
 
+              <label class="flex items-center justify-between gap-2 px-3 py-2 bg-indigo-50/70 border border-indigo-200 rounded-xl text-[11px] cursor-pointer select-none">
+                <span class="flex items-center gap-2 font-bold text-indigo-900">
+                  <input type="checkbox" id="aiSeoDeepSearch" class="w-3.5 h-3.5 accent-indigo-700 cursor-pointer">
+                  <span>Deep Trend Search (Live Google Search)</span>
+                </span>
+                <span class="text-[10px] font-semibold text-slate-500">Unchecked = 2-3s Fast Mode</span>
+              </label>
+
               <button type="button" id="aiSeoGenerateBtn" onclick="runAiSeoGeneration()" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
                 Generate AI SEO (Title, Keywords & Hashtags)
               </button>
@@ -1244,7 +1252,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.34</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.36</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -5988,16 +5996,18 @@
         showToast('Please upload a product photo first.', 'error');
         return;
       }
+      const useLiveSearch = !!(document.getElementById('aiSeoDeepSearch') && document.getElementById('aiSeoDeepSearch').checked);
       const btn = document.getElementById('aiSeoGenerateBtn');
       btn.disabled = true;
-      btn.textContent = 'Searching Meesho Trends & Generating SEO...';
+      btn.textContent = useLiveSearch ? 'Deep Searching Live Trends...' : 'Generating Fast AI SEO...';
 
       const payload = {
         base64: aiSeoState.base64,
         mimeType: aiSeoState.mimeType,
         fileId: aiSeoState.fileId,
         platform: document.getElementById('aiSeoPlatform').value,
-        hint: document.getElementById('aiSeoHint').value.trim()
+        hint: document.getElementById('aiSeoHint').value.trim(),
+        useLiveSearch: useLiveSearch
       };
 
       google.script.run.withSuccessHandler(res => {
