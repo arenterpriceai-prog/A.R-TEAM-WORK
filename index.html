@@ -456,6 +456,73 @@
         </div>
       </div>
 
+      <!-- TAB 2D: LEADS / ENQUIRIES (ADMIN, MANAGER & ASSIGNED HUB) -->
+      <div id="tab_leads" class="tab-view hidden">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 id="leadsTabTitle" class="text-base font-extrabold text-slate-900">Leads & Phone Enquiries</h2>
+              <p id="leadsTabSubtitle" class="text-xs text-slate-500">Save callers manually, assign to a Branch (e.g. Beldanga, Bolpur, Main Office), and send that branch's <strong>Google Map + Mobile</strong> in 1 click.</p>
+            </div>
+            <div id="leadsAdminActionBtns" class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openLeadShareConfigModal()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold">
+                Branch Details Setup (Map & Mobile)
+              </button>
+              <button type="button" onclick="openLeadModal()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow-sm">
+                + Add New Lead
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <input type="text" id="leadSearchInput" onkeyup="renderLeadsTab()" placeholder="Search name, mobile, location, notes..." class="px-3 py-1.5 bg-white border rounded-lg text-xs min-w-[200px]">
+            <select id="leadBranchFilter" onchange="renderLeadsTab()" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold">
+              <option value="">All Branches</option>
+            </select>
+            <select id="leadStatusFilter" onchange="renderLeadsTab()" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold">
+              <option value="">All Status</option>
+              <option value="TODAY_FOLLOWUP">Today's Follow-up / Visit</option>
+              <option value="New Call">New Call</option>
+              <option value="Details Sent">Details Sent</option>
+              <option value="Visit Fixed">Visit Fixed</option>
+              <option value="Follow-up">Follow-up</option>
+              <option value="Joined">Joined</option>
+              <option value="Not Interested">Not Interested</option>
+            </select>
+            <select id="leadSourceFilter" onchange="renderLeadsTab()" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold">
+              <option value="">All Sources</option>
+              <option value="YouTube">YouTube</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Instagram">Instagram</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Reference">Reference</option>
+              <option value="Other">Other</option>
+            </select>
+            <span id="leadsCountBadge" class="ml-auto text-xs font-bold bg-indigo-100 text-indigo-800 px-3 py-1.5 rounded-lg">0 Leads</span>
+          </div>
+
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-white uppercase text-[11px]">
+                <tr>
+                  <th class="p-2.5 border-r border-slate-600">SL</th>
+                  <th class="p-2.5 border-r border-slate-600">DATE</th>
+                  <th class="p-2.5 border-r border-slate-600">NAME & SOURCE</th>
+                  <th class="p-2.5 border-r border-slate-600">MOBILE</th>
+                  <th class="p-2.5 border-r border-slate-600">LOCATION / INTEREST</th>
+                  <th class="p-2.5 border-r border-slate-600">ASSIGNED BRANCH</th>
+                  <th class="p-2.5 border-r border-slate-600">STATUS</th>
+                  <th class="p-2.5 border-r border-slate-600">FOLLOW-UP</th>
+                  <th class="p-2.5 border-r border-slate-600">NOTES</th>
+                  <th class="p-2.5">1-CLICK SHARE & ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- TAB 3A: FRANCHISES -->
       <div id="tab_hubs" class="tab-view hidden">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
@@ -1131,7 +1198,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.23</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.25</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1202,6 +1269,104 @@
         <button type="button" id="cpv_downloadBtn" onclick="downloadCurrentPreviewFile()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
           Download Original
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEAD ADD/EDIT MODAL -->
+  <div id="leadModal" class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 id="leadModalTitle" class="font-extrabold text-base text-slate-900">+ Add New Lead</h3>
+        <button type="button" onclick="closeLeadModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitLeadForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <input type="hidden" id="l_rowIndex">
+        <div id="leadDupAlert" class="hidden md:col-span-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold"></div>
+        <div>
+          <label class="font-semibold">Caller Name *</label>
+          <input required id="l_name" placeholder="Full Name" class="w-full border p-2 rounded mt-1">
+        </div>
+        <div>
+          <label class="font-semibold">Mobile Number *</label>
+          <input required id="l_mobile" oninput="checkLeadDuplicateAlert()" placeholder="10-digit Mobile" class="w-full border p-2 rounded mt-1">
+        </div>
+        <div>
+          <label class="font-semibold">Location / District</label>
+          <input id="l_location" placeholder="e.g. Murshidabad, Birbhum" class="w-full border p-2 rounded mt-1">
+        </div>
+        <div>
+          <label class="font-semibold">Assign Branch / Office *</label>
+          <select id="l_branch" class="w-full border p-2 rounded mt-1 bg-white font-semibold"></select>
+        </div>
+        <div>
+          <label class="font-semibold">Call Source</label>
+          <select id="l_source" class="w-full border p-2 rounded mt-1 bg-white">
+            <option value="YouTube">YouTube</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Instagram">Instagram</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Reference">Reference</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold">Interested In</label>
+          <select id="l_interest" class="w-full border p-2 rounded mt-1 bg-white">
+            <option value="Franchise">Franchise</option>
+            <option value="Seller Account">Seller Account</option>
+            <option value="Stock / Wholesale">Stock / Wholesale</option>
+            <option value="General Enquiry">General Enquiry</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold">Status</label>
+          <select id="l_status" class="w-full border p-2 rounded mt-1 bg-white">
+            <option value="New Call">New Call</option>
+            <option value="Details Sent">Details Sent</option>
+            <option value="Visit Fixed">Visit Fixed</option>
+            <option value="Follow-up">Follow-up</option>
+            <option value="Joined">Joined</option>
+            <option value="Not Interested">Not Interested</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold">Next Follow-up / Visit Date</label>
+          <input type="date" id="l_followUpDate" class="w-full border p-2 rounded mt-1 bg-white">
+        </div>
+        <div class="md:col-span-2">
+          <label class="font-semibold">Notes / Discussion</label>
+          <textarea id="l_notes" rows="2" placeholder="What did they ask? When will they visit?" class="w-full border p-2 rounded mt-1"></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeLeadModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">Cancel</button>
+          <button type="submit" id="saveLeadBtn" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MULTI-BRANCH DETAILS & GOOGLE MAP SETUP MODAL -->
+  <div id="leadShareConfigModal" class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900">Branch Details Setup (Google Map & Mobile)</h3>
+          <p class="text-[11px] text-slate-500">Set Mobile, Google Map link & Address for <strong>Main Office</strong>, every <strong>Branch</strong>, or add new branches manually.</p>
+        </div>
+        <button type="button" onclick="closeLeadShareConfigModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 mb-3 text-xs">
+        <input type="text" id="newManualBranchName" placeholder="Add Manual Branch Name (e.g. KOLKATA OFFICE)" class="flex-1 min-w-[200px] border bg-white p-2 rounded-lg uppercase font-semibold">
+        <button type="button" onclick="addManualBranchRow()" class="px-3.5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold whitespace-nowrap">+ Add Branch</button>
+      </div>
+
+      <div id="branchConfigsList" class="space-y-3 text-xs"></div>
+
+      <div class="flex justify-end gap-2 pt-3 mt-4 border-t">
+        <button type="button" onclick="closeLeadShareConfigModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold text-xs">Cancel</button>
+        <button type="button" id="saveLeadCfgBtn" onclick="submitLeadBranchConfigs()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs">Save All Branch Details</button>
       </div>
     </div>
   </div>
@@ -1574,6 +1739,7 @@
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Sellers Master (${state.sellers.length})</button>
           <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
           <button id="nav_ads" onclick="switchTab('ads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Ads Running (${getAdsRunningList().length})</button>
+          <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Leads / Enquiries (${(state.leads || []).length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_hubs" onclick="switchTab('hubs')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchises</button>
@@ -1585,6 +1751,7 @@
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Work List (${state.sellers.length})</button>
           <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
           <button id="nav_ads" onclick="switchTab('ads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Ads Running (${getAdsRunningList().length})</button>
+          <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Leads / Enquiries (${(state.leads || []).length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
@@ -1593,6 +1760,7 @@
         nav.innerHTML = `
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Franchise Tasks & New Seller Today</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchise Sellers (${state.sellers.length})</button>
+          <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Assigned Leads (${(state.leads || []).length})</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
         `;
       } else {
@@ -1735,6 +1903,7 @@
       else if (tabName === 'sellers') renderSellers();
       else if (tabName === 'newAccounts') renderNewAccountsTab();
       else if (tabName === 'ads') renderAdsTab();
+      else if (tabName === 'leads') renderLeadsTab();
       else if (tabName === 'staff') renderStaff();
       else if (tabName === 'hubs') renderHubsList();
     }
@@ -1757,6 +1926,7 @@
       renderSellers();
       renderNewAccountsTab();
       renderAdsTab();
+      renderLeadsTab();
       renderStaff();
       renderHubsList();
     }
@@ -5816,6 +5986,456 @@ ${h}`;
       document.getElementById('portalSection').classList.add('hidden');
       document.getElementById('loginSection').classList.remove('hidden');
       document.getElementById('loginPassword').value = '';
+    }
+
+    // ==========================================
+    // LEADS / ENQUIRIES & MULTI-BRANCH 1-CLICK SHARE
+    // ==========================================
+    let editingBranchConfigs = [];
+
+    function getBranchList() {
+      if (Array.isArray(state.leadBranchConfigs) && state.leadBranchConfigs.length > 0) {
+        return state.leadBranchConfigs;
+      }
+      const list = [{
+        branchName: 'MAIN OFFICE',
+        displayTitle: 'A R ENTERPRISE (MAIN OFFICE)',
+        contactMobile: (state.leadShareConfig && state.leadShareConfig.contactMobile) || '',
+        mapLink: (state.leadShareConfig && state.leadShareConfig.mapLink) || '',
+        officeAddress: (state.leadShareConfig && state.leadShareConfig.officeAddress) || '',
+        customNote: (state.leadShareConfig && state.leadShareConfig.customNote) || '',
+        isCustom: false
+      }];
+      (state.hubs || []).forEach(h => {
+        const hn = String(h.hubName || '').trim().toUpperCase();
+        if (hn && hn !== 'MAIN OFFICE') {
+          list.push({ branchName: hn, displayTitle: 'A R ENTERPRISE - ' + hn, contactMobile: h.mobile || '', mapLink: '', officeAddress: '', customNote: '', isCustom: false });
+        }
+      });
+      return list;
+    }
+
+    function getBranchConfigByName(branchName) {
+      const target = String(branchName || 'MAIN OFFICE').trim().toUpperCase();
+      const list = getBranchList();
+      return list.find(b => b.branchName === target) || list[0] || {};
+    }
+
+    function getLeadShareText(leadName, branchName) {
+      const cfg = getBranchConfigByName(branchName);
+      const lines = [];
+      if (leadName) lines.push(`নমস্কার ${leadName},`);
+      lines.push(`*${cfg.displayTitle || ('A R ENTERPRISE - ' + (branchName || 'MAIN OFFICE'))}*`);
+      if (cfg.contactMobile) lines.push(`📞 Contact: ${cfg.contactMobile}`);
+      if (cfg.officeAddress) lines.push(`🏢 Address: ${cfg.officeAddress}`);
+      if (cfg.mapLink) lines.push(`📍 Google Map: ${cfg.mapLink}`);
+      if (cfg.customNote) lines.push('', cfg.customNote);
+      return lines.join('\n');
+    }
+
+    function sendLeadDetailsWhatsApp(rowIndex) {
+      const l = (state.leads || []).find(x => x.rowIndex === rowIndex);
+      if (!l) return;
+      const br = l.assignedBranch || 'MAIN OFFICE';
+      const cfg = getBranchConfigByName(br);
+      if (!cfg.contactMobile && !cfg.mapLink) {
+        showToast(`Please setup Mobile & Google Map link for "${br}" first!`, 'error');
+        openLeadShareConfigModal();
+        return;
+      }
+      let digits = String(l.mobile || '').replace(/\D/g, '');
+      if (digits.length === 10) digits = '91' + digits;
+      const msg = encodeURIComponent(getLeadShareText(l.name, br));
+      window.open(`https://wa.me/${digits}?text=${msg}`, '_blank');
+      if (l.status === 'New Call') {
+        inlineUpdateLeadStatus(rowIndex, 'Details Sent');
+      }
+    }
+
+    function copyLeadShareDetails(rowIndex, btn) {
+      const l = (state.leads || []).find(x => x.rowIndex === rowIndex);
+      const br = (l && l.assignedBranch) || 'MAIN OFFICE';
+      const cfg = getBranchConfigByName(br);
+      if (!cfg.contactMobile && !cfg.mapLink) {
+        showToast(`Please setup Mobile & Google Map link for "${br}" first!`, 'error');
+        openLeadShareConfigModal();
+        return;
+      }
+      copyText(getLeadShareText(l ? l.name : '', br), btn);
+    }
+
+    function renderLeadsTab() {
+      const tbody = document.getElementById('leadsTableBody');
+      if (!tbody) return;
+      const u = state.user || {};
+      const isAdminOrOpsMgr = (u.role === 'Super_Admin' || u.role === 'Manager');
+      const isHubMgr = (u.role === 'Hub_Manager' || u.role === 'Franchise_Manager');
+      if (!isAdminOrOpsMgr && !isHubMgr) return;
+
+      const leads = state.leads || [];
+      const navBtn = document.getElementById('nav_leads');
+      if (navBtn) {
+        navBtn.textContent = isHubMgr ? `Assigned Leads (${leads.length})` : `Leads / Enquiries (${leads.length})`;
+      }
+
+      const adminBtns = document.getElementById('leadsAdminActionBtns');
+      if (adminBtns) adminBtns.classList.toggle('hidden', !isAdminOrOpsMgr);
+      const brFilterEl = document.getElementById('leadBranchFilter');
+      if (brFilterEl) {
+        brFilterEl.classList.toggle('hidden', !isAdminOrOpsMgr);
+        if (isAdminOrOpsMgr) {
+          const curBr = brFilterEl.value;
+          const opts = getBranchList().map(b => `<option value="${escapeHtml(b.branchName)}">${escapeHtml(b.branchName)}</option>`).join('');
+          brFilterEl.innerHTML = '<option value="">All Branches</option>' + opts;
+          brFilterEl.value = curBr;
+        }
+      }
+
+      const titleEl = document.getElementById('leadsTabTitle');
+      const subEl = document.getElementById('leadsTabSubtitle');
+      if (titleEl && subEl) {
+        if (isHubMgr) {
+          titleEl.textContent = `Assigned Leads — ${String(u.assignedHub || '').toUpperCase()}`;
+          subEl.textContent = 'Call leads assigned to your branch and update their status after talking.';
+        } else {
+          titleEl.textContent = 'Leads & Phone Enquiries';
+          subEl.innerHTML = 'Save callers manually, assign to a Branch (e.g. Beldanga, Bolpur, Main Office), and send that branch\'s <strong>Google Map + Mobile</strong> in 1 click.';
+        }
+      }
+
+      const q = (document.getElementById('leadSearchInput')?.value || '').trim().toLowerCase();
+      const brFilter = isAdminOrOpsMgr ? (brFilterEl?.value || '') : '';
+      const stFilter = document.getElementById('leadStatusFilter')?.value || '';
+      const srcFilter = document.getElementById('leadSourceFilter')?.value || '';
+      const today = state.todayDate || '';
+
+      const filtered = leads.filter(l => {
+        if (brFilter && (l.assignedBranch || 'MAIN OFFICE') !== brFilter) return false;
+        if (stFilter === 'TODAY_FOLLOWUP') {
+          const isToday = (l.followUpDate && today && l.followUpDate <= today && l.status !== 'Joined' && l.status !== 'Not Interested');
+          if (!isToday && l.status !== 'Visit Fixed') return false;
+        } else if (stFilter && l.status !== stFilter) {
+          return false;
+        }
+        if (srcFilter && l.source !== srcFilter) return false;
+        if (q) {
+          const hay = `${l.name} ${l.mobile} ${l.location} ${l.interest} ${l.source} ${l.notes} ${l.leadId} ${l.assignedBranch || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const badge = document.getElementById('leadsCountBadge');
+      if (badge) badge.textContent = `${filtered.length} Leads`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400">${isHubMgr ? 'No leads assigned to your branch yet.' : 'No leads found. Click "+ Add New Lead" to save a caller.'}</td></tr>`;
+        return;
+      }
+
+      const branchOptions = getBranchList().map(b => b.branchName);
+
+      tbody.innerHTML = filtered.map((l, idx) => {
+        const curBranch = l.assignedBranch || 'MAIN OFFICE';
+        const isTodayFol = l.followUpDate && today && l.followUpDate === today && l.status !== 'Joined' && l.status !== 'Not Interested';
+        const isOverdueFol = l.followUpDate && today && l.followUpDate < today && l.status !== 'Joined' && l.status !== 'Not Interested';
+        const folBadge = isTodayFol
+          ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TODAY</span>'
+          : isOverdueFol
+          ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">DUE</span>'
+          : '';
+        const branchCellHtml = isAdminOrOpsMgr
+          ? `<select onchange="inlineUpdateLeadBranch(${l.rowIndex}, this.value)" class="border rounded px-1.5 py-1 text-[11px] font-bold bg-indigo-50 text-indigo-900">${branchOptions.map(bn => `<option value="${escapeHtml(bn)}" ${curBranch === bn ? 'selected' : ''}>${escapeHtml(bn)}</option>`).join('')}</select>`
+          : `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">${escapeHtml(curBranch)}</span>`;
+
+        const actionBtnsHtml = isAdminOrOpsMgr
+          ? `<div class="flex flex-wrap gap-1.5">
+               <button type="button" onclick="sendLeadDetailsWhatsApp(${l.rowIndex})" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold whitespace-nowrap">Send Details</button>
+               <button type="button" onclick="copyLeadShareDetails(${l.rowIndex}, this)" class="px-2 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded text-[11px] font-bold whitespace-nowrap">Copy Details</button>
+               <button type="button" onclick="openLeadModal(${l.rowIndex})" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded text-[11px] font-bold">Edit</button>
+               <button type="button" onclick="deleteLead(${l.rowIndex})" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded text-[11px] font-bold">Del</button>
+             </div>`
+          : `<div class="flex flex-wrap gap-1.5">
+               <a href="tel:${escapeHtml(l.mobile)}" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold whitespace-nowrap">Call Now</a>
+               <a href="https://wa.me/91${escapeHtml(String(l.mobile || '').replace(/\D/g, '').slice(-10))}" target="_blank" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded text-[11px] font-bold whitespace-nowrap">WhatsApp</a>
+             </div>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 border-r font-semibold text-slate-500">${idx + 1}</td>
+            <td class="p-2.5 border-r text-slate-600 whitespace-nowrap">${escapeHtml(l.createdDate || '-')}</td>
+            <td class="p-2.5 border-r">
+              <div class="font-bold text-slate-900">${escapeHtml(l.name)}</div>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${escapeHtml(l.source || 'YouTube')}</span>
+            </td>
+            <td class="p-2.5 border-r whitespace-nowrap">
+              <div class="font-mono font-bold text-slate-800">${escapeHtml(l.mobile)}</div>
+              <div class="flex gap-2 mt-0.5">
+                <a href="tel:${escapeHtml(l.mobile)}" class="text-[11px] font-bold text-emerald-700 underline">Call</a>
+                <button type="button" onclick="copyText('${escapeHtml(l.mobile)}', this)" class="text-[11px] font-semibold text-indigo-600 underline">Copy</button>
+              </div>
+            </td>
+            <td class="p-2.5 border-r">
+              <div class="font-semibold text-slate-800">${escapeHtml(l.location || '-')}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(l.interest || '')}</div>
+            </td>
+            <td class="p-2.5 border-r">${branchCellHtml}</td>
+            <td class="p-2.5 border-r">
+              <select onchange="inlineUpdateLeadStatus(${l.rowIndex}, this.value)" class="border rounded px-1.5 py-1 text-[11px] font-bold bg-white">
+                ${['New Call', 'Details Sent', 'Visit Fixed', 'Follow-up', 'Joined', 'Not Interested'].map(st => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td class="p-2.5 border-r whitespace-nowrap font-semibold text-slate-700">${escapeHtml(l.followUpDate || '-')}${folBadge}</td>
+            <td class="p-2.5 border-r max-w-[180px] text-slate-600">${escapeHtml(l.notes || '-')}</td>
+            <td class="p-2.5">${actionBtnsHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openLeadModal(rowIndex) {
+      const l = rowIndex ? (state.leads || []).find(x => x.rowIndex === rowIndex) : null;
+      const brSelect = document.getElementById('l_branch');
+      brSelect.innerHTML = getBranchList().map(b => `<option value="${escapeHtml(b.branchName)}">${escapeHtml(b.branchName)}</option>`).join('');
+
+      document.getElementById('leadModalTitle').textContent = l ? 'Edit Lead' : '+ Add New Lead';
+      document.getElementById('l_rowIndex').value = l ? l.rowIndex : '';
+      document.getElementById('l_name').value = l ? (l.name || '') : '';
+      document.getElementById('l_mobile').value = l ? (l.mobile || '') : '';
+      document.getElementById('l_location').value = l ? (l.location || '') : '';
+      brSelect.value = l ? (l.assignedBranch || 'MAIN OFFICE') : 'MAIN OFFICE';
+      document.getElementById('l_source').value = l ? (l.source || 'YouTube') : 'YouTube';
+      document.getElementById('l_interest').value = l ? (l.interest || 'Franchise') : 'Franchise';
+      document.getElementById('l_status').value = l ? (l.status || 'New Call') : 'New Call';
+      document.getElementById('l_followUpDate').value = l ? (l.followUpDate || '') : (state.todayDate || '');
+      document.getElementById('l_notes').value = l ? (l.notes || '') : '';
+      document.getElementById('leadDupAlert').classList.add('hidden');
+      document.getElementById('leadModal').classList.remove('hidden');
+    }
+
+    function closeLeadModal() {
+      document.getElementById('leadModal').classList.add('hidden');
+    }
+
+    function checkLeadDuplicateAlert() {
+      const alertBox = document.getElementById('leadDupAlert');
+      const curRow = Number(document.getElementById('l_rowIndex').value || 0);
+      const mob = String(document.getElementById('l_mobile').value || '').replace(/\D/g, '');
+      if (mob.length < 10) {
+        alertBox.classList.add('hidden');
+        return;
+      }
+      const tail = mob.slice(-10);
+      const dup = (state.leads || []).find(x => x.rowIndex !== curRow && String(x.mobile || '').replace(/\D/g, '').slice(-10) === tail);
+      if (dup) {
+        alertBox.textContent = `⚠️ Already Saved! ${dup.name} (${dup.createdDate || ''}) — Branch: ${dup.assignedBranch || 'MAIN OFFICE'}, Status: ${dup.status}.`;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function submitLeadForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveLeadBtn');
+      const payload = {
+        rowIndex: document.getElementById('l_rowIndex').value ? Number(document.getElementById('l_rowIndex').value) : 0,
+        name: document.getElementById('l_name').value.trim(),
+        mobile: document.getElementById('l_mobile').value.trim(),
+        location: document.getElementById('l_location').value.trim(),
+        assignedBranch: document.getElementById('l_branch').value || 'MAIN OFFICE',
+        source: document.getElementById('l_source').value,
+        interest: document.getElementById('l_interest').value,
+        status: document.getElementById('l_status').value,
+        followUpDate: document.getElementById('l_followUpDate').value,
+        notes: document.getElementById('l_notes').value.trim()
+      };
+      btn.disabled = true; btn.textContent = 'Saving...';
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.textContent = 'Save Lead';
+        if (res && res.success && res.lead) {
+          state.leads = state.leads || [];
+          const idx = state.leads.findIndex(x => x.rowIndex === res.lead.rowIndex);
+          if (idx >= 0) state.leads[idx] = res.lead;
+          else state.leads.unshift(res.lead);
+          closeLeadModal();
+          renderLeadsTab();
+          showToast('Lead saved!');
+        } else {
+          showToast(res ? res.message : 'Failed to save lead.', 'error');
+        }
+      }).withFailureHandler(() => {
+        btn.disabled = false; btn.textContent = 'Save Lead';
+        showToast('Network error.', 'error');
+      }).saveLeadRecord(creds, payload);
+    }
+
+    function inlineUpdateLeadStatus(rowIndex, newStatus) {
+      const l = (state.leads || []).find(x => x.rowIndex === rowIndex);
+      if (!l) return;
+      const oldStatus = l.status;
+      l.status = newStatus;
+      renderLeadsTab();
+      google.script.run.withSuccessHandler(res => {
+        if (!res || !res.success) {
+          l.status = oldStatus;
+          renderLeadsTab();
+          showToast(res ? res.message : 'Update failed.', 'error');
+        } else {
+          showToast(`Status updated to ${newStatus}`);
+        }
+      }).withFailureHandler(() => {
+        l.status = oldStatus;
+        renderLeadsTab();
+        showToast('Network error.', 'error');
+      }).updateLeadStatus(creds, rowIndex, newStatus, null, null, null);
+    }
+
+    function inlineUpdateLeadBranch(rowIndex, newBranch) {
+      const l = (state.leads || []).find(x => x.rowIndex === rowIndex);
+      if (!l) return;
+      const oldBranch = l.assignedBranch || 'MAIN OFFICE';
+      l.assignedBranch = newBranch;
+      renderLeadsTab();
+      google.script.run.withSuccessHandler(res => {
+        if (!res || !res.success) {
+          l.assignedBranch = oldBranch;
+          renderLeadsTab();
+          showToast(res ? res.message : 'Branch update failed.', 'error');
+        } else {
+          showToast(`Lead assigned to ${newBranch}`);
+        }
+      }).withFailureHandler(() => {
+        l.assignedBranch = oldBranch;
+        renderLeadsTab();
+        showToast('Network error.', 'error');
+      }).updateLeadStatus(creds, rowIndex, null, null, null, newBranch);
+    }
+
+    function deleteLead(rowIndex) {
+      const l = (state.leads || []).find(x => x.rowIndex === rowIndex);
+      if (!confirm(`Delete lead "${l ? l.name : ''}"?`)) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          state.leads = (state.leads || []).filter(x => x.rowIndex !== rowIndex);
+          renderLeadsTab();
+          showToast('Lead deleted.');
+        } else {
+          showToast(res ? res.message : 'Delete failed.', 'error');
+        }
+      }).withFailureHandler(() => showToast('Network error.', 'error')).deleteLeadRecord(creds, rowIndex);
+    }
+
+    function openLeadShareConfigModal() {
+      editingBranchConfigs = JSON.parse(JSON.stringify(getBranchList()));
+      renderBranchConfigsEditor();
+      document.getElementById('leadShareConfigModal').classList.remove('hidden');
+    }
+
+    function closeLeadShareConfigModal() {
+      document.getElementById('leadShareConfigModal').classList.add('hidden');
+    }
+
+    function syncBranchInputsToMemory() {
+      editingBranchConfigs.forEach((b, i) => {
+        const dt = document.getElementById(`bc_title_${i}`);
+        const mob = document.getElementById(`bc_mob_${i}`);
+        const map = document.getElementById(`bc_map_${i}`);
+        const addr = document.getElementById(`bc_addr_${i}`);
+        const note = document.getElementById(`bc_note_${i}`);
+        if (dt) b.displayTitle = dt.value.trim();
+        if (mob) b.contactMobile = mob.value.trim();
+        if (map) b.mapLink = map.value.trim();
+        if (addr) b.officeAddress = addr.value.trim();
+        if (note) b.customNote = note.value.trim();
+      });
+    }
+
+    function addManualBranchRow() {
+      syncBranchInputsToMemory();
+      const inp = document.getElementById('newManualBranchName');
+      const bn = String(inp.value || '').trim().toUpperCase();
+      if (!bn) {
+        showToast('Enter a branch name first.', 'error');
+        return;
+      }
+      if (editingBranchConfigs.some(b => b.branchName === bn)) {
+        showToast('This branch already exists in the list.', 'error');
+        return;
+      }
+      editingBranchConfigs.push({
+        branchName: bn,
+        displayTitle: 'A R ENTERPRISE - ' + bn,
+        contactMobile: '',
+        mapLink: '',
+        officeAddress: '',
+        customNote: `আমাদের ${bn} ব্রাঞ্চ ভিজিট করতে নিচের লোকেশনে আসুন অথবা কল করুন।`,
+        isCustom: true
+      });
+      inp.value = '';
+      renderBranchConfigsEditor();
+      showToast(`Added "${bn}"! Fill Mobile & Map below and click Save.`);
+    }
+
+    function removeCustomBranchRow(idx) {
+      syncBranchInputsToMemory();
+      editingBranchConfigs.splice(idx, 1);
+      renderBranchConfigsEditor();
+    }
+
+    function renderBranchConfigsEditor() {
+      const wrap = document.getElementById('branchConfigsList');
+      if (!wrap) return;
+      wrap.innerHTML = editingBranchConfigs.map((b, i) => `
+        <div class="p-3 rounded-xl border ${b.branchName === 'MAIN OFFICE' ? 'bg-amber-50/50 border-amber-300' : 'bg-slate-50 border-slate-200'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-slate-900">${escapeHtml(b.branchName)} ${b.isCustom ? '<span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded ml-1">Manual</span>' : ''}</span>
+            ${b.isCustom ? `<button type="button" onclick="removeCustomBranchRow(${i})" class="text-[11px] text-rose-600 font-bold underline">Remove</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="font-semibold text-[11px]">Display Title</label>
+              <input id="bc_title_${i}" value="${escapeHtml(b.displayTitle || ('A R ENTERPRISE - ' + b.branchName))}" class="w-full border bg-white p-1.5 rounded mt-0.5">
+            </div>
+            <div>
+              <label class="font-semibold text-[11px]">Branch Mobile Number</label>
+              <input id="bc_mob_${i}" value="${escapeHtml(b.contactMobile || '')}" placeholder="e.g. 9876543210" class="w-full border bg-white p-1.5 rounded mt-0.5">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-semibold text-[11px]">Google Maps Link</label>
+              <input id="bc_map_${i}" value="${escapeHtml(b.mapLink || '')}" placeholder="https://maps.app.goo.gl/..." class="w-full border bg-white p-1.5 rounded mt-0.5">
+            </div>
+            <div>
+              <label class="font-semibold text-[11px]">Address</label>
+              <input id="bc_addr_${i}" value="${escapeHtml(b.officeAddress || '')}" placeholder="Town / Village, District, Pin" class="w-full border bg-white p-1.5 rounded mt-0.5">
+            </div>
+            <div>
+              <label class="font-semibold text-[11px]">Extra Message</label>
+              <input id="bc_note_${i}" value="${escapeHtml(b.customNote || '')}" placeholder="Custom WhatsApp note" class="w-full border bg-white p-1.5 rounded mt-0.5">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function submitLeadBranchConfigs() {
+      syncBranchInputsToMemory();
+      const btn = document.getElementById('saveLeadCfgBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.textContent = 'Save All Branch Details';
+        if (res && res.success) {
+          state.leadBranchConfigs = res.branches;
+          closeLeadShareConfigModal();
+          renderLeadsTab();
+          showToast('All branch details saved!');
+        } else {
+          showToast(res ? res.message : 'Failed to save.', 'error');
+        }
+      }).withFailureHandler(() => {
+        btn.disabled = false; btn.textContent = 'Save All Branch Details';
+        showToast('Network error.', 'error');
+      }).saveLeadBranchConfigs(creds, editingBranchConfigs);
     }
   </script>
 </body>
