@@ -1131,7 +1131,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.22</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.23</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -1985,9 +1985,22 @@
     function openTaskDesignReadOnly(taskRowIndex) {
       const t = (state.tasks || []).find(x => x.rowIndex === taskRowIndex);
       if (!t) return;
+      let effDesignDetails = t.designDetails || '';
+      let effDesigine = t.desigine || '';
+      if (!effDesignDetails && (state.sellers || []).length > 0) {
+        const tShop = String(t.shopName || '').trim().toLowerCase();
+        const tHub = String(t.hub || '').trim().toUpperCase();
+        const matchedSeller =
+          state.sellers.find(s => String(s.shopName || '').trim().toLowerCase() === tShop && String(s.hub || '').trim().toUpperCase() === tHub && s.designDetails) ||
+          state.sellers.find(s => String(s.shopName || '').trim().toLowerCase() === tShop && s.designDetails);
+        if (matchedSeller) {
+          effDesignDetails = matchedSeller.designDetails || '';
+          if (!effDesigine && matchedSeller.desigine) effDesigine = matchedSeller.desigine;
+        }
+      }
       const data = JSON.parse(JSON.stringify(parseSellerDesignData({
-        desigine: t.desigine || '',
-        designDetails: t.designDetails || ''
+        desigine: effDesigine,
+        designDetails: effDesignDetails
       })));
       dmState = {
         sellerRowIndex: null,
@@ -2950,7 +2963,10 @@
                     <span class="text-[11px] font-semibold ${isNewSeller ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} px-1.5 py-0.5 rounded">${escapeHtml(t.category)}</span>
                     ${priorityBadgeHtml}
                   </div>
-                  <h4 class="font-bold text-sm text-slate-900 mt-1 truncate" title="${escapeHtml(t.shopName)}">${escapeHtml(t.shopName)}</h4>
+                  <div class="flex items-center gap-1.5 mt-1 min-w-0">
+                    <h4 class="font-bold text-sm text-slate-900 truncate" title="${escapeHtml(t.shopName)}">${escapeHtml(t.shopName)}</h4>
+                    ${t.shopName ? `<button type="button" onclick="copyTaskField(${t.rowIndex}, 'shopName', this)" class="text-[11px] text-indigo-600 underline font-semibold flex-shrink-0">Copy</button>` : ''}
+                  </div>
                   <p class="text-[11px] text-slate-500 truncate">${escapeHtml(t.taskId)} | ${escapeHtml(t.date)} | Staff: <strong>${escapeHtml(t.assignedStaff)}</strong></p>
                 </div>
                 ${statusBadgeHtml}
