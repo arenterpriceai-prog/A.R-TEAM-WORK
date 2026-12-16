@@ -399,10 +399,32 @@
               <option value="">All Franchises</option>
             </select>
           </div>
+          <div id="newAccBulkBar" class="hidden mb-3 bg-indigo-50 border border-indigo-200 rounded-xl p-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 flex-1">
+                <span id="newAccSelectedBadge" class="text-xs font-extrabold bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg">0 Selected</span>
+                <select id="na_staff" class="px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-semibold min-w-[140px]"></select>
+                <div class="flex items-center bg-white border border-indigo-300 rounded-lg overflow-hidden flex-1 min-w-[220px] max-w-md">
+                  <input type="text" id="na_taskType" value="Catalog Listing" list="bw_workPresets" placeholder="Type work instruction..." class="px-2.5 py-1.5 text-xs w-full focus:outline-none">
+                  <button type="button" onclick="document.getElementById('na_taskType').value=''; document.getElementById('na_taskType').focus();" title="Clear text" class="px-2 py-1.5 text-slate-400 hover:text-slate-700 text-xs font-bold border-l border-slate-200">&times;</button>
+                </div>
+                <select id="na_priority" class="px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-semibold">
+                  <option value="Normal">Normal</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="clearSelectedNewAcc()" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg">Clear</button>
+                <button type="button" id="na_submitBtn" onclick="submitBulkNewAccWork()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm">Send Work to Staff</button>
+              </div>
+            </div>
+          </div>
+
           <div class="overflow-x-auto border rounded-xl">
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-800 text-white uppercase text-[11px]">
                 <tr>
+                  <th class="p-2.5 border-r border-slate-600 text-center w-9"><input type="checkbox" id="selectAllNewAccCb" onchange="toggleSelectAllNewAcc(this)" class="w-4 h-4 cursor-pointer accent-indigo-400" title="Select All"></th>
                   <th class="p-2.5 border-r border-slate-600">SL</th>
                   <th class="p-2.5 border-r border-slate-600">OPEN DATE</th>
                   <th class="p-2.5 border-r border-slate-600">SHOP NAME</th>
@@ -1198,7 +1220,7 @@
         </div>
         <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 font-mono">v2.25</span>
+            <span class="text-[10px] text-slate-400 font-mono">v2.26</span>
             <button type="button" id="saveTaskDraftBtn" onclick="saveTaskDraft()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">Save Draft</button>
             <button type="button" id="clearTaskDraftBtn" onclick="clearTaskDraft(true)" class="hidden px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-red-600 text-xs font-bold rounded-lg border border-red-200">Clear Draft</button>
           </div>
@@ -3320,8 +3342,14 @@
       const navNewAcc = document.getElementById('nav_newAccounts');
       if (navNewAcc) navNewAcc.textContent = `Last 7 Days New Accounts (${allNew.length})`;
 
+      window.lastFilteredNewAcc = filtered;
+      const validRows = new Set(filtered.map(s => s.rowIndex));
+      selectedNewAccRows.forEach(r => { if (!validRows.has(r)) selectedNewAccRows.delete(r); });
+
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-500">No pending new accounts found for this filter.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">No pending new accounts found for this filter.</td></tr>';
+        syncSelectAllNewAcc_();
+        updateNewAccBulkBar();
         return;
       }
 
@@ -3329,6 +3357,7 @@
         const openStr = String(s.startingDate || s.accountOpen || '-');
         return `
           <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-indigo-50">
+            <td class="p-2.5 border-r text-center"><input type="checkbox" class="new-acc-row-cb w-4 h-4 cursor-pointer accent-indigo-600" ${selectedNewAccRows.has(s.rowIndex) ? 'checked' : ''} onchange="toggleNewAccRowSelection(${s.rowIndex}, this)"></td>
             <td class="p-2.5 border-r font-bold text-slate-700">${idx + 1}</td>
             <td class="p-2.5 border-r font-semibold text-indigo-800 whitespace-nowrap">${escapeHtml(openStr)}</td>
             <td class="p-2.5 border-r font-bold text-slate-900">${escapeHtml(s.shopName || '-')}</td>
@@ -3346,6 +3375,124 @@
           </tr>
         `;
       }).join('');
+      syncSelectAllNewAcc_();
+      updateNewAccBulkBar();
+    }
+
+    let selectedNewAccRows = new Set();
+
+    function syncSelectAllNewAcc_() {
+      const masterCb = document.getElementById('selectAllNewAccCb');
+      if (!masterCb) return;
+      const list = window.lastFilteredNewAcc || [];
+      if (!list.length) {
+        masterCb.checked = false;
+        masterCb.indeterminate = false;
+        return;
+      }
+      const cnt = list.filter(s => selectedNewAccRows.has(s.rowIndex)).length;
+      masterCb.checked = cnt === list.length;
+      masterCb.indeterminate = cnt > 0 && cnt < list.length;
+    }
+
+    function updateNewAccBulkBar() {
+      const bar = document.getElementById('newAccBulkBar');
+      if (!bar) return;
+      const canBulk = state.user && (state.user.role === 'Super_Admin' || state.user.role === 'Manager');
+      if (!canBulk || selectedNewAccRows.size === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const badge = document.getElementById('newAccSelectedBadge');
+      if (badge) badge.textContent = `${selectedNewAccRows.size} Selected`;
+      const staffSel = document.getElementById('na_staff');
+      if (staffSel) {
+        const prev = staffSel.value;
+        const staffOpts = getActiveStaffForBulk_();
+        staffSel.innerHTML = staffOpts.length
+          ? staffOpts.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('')
+          : '<option value="">No Active Staff</option>';
+        if (prev && staffOpts.some(s => s.name === prev)) staffSel.value = prev;
+      }
+    }
+
+    function toggleSelectAllNewAcc(masterCb) {
+      const checked = !!(masterCb && masterCb.checked);
+      (window.lastFilteredNewAcc || []).forEach(s => {
+        if (checked) selectedNewAccRows.add(s.rowIndex);
+        else selectedNewAccRows.delete(s.rowIndex);
+      });
+      document.querySelectorAll('.new-acc-row-cb').forEach(cb => { cb.checked = checked; });
+      syncSelectAllNewAcc_();
+      updateNewAccBulkBar();
+    }
+
+    function toggleNewAccRowSelection(rowIndex, cb) {
+      if (cb && cb.checked) selectedNewAccRows.add(rowIndex);
+      else selectedNewAccRows.delete(rowIndex);
+      syncSelectAllNewAcc_();
+      updateNewAccBulkBar();
+    }
+
+    function clearSelectedNewAcc() {
+      selectedNewAccRows.clear();
+      document.querySelectorAll('.new-acc-row-cb').forEach(cb => { cb.checked = false; });
+      syncSelectAllNewAcc_();
+      updateNewAccBulkBar();
+    }
+
+    function submitBulkNewAccWork() {
+      if (selectedNewAccRows.size === 0) return showToast('Select at least 1 account first.', 'error');
+      const staff = (document.getElementById('na_staff') || {}).value || '';
+      const taskType = ((document.getElementById('na_taskType') || {}).value || '').trim();
+      const priority = (document.getElementById('na_priority') || {}).value || 'Normal';
+      if (!staff) return showToast('Please select a Staff member.', 'error');
+      if (!taskType) return showToast('Please enter work instruction.', 'error');
+
+      const items = [];
+      (state.sellers || []).forEach(s => {
+        if (selectedNewAccRows.has(s.rowIndex)) {
+          items.push({
+            hub: s.hub || '',
+            shopName: s.shopName || '',
+            ownerName: s.owner || '',
+            mobile: s.mobile || '',
+            gmail: '',
+            password: s.password || '',
+            pinCode: s.pinCode || '',
+            village: s.village || '',
+            desigine: s.desigine || '',
+            taskType: taskType,
+            priority: priority
+          });
+        }
+      });
+      if (!items.length) return showToast('Selected accounts not found. Please refresh.', 'error');
+
+      const btn = document.getElementById('na_submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.textContent = 'Send Work to Staff';
+        if (res && res.success) {
+          selectedNewAccRows.clear();
+          applyPortalData(res.portalData);
+          showToast(res.count + ' work items sent to ' + staff + '!');
+        } else {
+          showToast(res ? res.message : 'Failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        btn.disabled = false;
+        btn.textContent = 'Send Work to Staff';
+        showToast('Network error.', 'error');
+      }).assignBatchTasks(creds, {
+        hub: '',
+        category: 'Regular Task',
+        assignedStaff: staff,
+        items: items
+      });
     }
 
     function moveNewSellerToOldClient(rowIndex, btn) {
