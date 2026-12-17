@@ -598,10 +598,10 @@
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-3">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="loadCatalogFolder('')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-bold">
-                Catalog Library
+              <button type="button" id="cat_manual5tbBtn" onclick="loadCatalogFolder('1v13ZV11jHKvjvfMlVnuUdBxb04q49oTG')" class="px-3 py-1.5 bg-blue-600 text-white border border-blue-600 shadow-sm rounded-lg text-xs font-bold transition">
+                Manual Catalog (5TB)
               </button>
-              <button type="button" id="cat_aiPhotosBtn" onclick="loadCatalogFolder('1aaSpkndhfK9VM079anwmbSAlwjEhtN5s')" class="hidden px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg text-xs font-bold">
+              <button type="button" id="cat_aiPhotosBtn" onclick="loadCatalogFolder('1aaSpkndhfK9VM079anwmbSAlwjEhtN5s')" class="hidden px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition">
                 AI Photos (In Progress)
               </button>
               <button type="button" id="cat_backBtn" onclick="goBackCatalogFolder()" class="hidden px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">
@@ -5596,7 +5596,7 @@
       switchTab('catalog');
       const aiBtn = document.getElementById('cat_aiPhotosBtn');
       if (aiBtn) aiBtn.classList.toggle('hidden', !state.user || state.user.role === 'Staff');
-      loadCatalogFolder(catState.currentFolderId || '');
+      loadCatalogFolder(catState.currentFolderId || '1v13ZV11jHKvjvfMlVnuUdBxb04q49oTG');
     }
 
     function applyCatalogFolderResult_(res) {
@@ -5611,8 +5611,38 @@
       renderCatalogView();
     }
 
+    function updateCatalogSourceButtons_(source) {
+      const activeCls = 'px-3 py-1.5 bg-blue-600 text-white border border-blue-600 shadow-sm rounded-lg text-xs font-bold transition';
+      const idleCls = 'px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition';
+      const bMain = document.getElementById('cat_mainLibBtn');
+      const bMan = document.getElementById('cat_manual5tbBtn');
+      const bAi = document.getElementById('cat_aiPhotosBtn');
+      if (bMain) bMain.className = (source === 'main' ? activeCls : idleCls);
+      if (bMan) bMan.className = (source === 'manual' ? activeCls : idleCls);
+      if (bAi) {
+        const isHidden = !state.user || state.user.role === 'Staff';
+        bAi.className = (isHidden ? 'hidden ' : '') + (source === 'ai' ? activeCls : idleCls);
+      }
+    }
+
+    function detectCatalogSource_(folderId, breadcrumbs) {
+      const MANUAL_ID = '1v13ZV11jHKvjvfMlVnuUdBxb04q49oTG';
+      const AI_ID = '1aaSpkndhfK9VM079anwmbSAlwjEhtN5s';
+      if (folderId === MANUAL_ID) return 'manual';
+      if (folderId === AI_ID) return 'ai';
+      if (Array.isArray(breadcrumbs) && breadcrumbs.length > 0) {
+        const rId = breadcrumbs[0].id;
+        if (rId === MANUAL_ID) return 'manual';
+        if (rId === AI_ID) return 'ai';
+      }
+      if (!folderId) return 'manual';
+      return catState.activeSource || 'manual';
+    }
+
     function loadCatalogFolder(folderId, forceRefresh = false) {
       const key = folderId || '';
+      catState.activeSource = detectCatalogSource_(key, null);
+      updateCatalogSourceButtons_(catState.activeSource);
       if (!forceRefresh && catState.cache && catState.cache[key]) {
         applyCatalogFolderResult_(catState.cache[key]);
         return;
@@ -5652,6 +5682,8 @@
       document.getElementById('cat_newFolderBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('cat_uploadBtn').classList.toggle('hidden', !isAdmin);
 
+      catState.activeSource = detectCatalogSource_(catState.currentFolderId, catState.breadcrumbs);
+      updateCatalogSourceButtons_(catState.activeSource);
       const bcEl = document.getElementById('cat_breadcrumbs');
       bcEl.innerHTML = catState.breadcrumbs.map((b, idx) => {
         const isLast = idx === catState.breadcrumbs.length - 1;
