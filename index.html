@@ -5742,13 +5742,15 @@
       catState.activeSource = detectCatalogSource_(catState.currentFolderId, catState.breadcrumbs);
       updateCatalogSourceButtons_(catState.activeSource);
       const bcEl = document.getElementById('cat_breadcrumbs');
-      bcEl.innerHTML = catState.breadcrumbs.map((b, idx) => {
-        const isLast = idx === catState.breadcrumbs.length - 1;
-        return (idx > 0 ? '<span class="text-slate-400 mx-1">/</span>' : '') +
-          (isLast
-            ? `<span class="text-indigo-800 font-extrabold">${escapeHtml(b.name)}</span>`
-            : `<button type="button" onclick="loadCatalogFolder('${escapeHtml(b.id)}')" class="hover:underline text-slate-600">${escapeHtml(b.name)}</button>`);
-      }).join('');
+      bcEl.innerHTML = catState.breadcrumbs.length <= 1
+        ? ''
+        : catState.breadcrumbs.map((b, idx) => {
+            const isLast = idx === catState.breadcrumbs.length - 1;
+            return (idx > 0 ? '<span class="text-slate-400 mx-1">/</span>' : '') +
+              (isLast
+                ? `<span class="text-indigo-800 font-extrabold">${escapeHtml(b.name)}</span>`
+                : `<button type="button" onclick="loadCatalogFolder('${escapeHtml(b.id)}')" class="hover:underline text-slate-600">${escapeHtml(b.name)}</button>`);
+          }).join('');
 
       document.getElementById('cat_backBtn').classList.toggle('hidden', catState.breadcrumbs.length <= 1);
 
