@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A R Enterprise - Operations Portal</title>
+  <title>A R ENTERPRISE</title>
+  <meta property="og:site_name" content="A R ENTERPRISE">
+  <meta property="og:title" content="A R ENTERPRISE — Business &amp; Franchise Enquiry">
+  <meta property="og:description" content="Meesho &amp; Flipkart online business, wholesale readymade blouse &amp; nighty stock, and franchise support. Submit the short form for a callback.">
+  <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -594,6 +598,12 @@
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-3">
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="loadCatalogFolder('')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-bold">
+                Catalog Library
+              </button>
+              <button type="button" id="cat_aiPhotosBtn" onclick="loadCatalogFolder('1aaSpkndhfK9VM079anwmbSAlwjEhtN5s')" class="hidden px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg text-xs font-bold">
+                AI Photos (In Progress)
+              </button>
               <button type="button" id="cat_backBtn" onclick="goBackCatalogFolder()" class="hidden px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">
                 &larr; Back
               </button>
@@ -748,6 +758,141 @@
                     <button type="button" onclick="copyAiSeoField('aiSeoOutHashtags', this)" class="px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold">Copy</button>
                   </div>
                   <textarea id="aiSeoOutHashtags" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white text-indigo-800 font-medium"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: AI ACCOUNT AUDIT (SUPER ADMIN & MANAGER) -->
+      <div id="tab_audit" class="tab-view hidden">
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">AI Account Audit &amp; Order Recovery</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Upload Meesho/Flipkart panel screenshots, CSV reports &amp; competitor links — Gemini AI diagnoses order drops and builds a 7-day turnaround plan.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="auditKeyStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Checking AI...</span>
+              <button type="button" onclick="resetAuditPanel()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">Clear / New Audit</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LEFT: INPUTS -->
+            <div class="lg:col-span-5 space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Select Seller Account</label>
+                <select id="auditSellerSelect" onchange="onAuditSellerChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white font-semibold">
+                  <option value="">-- Manual / External Account --</option>
+                </select>
+                <input type="text" id="auditManualShop" placeholder="Enter Shop Name if external..." class="mt-1.5 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Platform</label>
+                  <select id="auditPlatform" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white font-semibold">
+                    <option value="Meesho">Meesho</option>
+                    <option value="Flipkart">Flipkart</option>
+                    <option value="Meesho &amp; Flipkart">Meesho &amp; Flipkart</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Category Focus</label>
+                  <input type="text" id="auditCategoryFocus" list="auditCategoryList" value="Women Blouse / Nighty / Ethnic Wear" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                  <datalist id="auditCategoryList">
+                    <option value="Women Saree Blouses">
+                    <option value="Women Nighty &amp; Sleepwear">
+                    <option value="Women Kurtis &amp; Ethnic Sets">
+                    <option value="Women Blouse / Nighty / Ethnic Wear">
+                  </datalist>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Panel / Analytics Screenshots (Max 3)</label>
+                <label for="auditScreenshotsInput" class="block border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-xl p-3 text-center cursor-pointer bg-slate-50/70 transition">
+                  <input type="file" id="auditScreenshotsInput" accept="image/*" multiple class="hidden" onchange="handleAuditScreenshots(this.files)">
+                  <p class="text-xs font-bold text-slate-800">Click to Upload Orders / Impressions / Quality Screenshots</p>
+                  <p class="text-[10px] text-slate-500 mt-0.5">Auto-compressed for fast AI vision analysis</p>
+                </label>
+                <div id="auditScreensPreview" class="grid grid-cols-3 gap-2 mt-2 hidden"></div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">CSV / Order / Catalog Report (Optional)</label>
+                <input type="file" id="auditCsvInput" accept=".csv,.txt,.tsv" onchange="handleAuditCsv(this.files[0])" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                <p id="auditCsvStatus" class="text-[10px] text-slate-500 mt-1 hidden"></p>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Store / Competitor Links &amp; Drop Notes</label>
+                <textarea id="auditCompInfo" rows="3" placeholder="Paste Meesho store/catalog link, competitor pricing (e.g. ₹149 vs ₹179), or describe how many orders dropped..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs"></textarea>
+              </div>
+
+              <label class="flex items-center justify-between gap-2 px-3 py-2 bg-indigo-50/70 border border-indigo-200 rounded-xl text-[11px] cursor-pointer select-none">
+                <span class="flex items-center gap-2 font-bold text-indigo-900">
+                  <input type="checkbox" id="auditLiveSearch" class="w-3.5 h-3.5 accent-indigo-700 cursor-pointer">
+                  <span>Live Competitor &amp; Market Trend Search</span>
+                </span>
+                <span class="text-[10px] font-semibold text-slate-500">Unchecked = Fast Mode</span>
+              </label>
+
+              <button type="button" id="auditRunBtn" onclick="runSellerAccountAudit()" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                Run Deep AI Account Audit
+              </button>
+            </div>
+
+            <!-- RIGHT: AUDIT REPORT -->
+            <div class="lg:col-span-7 space-y-3">
+              <div id="auditPlaceholderBox" class="border border-slate-200 rounded-xl p-8 text-center bg-slate-50/50 text-slate-500 text-xs">
+                Select a seller account, upload 1–3 panel screenshots or a CSV report (or paste competitor notes), and click <strong>Run Deep AI Account Audit</strong>.
+              </div>
+
+              <div id="auditResultWrap" class="hidden space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white rounded-xl px-4 py-3">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Account Health Score</div>
+                    <div id="auditHealthScore" class="text-sm font-extrabold text-amber-300 mt-0.5"></div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="copyFullAuditReport(this)" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold rounded-lg">Copy Report</button>
+                    <button type="button" onclick="assignAuditTaskToStaff()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold rounded-lg">Assign Action to Staff</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div class="border border-rose-200 rounded-xl p-3 bg-rose-50/50">
+                    <h4 class="text-xs font-extrabold text-rose-900 mb-1.5">1. Why Orders Dropped</h4>
+                    <ul id="auditDropReasons" class="list-disc pl-4 space-y-1 text-xs text-slate-800"></ul>
+                  </div>
+                  <div class="border border-amber-200 rounded-xl p-3 bg-amber-50/50">
+                    <h4 class="text-xs font-extrabold text-amber-900 mb-1.5">2. Fix Existing Catalogs</h4>
+                    <ul id="auditFixCatalogs" class="list-disc pl-4 space-y-1 text-xs text-slate-800"></ul>
+                  </div>
+                  <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/50">
+                    <h4 class="text-xs font-extrabold text-emerald-900 mb-1.5">3. New Catalogs to Launch</h4>
+                    <ul id="auditNewCatalogs" class="list-disc pl-4 space-y-1 text-xs text-slate-800"></ul>
+                  </div>
+                  <div class="border border-indigo-200 rounded-xl p-3 bg-indigo-50/50">
+                    <h4 class="text-xs font-extrabold text-indigo-900 mb-1.5">4. Competitor Strategy</h4>
+                    <ul id="auditCompetitorStrategy" class="list-disc pl-4 space-y-1 text-xs text-slate-800"></ul>
+                  </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+                  <h4 class="text-xs font-extrabold text-slate-900 mb-1.5">5. 7-Day Recovery Action Plan</h4>
+                  <ul id="auditActionPlan" class="list-disc pl-4 space-y-1 text-xs text-slate-800"></ul>
+                </div>
+
+                <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/60 flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[10px] font-extrabold uppercase text-emerald-800">Suggested Staff Task</div>
+                    <div id="auditSuggestedTask" class="text-xs font-bold text-slate-900 mt-0.5"></div>
+                  </div>
+                  <button type="button" onclick="assignAuditTaskToStaff()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-lg whitespace-nowrap">Assign to Staff</button>
                 </div>
               </div>
             </div>
@@ -1995,6 +2140,7 @@
           <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Leads / Enquiries (${(state.leads || []).length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
+          <button id="nav_audit" onclick="openAiAuditTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI Account Audit</button>
           <button id="nav_hubs" onclick="switchTab('hubs')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchises</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff & Managers</button>
         `;
@@ -2007,6 +2153,7 @@
           <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Leads / Enquiries (${(state.leads || []).length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
+          <button id="nav_audit" onclick="openAiAuditTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI Account Audit</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
         `;
       } else if (isManager) {
@@ -2168,6 +2315,7 @@
       else if (tabName === 'leads') renderLeadsTab();
       else if (tabName === 'staff') renderStaff();
       else if (tabName === 'hubs') renderHubsList();
+      else if (tabName === 'audit') initAuditTab();
     }
 
     function renderAll() {
@@ -2203,6 +2351,7 @@
       else if (active === 'leads') renderLeadsTab();
       else if (active === 'staff') renderStaff();
       else if (active === 'hubs') renderHubsList();
+      else if (active === 'audit') initAuditTab();
     }
 
     function populateHubDropdowns() {
@@ -5445,6 +5594,8 @@
 
     function openCatalogLibraryTab() {
       switchTab('catalog');
+      const aiBtn = document.getElementById('cat_aiPhotosBtn');
+      if (aiBtn) aiBtn.classList.toggle('hidden', !state.user || state.user.role === 'Staff');
       loadCatalogFolder(catState.currentFolderId || '');
     }
 
@@ -7176,6 +7327,253 @@ ${h}`;
           </div>
         </div>
       `).join('');
+    }
+
+    // ==========================================
+    // AI ACCOUNT AUDIT & ORDER RECOVERY (v2.37)
+    // ==========================================
+    let auditState = { screenshots: [], reportSummary: '', lastAudit: null, selectedSellerRow: null };
+
+    function openAiAuditTab() {
+      switchTab('audit');
+    }
+
+    function initAuditTab() {
+      const sel = document.getElementById('auditSellerSelect');
+      if (sel) {
+        const prev = sel.value;
+        const sellers = (state.sellers || []).slice().sort((a, b) => String(a.shopName || '').localeCompare(String(b.shopName || '')));
+        sel.innerHTML = '<option value="">-- Manual / External Account --</option>' +
+          sellers.map(s => `<option value="${s.rowIndex}">${escapeHtml(s.shopName || 'Seller')} (${escapeHtml(s.hub || '')})</option>`).join('');
+        if (prev) sel.value = prev;
+      }
+      onAuditSellerChange();
+      const badge = document.getElementById('auditKeyStatusBadge');
+      if (badge) {
+        google.script.run.withSuccessHandler(res => {
+          if (res && res.success) {
+            badge.textContent = res.configured ? 'Gemini AI Ready ✓' : 'API Key Not Set';
+            badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full ' +
+              (res.configured ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+          }
+        }).getGeminiSeoStatus(creds);
+      }
+    }
+
+    function onAuditSellerChange() {
+      const sel = document.getElementById('auditSellerSelect');
+      const man = document.getElementById('auditManualShop');
+      if (!sel || !man) return;
+      const val = sel.value;
+      auditState.selectedSellerRow = val ? Number(val) : null;
+      man.classList.toggle('hidden', !!val);
+    }
+
+    function compressAuditImage_(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const maxDim = 900;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            resolve({ name: file.name, mimeType: 'image/jpeg', base64: dataUrl.split(',')[1], previewUrl: dataUrl });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAuditScreenshots(files) {
+      if (!files || !files.length) return;
+      const list = Array.from(files).filter(f => f.type && f.type.startsWith('image/'));
+      if (!list.length) { showToast('Please select image files (JPG, PNG, WEBP).', 'error'); return; }
+      for (const f of list) {
+        if (auditState.screenshots.length >= 3) break;
+        try {
+          const item = await compressAuditImage_(f);
+          auditState.screenshots.push(item);
+        } catch (e) {}
+      }
+      renderAuditScreenshots_();
+    }
+
+    function removeAuditScreenshot(idx) {
+      auditState.screenshots.splice(idx, 1);
+      renderAuditScreenshots_();
+    }
+
+    function renderAuditScreenshots_() {
+      const wrap = document.getElementById('auditScreensPreview');
+      if (!wrap) return;
+      if (!auditState.screenshots.length) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = auditState.screenshots.map((sc, idx) => `
+        <div class="relative border rounded-lg overflow-hidden bg-white">
+          <img src="${sc.previewUrl}" class="w-full h-20 object-cover">
+          <button type="button" onclick="removeAuditScreenshot(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold leading-none">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function handleAuditCsv(file) {
+      const st = document.getElementById('auditCsvStatus');
+      if (!file) {
+        auditState.reportSummary = '';
+        if (st) st.classList.add('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const raw = String(ev.target.result || '');
+        const lines = raw.split(/\r?\n/).filter(l => l.trim());
+        const head = lines.slice(0, 45).join('\n');
+        auditState.reportSummary = `File: ${file.name} (Total lines: ${lines.length})\n` + head.slice(0, 4500);
+        if (st) {
+          st.textContent = `Loaded ${file.name} (${lines.length} rows ready for AI)`;
+          st.classList.remove('hidden');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAuditPanel() {
+      auditState = { screenshots: [], reportSummary: '', lastAudit: null, selectedSellerRow: null };
+      const sel = document.getElementById('auditSellerSelect');
+      if (sel) sel.value = '';
+      const man = document.getElementById('auditManualShop');
+      if (man) { man.value = ''; man.classList.remove('hidden'); }
+      const scIn = document.getElementById('auditScreenshotsInput');
+      if (scIn) scIn.value = '';
+      const csvIn = document.getElementById('auditCsvInput');
+      if (csvIn) csvIn.value = '';
+      const csvSt = document.getElementById('auditCsvStatus');
+      if (csvSt) csvSt.classList.add('hidden');
+      const comp = document.getElementById('auditCompInfo');
+      if (comp) comp.value = '';
+      renderAuditScreenshots_();
+      document.getElementById('auditResultWrap').classList.add('hidden');
+      document.getElementById('auditPlaceholderBox').classList.remove('hidden');
+    }
+
+    function runSellerAccountAudit() {
+      const sel = document.getElementById('auditSellerSelect');
+      const sellerObj = sel && sel.value ? (state.sellers || []).find(s => String(s.rowIndex) === String(sel.value)) : null;
+      const shopName = sellerObj ? sellerObj.shopName : (document.getElementById('auditManualShop').value.trim() || 'Seller Account');
+      const hub = sellerObj ? (sellerObj.hub || '') : '';
+      const platform = document.getElementById('auditPlatform').value;
+      const categoryFocus = document.getElementById('auditCategoryFocus').value.trim();
+      const compInfo = document.getElementById('auditCompInfo').value.trim();
+      const useLiveSearch = !!(document.getElementById('auditLiveSearch') && document.getElementById('auditLiveSearch').checked);
+
+      if (!auditState.screenshots.length && !auditState.reportSummary && !compInfo) {
+        showToast('Upload at least 1 screenshot, a CSV report, or enter store/competitor notes.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('auditRunBtn');
+      btn.disabled = true;
+      btn.textContent = useLiveSearch ? 'Searching Live Trends & Auditing...' : 'Running Deep AI Account Audit...';
+
+      const payload = {
+        shopName: shopName,
+        hub: hub,
+        platform: platform,
+        categoryFocus: categoryFocus,
+        compInfo: compInfo,
+        reportSummary: auditState.reportSummary,
+        screenshots: auditState.screenshots.map(s => ({ base64: s.base64, mimeType: s.mimeType })),
+        useLiveSearch: useLiveSearch
+      };
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.textContent = 'Run Deep AI Account Audit';
+        if (res && res.success && res.audit) {
+          auditState.lastAudit = res.audit;
+          renderAuditReport_(res.audit);
+          showToast('AI Account Audit Ready!');
+        } else {
+          if (res && res.needsApiKey && state.user && state.user.role === 'Super_Admin') {
+            openGeminiKeyModal();
+          }
+          showToast(res ? res.message : 'Audit failed.', 'error');
+        }
+      }).withFailureHandler(err => {
+        btn.disabled = false;
+        btn.textContent = 'Run Deep AI Account Audit';
+        showToast((err && err.message) ? err.message : 'Network error during AI Audit.', 'error');
+      }).auditSellerAccount(creds, payload);
+    }
+
+    function renderAuditList_(elId, items) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const arr = Array.isArray(items) ? items : [];
+      el.innerHTML = arr.length
+        ? arr.map(x => `<li>${escapeHtml(String(x || ''))}</li>`).join('')
+        : '<li class="text-slate-400">No items returned.</li>';
+    }
+
+    function renderAuditReport_(a) {
+      document.getElementById('auditPlaceholderBox').classList.add('hidden');
+      document.getElementById('auditResultWrap').classList.remove('hidden');
+      document.getElementById('auditHealthScore').textContent = a.healthScore || 'Audit Complete';
+      renderAuditList_('auditDropReasons', a.dropReasons);
+      renderAuditList_('auditFixCatalogs', a.fixExistingCatalogs);
+      renderAuditList_('auditNewCatalogs', a.newCatalogsToLaunch);
+      renderAuditList_('auditCompetitorStrategy', a.competitorStrategy);
+      renderAuditList_('auditActionPlan', a.sevenDayActionPlan);
+      document.getElementById('auditSuggestedTask').textContent = a.suggestedStaffTask || 'Update catalog pricing, cover photos & keywords per AI audit';
+    }
+
+    function copyFullAuditReport(btn) {
+      const a = auditState.lastAudit;
+      if (!a) return;
+      const fmt = (title, arr) => title + '\n' + (arr || []).map((x, i) => `${i + 1}. ${x}`).join('\n');
+      const txt = [
+        `HEALTH SCORE: ${a.healthScore || ''}`,
+        fmt('1. WHY ORDERS DROPPED', a.dropReasons),
+        fmt('2. FIX EXISTING CATALOGS', a.fixExistingCatalogs),
+        fmt('3. NEW CATALOGS TO LAUNCH', a.newCatalogsToLaunch),
+        fmt('4. COMPETITOR STRATEGY', a.competitorStrategy),
+        fmt('5. 7-DAY ACTION PLAN', a.sevenDayActionPlan),
+        `SUGGESTED STAFF TASK: ${a.suggestedStaffTask || ''}`
+      ].join('\n\n');
+      copyText(txt, btn);
+    }
+
+    function assignAuditTaskToStaff() {
+      const a = auditState.lastAudit;
+      const suggested = (a && a.suggestedStaffTask) ? a.suggestedStaffTask : 'Catalog Audit Fix & Re-pricing';
+      if (auditState.selectedSellerRow) {
+        openTaskModalForSeller(auditState.selectedSellerRow);
+      } else {
+        openTaskModal('Regular Task');
+        const man = document.getElementById('auditManualShop');
+        if (man && man.value.trim()) {
+          document.getElementById('t_shopName').value = man.value.trim();
+        }
+      }
+      const tt = document.getElementById('t_taskType');
+      if (tt) tt.value = suggested;
+      showToast('Task pre-filled! Select Staff & Save.');
     }
   </script>
 </body>
