@@ -900,6 +900,31 @@
         </div>
       </div>
     </div>
+      <!-- TAB 8: A.R STOCK PORTAL (LAZY-LOADED EMBED FOR ADMIN, MANAGER & FRANCHISE) -->
+      <div id="tab_stock" class="tab-view hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">A.R Stock Portal</h3>
+              <p class="text-[11px] text-slate-500">Live inventory portal (loads only when opened — always stays synced with A.R-STOCK updates).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="reloadStockPortalFrame()" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg">Reload</button>
+              <a href="https://arenterpriceai-prog.github.io/A.R-STOCK/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold rounded-lg">Open Full Screen</a>
+            </div>
+          </div>
+          <div class="relative w-full bg-slate-100">
+            <iframe
+              id="stockPortalIframe"
+              data-src="https://arenterpriceai-prog.github.io/A.R-STOCK/"
+              title="A.R Stock Portal"
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+              class="w-full h-[78vh] min-h-[580px] border-0 bg-white">
+            </iframe>
+          </div>
+        </div>
+      </div>
   </div>
 
   <!-- MODAL: ADMIN GEMINI API KEY SETTINGS -->
@@ -2143,6 +2168,8 @@
           <button id="nav_audit" onclick="openAiAuditTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI Account Audit</button>
           <button id="nav_hubs" onclick="switchTab('hubs')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchises</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff & Managers</button>
+          <button id="nav_stock" onclick="openStockPortalTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">A.R Stock</button>
+
         `;
       } else if (isOpsManager) {
         nav.innerHTML = `
@@ -2155,6 +2182,8 @@
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_audit" onclick="openAiAuditTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI Account Audit</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
+          <button id="nav_stock" onclick="openStockPortalTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">A.R Stock</button>
+
         `;
       } else if (isManager) {
         nav.innerHTML = `
@@ -2162,6 +2191,8 @@
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchise Sellers (${state.sellers.length})</button>
           <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Assigned Leads (${(state.leads || []).length})</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
+          <button id="nav_stock" onclick="openStockPortalTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">A.R Stock</button>
+
         `;
       } else {
         nav.innerHTML = `
@@ -2294,6 +2325,22 @@
     }
 
     window.currentActiveTab = 'tasks';
+
+    function openStockPortalTab() {
+      switchTab('stock');
+      const frame = document.getElementById('stockPortalIframe');
+      if (frame && !frame.getAttribute('src')) {
+        frame.setAttribute('src', frame.getAttribute('data-src') || 'https://arenterpriceai-prog.github.io/A.R-STOCK/');
+      }
+    }
+
+    function reloadStockPortalFrame() {
+      const frame = document.getElementById('stockPortalIframe');
+      if (frame) {
+        const url = frame.getAttribute('data-src') || 'https://arenterpriceai-prog.github.io/A.R-STOCK/';
+        frame.setAttribute('src', url);
+      }
+    }
 
     function switchTab(tabName) {
       window.currentActiveTab = tabName || 'tasks';
