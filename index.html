@@ -599,10 +599,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-3">
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="cat_manual5tbBtn" onclick="loadCatalogFolder('1v13ZV11jHKvjvfMlVnuUdBxb04q49oTG')" class="px-3 py-1.5 bg-blue-600 text-white border border-blue-600 shadow-sm rounded-lg text-xs font-bold transition">
-                Manual Catalog (5TB)
+                Manual Photo
               </button>
-              <button type="button" id="cat_aiPhotosBtn" onclick="loadCatalogFolder('1aaSpkndhfK9VM079anwmbSAlwjEhtN5s')" class="hidden px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition">
-                AI Photos (In Progress)
+              <button type="button" id="cat_aiPhotosBtn" onclick="openAiPhotosCatalog()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition">
+                AI Photo
               </button>
               <button type="button" id="cat_backBtn" onclick="goBackCatalogFolder()" class="hidden px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">
                 &larr; Back
@@ -5643,7 +5643,10 @@
     function openCatalogLibraryTab() {
       switchTab('catalog');
       const aiBtn = document.getElementById('cat_aiPhotosBtn');
-      if (aiBtn) aiBtn.classList.toggle('hidden', !state.user || state.user.role === 'Staff');
+      if (aiBtn) {
+        aiBtn.classList.toggle('hidden', !state.user);
+        aiBtn.textContent = 'AI Photo';
+      }
       loadCatalogFolder(catState.currentFolderId || '1v13ZV11jHKvjvfMlVnuUdBxb04q49oTG');
     }
 
@@ -5668,20 +5671,26 @@
       if (bMain) bMain.className = (source === 'main' ? activeCls : idleCls);
       if (bMan) bMan.className = (source === 'manual' ? activeCls : idleCls);
       if (bAi) {
-        const isHidden = !state.user || state.user.role === 'Staff';
+        const isHidden = !state.user;
         bAi.className = (isHidden ? 'hidden ' : '') + (source === 'ai' ? activeCls : idleCls);
       }
+    }
+
+    function openAiPhotosCatalog() {
+      const isStaff = state.user && state.user.role === 'Staff';
+      loadCatalogFolder(isStaff ? '1ZXTyEaE5TCwbHjbPH7IcPp_Wt9AlMH5r' : '1aaSpkndhfK9VM079anwmbSAlwjEhtN5s');
     }
 
     function detectCatalogSource_(folderId, breadcrumbs) {
       const MANUAL_ID = '1v13ZV11jHKvjvfMlVnuUdBxb04q49oTG';
       const AI_ID = '1aaSpkndhfK9VM079anwmbSAlwjEhtN5s';
+      const AI_ALL_CODE_ID = '1ZXTyEaE5TCwbHjbPH7IcPp_Wt9AlMH5r';
       if (folderId === MANUAL_ID) return 'manual';
-      if (folderId === AI_ID) return 'ai';
+      if (folderId === AI_ID || folderId === AI_ALL_CODE_ID) return 'ai';
       if (Array.isArray(breadcrumbs) && breadcrumbs.length > 0) {
         const rId = breadcrumbs[0].id;
         if (rId === MANUAL_ID) return 'manual';
-        if (rId === AI_ID) return 'ai';
+        if (rId === AI_ID || rId === AI_ALL_CODE_ID) return 'ai';
       }
       if (!folderId) return 'manual';
       return catState.activeSource || 'manual';
