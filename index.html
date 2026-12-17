@@ -139,7 +139,7 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a href="https://supplier.meesho.com/" target="_blank" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm">
+        <a href="https://supplier.meesho.com/" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm">
           Open Meesho Panel
         </a>
         <button id="backupModalBtn" onclick="openBackupModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
@@ -915,7 +915,7 @@
       <div class="space-y-3">
         <div class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700">
           Status: <strong id="gk_statusText">Checking...</strong><br>
-          Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank" class="text-indigo-700 underline font-semibold">Google AI Studio</a> and paste it below.
+          Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline font-semibold">Google AI Studio</a> and paste it below.
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
@@ -2232,7 +2232,7 @@
       google.script.run.withSuccessHandler(res => {
         btn.disabled = false; btn.textContent = 'Create Instant Backup Now';
         if (res && res.success) {
-          box.innerHTML = `<strong>Backup Created!</strong><br>${escapeHtml(res.fileName)}<br><a href="${escapeHtml(res.url)}" target="_blank" class="text-indigo-700 underline font-bold mt-1 inline-block">Open Backup in Google Drive</a>`;
+          box.innerHTML = `<strong>Backup Created!</strong><br>${escapeHtml(res.fileName)}<br><a href="${escapeHtml(res.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline font-bold mt-1 inline-block">Open Backup in Google Drive</a>`;
           box.classList.remove('hidden');
           showToast('Backup saved to Google Drive!');
         } else {
@@ -2362,12 +2362,12 @@
         const el = document.getElementById(id);
         if (isManager && u.assignedHub) {
           const myHub = String(u.assignedHub).trim().toUpperCase();
-          el.innerHTML = `<option value="${myHub}">${myHub}</option>`;
+          el.innerHTML = `<option value="${escapeHtml(myHub)}">${escapeHtml(myHub)}</option>`;
           el.value = myHub;
         } else {
           const hubNames = state.hubs.map(h => h.hubName);
           const cur = el.value;
-          el.innerHTML = '<option value="">All Franchises</option>' + hubNames.map(h => `<option value="${h}">${h}</option>`).join('');
+          el.innerHTML = '<option value="">All Franchises</option>' + hubNames.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
           el.value = cur;
         }
       });
@@ -2409,7 +2409,7 @@
           }
           return a.localeCompare(b);
         });
-        el.innerHTML = `<option value="">${allLabel}</option>` +
+        el.innerHTML = `<option value="">${escapeHtml(allLabel)}</option>` +
           `<option value="__FILLED__">Filled (Not Blank)</option>` +
           `<option value="__EMPTY__">Blank (Empty)</option>` +
           uniqueVals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
@@ -2960,7 +2960,7 @@
     function openAdminTodayRoutineModal() {
       document.getElementById('adminRoutineForm').reset();
       const hubSel = document.getElementById('ar_hub');
-      hubSel.innerHTML = state.hubs.map(h => `<option value="${h.hubName}">${h.hubName}</option>`).join('');
+      hubSel.innerHTML = state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
       const currentFilter = document.getElementById('taskHubFilter').value;
       if (currentFilter) hubSel.value = currentFilter;
       onTodayRoutineHubChange();
@@ -2972,7 +2972,7 @@
       const staffs = (state.staffList || []).filter(u => String(u.status).toLowerCase() === 'active');
       const stSel = document.getElementById('ar_staff');
       stSel.innerHTML = '<option value="NONE">None (No Staff - Block Tasks)</option>' +
-        staffs.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+        staffs.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
 
       const hubObj = (state.hubs || []).find(h => String(h.hubName).toUpperCase() === String(selectedHub).toUpperCase());
       stSel.value = (hubObj && hubObj.todayStaff) ? hubObj.todayStaff : 'NONE';
@@ -3027,9 +3027,9 @@
       document.getElementById('batchTaskForm').reset();
       const hubSel = document.getElementById('b_hub');
       if (state.user.role === 'Hub_Manager' || state.user.role === 'Franchise_Manager') {
-        hubSel.innerHTML = `<option value="${state.user.assignedHub}">${state.user.assignedHub}</option>`;
+        hubSel.innerHTML = `<option value="${escapeHtml(state.user.assignedHub)}">${escapeHtml(state.user.assignedHub)}</option>`;
       } else {
-        hubSel.innerHTML = state.hubs.map(h => `<option value="${h.hubName}">${h.hubName}</option>`).join('');
+        hubSel.innerHTML = state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
       }
       onBatchHubChange();
 
@@ -3050,7 +3050,7 @@
       const selectedHub = document.getElementById('b_hub').value;
       const staffSel = document.getElementById('b_staff');
       const eligibleStaff = state.staffList.filter(u => (u.role === 'Staff' || !u.role) && (String(u.status).toLowerCase() === 'active' || !u.status));
-      staffSel.innerHTML = eligibleStaff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      staffSel.innerHTML = eligibleStaff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
 
       const hubObj = (state.hubs || []).find(h => String(h.hubName).toUpperCase() === String(selectedHub).toUpperCase());
       if (hubObj && hubObj.todayStaff && hubObj.todayStaff.toUpperCase() !== 'NONE') {
@@ -5223,9 +5223,9 @@
 
       const hubSel = document.getElementById('t_hub');
       if (state.user.role === 'Hub_Manager' || state.user.role === 'Franchise_Manager') {
-        hubSel.innerHTML = `<option value="${state.user.assignedHub}">${state.user.assignedHub}</option>`;
+        hubSel.innerHTML = `<option value="${escapeHtml(state.user.assignedHub)}">${escapeHtml(state.user.assignedHub)}</option>`;
       } else {
-        hubSel.innerHTML = state.hubs.map(h => `<option value="${h.hubName}">${h.hubName}</option>`).join('');
+        hubSel.innerHTML = state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
       }
       onTaskHubChange();
 
@@ -5287,7 +5287,7 @@
       const selectedHub = document.getElementById('t_hub').value;
       const staffSel = document.getElementById('t_staff');
       const eligibleStaff = state.staffList.filter(u => (u.role === 'Staff' || !u.role) && (String(u.status).toLowerCase() === 'active' || !u.status));
-      staffSel.innerHTML = eligibleStaff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      staffSel.innerHTML = eligibleStaff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
 
       const hubObj = (state.hubs || []).find(h => String(h.hubName).toUpperCase() === String(selectedHub).toUpperCase());
       if (hubObj && hubObj.todayStaff && hubObj.todayStaff.toUpperCase() !== 'NONE') {
@@ -5478,10 +5478,10 @@
 
       if (isManager && u.assignedHub) {
         const myHub = String(u.assignedHub).trim().toUpperCase();
-        hubSel.innerHTML = `<option value="${myHub}">${myHub}</option>`;
+        hubSel.innerHTML = `<option value="${escapeHtml(myHub)}">${escapeHtml(myHub)}</option>`;
         hubSel.value = myHub;
       } else {
-        hubSel.innerHTML = state.hubs.map(h => `<option value="${h.hubName}">${h.hubName}</option>`).join('');
+        hubSel.innerHTML = state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
       }
 
       if (s) {
@@ -6833,7 +6833,7 @@ ${h}`;
              </div>`
           : `<div class="flex flex-wrap gap-1.5">
                <a href="tel:${escapeHtml(l.mobile)}" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold whitespace-nowrap">Call Now</a>
-               <a href="https://wa.me/91${escapeHtml(String(l.mobile || '').replace(/\D/g, '').slice(-10))}" target="_blank" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded text-[11px] font-bold whitespace-nowrap">WhatsApp</a>
+               <a href="https://wa.me/91${escapeHtml(String(l.mobile || '').replace(/\D/g, '').slice(-10))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded text-[11px] font-bold whitespace-nowrap">WhatsApp</a>
              </div>`;
 
         return `
