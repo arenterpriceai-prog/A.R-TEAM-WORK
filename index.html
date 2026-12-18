@@ -504,6 +504,9 @@
               <button type="button" onclick="copyPublicEnquiryLink(this)" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 rounded-lg text-xs font-bold">
                 Copy Facebook Form Link
               </button>
+              <button type="button" onclick="copyManualEnquiryLink(this)" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-xs font-bold">
+                Copy Manual Call Form Link
+              </button>
               <button type="button" onclick="openLeadShareConfigModal()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold">
                 Branch Details Setup (Map & Mobile)
               </button>
@@ -7258,6 +7261,13 @@ ${h}`;
       const url = base + '?enquiry=1';
       copyText(url, btn);
       showToast('Facebook Enquiry Form link copied! Paste it on Facebook / YouTube.');
+    }
+
+    function copyManualEnquiryLink(btn) {
+      const base = window.location.origin + window.location.pathname;
+      const url = base + '?enquiry=1&type=manual';
+      copyText(url, btn);
+      showToast('Manual Call Form link copied! Share with staff for phone callers.');
     }
 
     function submitPublicEnquiryForm(e) {
