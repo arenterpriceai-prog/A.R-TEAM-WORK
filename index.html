@@ -1837,7 +1837,7 @@
                 return;
               }
               const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-              const timeoutMs = (prop === 'generateProductSeo' || prop === 'uploadCatalogFile') ? 75000 : 25000;
+              const timeoutMs = (prop === 'syncDriveCatalogIndex') ? 120000 : ((prop === 'generateProductSeo' || prop === 'uploadCatalogFile') ? 75000 : 25000);
               const timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
               fetch(APPS_SCRIPT_URL, {
                 method: 'POST',
@@ -2908,10 +2908,10 @@
       renderDesignModal();
     }
 
-    function dmDeleteCategory(idx) {
+    async function dmDeleteCategory(idx) {
       if (dmState.readOnly || !state.user || state.user.role !== 'Super_Admin') return;
       const catName = dmState.data[idx].category;
-      if (!confirm(`Remove category "${catName}" from this seller?`)) return;
+      if (!(await appConfirm(`Remove category "${catName}" from this seller?`, { title: 'Remove Category', okText: 'Remove' }))) return;
       dmState.data.splice(idx, 1);
       dmState.selCatIdx = -1;
       dmState.selDesIdx = -1;
@@ -2937,10 +2937,10 @@
       renderDesignModal();
     }
 
-    function dmDeleteDesign(idx) {
+    async function dmDeleteDesign(idx) {
       if (dmState.readOnly || dmState.selCatIdx < 0) return;
       const cat = dmState.data[dmState.selCatIdx];
-      if (!confirm(`Remove design code "${cat.designs[idx].name}"?`)) return;
+      if (!(await appConfirm(`Remove design code "${cat.designs[idx].name}"?`, { title: 'Remove Design', okText: 'Remove' }))) return;
       cat.designs.splice(idx, 1);
       dmState.selDesIdx = -1;
       renderDesignModal();
@@ -3442,10 +3442,10 @@
       });
     }
 
-    function handleDeleteStaff(rowIndex, btn) {
+    async function handleDeleteStaff(rowIndex, btn) {
       const st = (state.staffList || []).find(x => x.rowIndex === rowIndex);
       const staffName = st ? st.name : 'this staff account';
-      if (!confirm(`Are you sure you want to delete "${staffName}"?`)) return;
+      if (!(await appConfirm(`Are you sure you want to delete "${staffName}"?`, { title: 'Delete Staff', okText: 'Delete' }))) return;
       btn.disabled = true; btn.textContent = 'Deleting...';
       google.script.run.withSuccessHandler(res => {
         btn.disabled = false; btn.textContent = 'Delete';
@@ -4068,10 +4068,10 @@
       });
     }
 
-    function submitBulkMoveNewAccToOld() {
+    async function submitBulkMoveNewAccToOld() {
       if (selectedNewAccRows.size === 0) return showToast('Select at least 1 account first.', 'error');
       const rows = Array.from(selectedNewAccRows);
-      if (!confirm(`Move ${rows.length} selected account(s) to Old Sellers?`)) return;
+      if (!(await appConfirm(`Move ${rows.length} selected account(s) to Old Sellers?`, { title: 'Move Accounts', okText: 'Move', danger: false }))) return;
       const btn = document.getElementById('na_moveBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'Moving...'; }
       google.script.run.withSuccessHandler(res => {
@@ -4355,10 +4355,10 @@
       if (s) openSellerModal(s);
     }
 
-    function handleDeleteSeller(rowIndex, btn) {
+    async function handleDeleteSeller(rowIndex, btn) {
       const s = (state.sellers || []).find(x => x.rowIndex === rowIndex);
       const shopName = s ? s.shopName : 'this record';
-      if (!confirm(`Are you sure you want to delete seller "${shopName}"?`)) return;
+      if (!(await appConfirm(`Are you sure you want to delete seller "${shopName}"?`, { title: 'Delete Seller', okText: 'Delete' }))) return;
       btn.disabled = true; btn.textContent = 'Deleting...';
       google.script.run.withSuccessHandler(res => {
         btn.disabled = false; btn.textContent = 'Delete';
@@ -5205,10 +5205,10 @@
       else google.script.run.withSuccessHandler(handler).withFailureHandler(failHandler).createHubWithOwner(creds, payload);
     }
 
-    function handleDeleteHub(rowIndex, btn) {
+    async function handleDeleteHub(rowIndex, btn) {
       const h = (state.hubs || []).find(x => x.rowIndex === rowIndex);
       const hubName = h ? h.hubName : '';
-      if (!confirm(`Are you sure you want to delete franchise "${hubName}"?`)) return;
+      if (!(await appConfirm(`Are you sure you want to delete franchise "${hubName}"?`, { title: 'Delete Franchise', okText: 'Delete' }))) return;
       btn.disabled = true; btn.textContent = 'Deleting...';
       google.script.run.withSuccessHandler(res => {
         btn.disabled = false; btn.textContent = 'Delete';
@@ -5272,9 +5272,9 @@
       });
     }
 
-    function deleteTaskRecordClient(rowIndex, btn) {
+    async function deleteTaskRecordClient(rowIndex, btn) {
       const t = (state.tasks || []).find(x => x.rowIndex === rowIndex);
-      if (!confirm(`Delete task "${t ? t.shopName : ''}"?`)) return;
+      if (!(await appConfirm(`Delete task "${t ? t.shopName : ''}"?`, { title: 'Delete Task', okText: 'Delete' }))) return;
       if (btn) { btn.disabled = true; btn.textContent = '...'; }
       google.script.run.withSuccessHandler(res => {
         if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
@@ -6016,8 +6016,8 @@
       if (parent) loadCatalogFolder(parent.id);
     }
 
-    function openCreateCatalogFolderPrompt() {
-      const name = prompt('Enter New Folder Name (e.g. Blouse, A, Maroon, White Background):');
+    async function openCreateCatalogFolderPrompt() {
+      const name = await appPrompt('Enter New Folder Name (e.g. Blouse, A, Maroon, White Background):', '', { title: 'New Folder', okText: 'Create' });
       if (!name || !name.trim()) return;
       google.script.run.withSuccessHandler(res => {
         if (res && res.success) {
@@ -6092,11 +6092,11 @@
       loadCatalogFolder(catState.currentFolderId, true);
     }
 
-    function renameCatalogItemPrompt(id, isFolder) {
+    async function renameCatalogItemPrompt(id, isFolder) {
       const list = isFolder ? catState.folders : catState.files;
       const item = list.find(x => x.id === id);
       const oldName = item ? item.name : '';
-      const newName = prompt('Enter new name:', oldName);
+      const newName = await appPrompt('Enter new name:', oldName, { title: 'Rename Item', okText: 'Rename' });
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
 
       google.script.run.withSuccessHandler(res => {
@@ -6770,8 +6770,8 @@ ${h}`;
       }
     }
 
-    function adminForceLogout(targetUserId, displayName, btn) {
-      if (!confirm(`Force logout "${displayName}" (${targetUserId}) from their active browser/device?`)) return;
+    async function adminForceLogout(targetUserId, displayName, btn) {
+      if (!(await appConfirm(`Force logout "${displayName}" (${targetUserId}) from their active browser/device?`, { title: 'Force Logout', okText: 'Force Logout' }))) return;
       if (btn) { btn.disabled = true; btn.textContent = '...'; }
       google.script.run.withSuccessHandler(res => {
         if (res && res.success) {
@@ -7312,9 +7312,9 @@ ${h}`;
       }).updateLeadStatus(creds, rowIndex, null, null, null, newBranch);
     }
 
-    function deleteLead(rowIndex) {
+    async function deleteLead(rowIndex) {
       const l = (state.leads || []).find(x => x.rowIndex === rowIndex);
-      if (!confirm(`Delete lead "${l ? l.name : ''}"?`)) return;
+      if (!(await appConfirm(`Delete lead "${l ? l.name : ''}"?`, { title: 'Delete Lead', okText: 'Delete' }))) return;
       google.script.run.withSuccessHandler(res => {
         if (res && res.success) {
           state.leads = (state.leads || []).filter(x => x.rowIndex !== rowIndex);
@@ -7992,14 +7992,80 @@ ${h}`;
       }
     }
 
+    let _appDialogPending = null;
+    function _appDialogResolve(ok) {
+      const modal = document.getElementById('appDialogModal');
+      if (modal) modal.classList.add('hidden');
+      const p = _appDialogPending;
+      _appDialogPending = null;
+      if (!p) return;
+      if (p.mode === 'prompt') {
+        const inp = document.getElementById('appDialogInput');
+        p.resolve(ok ? (inp ? inp.value : '') : null);
+      } else {
+        p.resolve(!!ok);
+      }
+    }
+
+    function appConfirm(message, opts) {
+      return new Promise(resolve => {
+        const o = opts || {};
+        const modal = document.getElementById('appDialogModal');
+        const titleEl = document.getElementById('appDialogTitle');
+        const msgEl = document.getElementById('appDialogMessage');
+        const inpWrap = document.getElementById('appDialogInputWrap');
+        const okBtn = document.getElementById('appDialogOkBtn');
+        const iconWrap = document.getElementById('appDialogIconWrap');
+        if (!modal) { resolve(true); return; }
+        _appDialogPending = { mode: 'confirm', resolve };
+        titleEl.textContent = o.title || 'Confirm Action';
+        msgEl.textContent = message || '';
+        inpWrap.classList.add('hidden');
+        okBtn.textContent = o.okText || 'Confirm';
+        const isDanger = o.danger !== false;
+        okBtn.className = isDanger
+          ? 'px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition'
+          : 'px-4 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition';
+        iconWrap.className = isDanger
+          ? 'w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0 text-red-600'
+          : 'w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center flex-shrink-0 text-indigo-600';
+        modal.classList.remove('hidden');
+        setTimeout(() => okBtn.focus(), 30);
+      });
+    }
+
+    function appPrompt(title, defaultVal, opts) {
+      return new Promise(resolve => {
+        const o = opts || {};
+        const modal = document.getElementById('appDialogModal');
+        const titleEl = document.getElementById('appDialogTitle');
+        const msgEl = document.getElementById('appDialogMessage');
+        const inpWrap = document.getElementById('appDialogInputWrap');
+        const inp = document.getElementById('appDialogInput');
+        const okBtn = document.getElementById('appDialogOkBtn');
+        const iconWrap = document.getElementById('appDialogIconWrap');
+        if (!modal) { resolve(null); return; }
+        _appDialogPending = { mode: 'prompt', resolve };
+        titleEl.textContent = o.title || 'Enter Details';
+        msgEl.textContent = title || '';
+        inpWrap.classList.remove('hidden');
+        inp.value = defaultVal || '';
+        inp.placeholder = o.placeholder || '';
+        okBtn.textContent = o.okText || 'Save';
+        okBtn.className = 'px-4 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition';
+        iconWrap.className = 'w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center flex-shrink-0 text-indigo-600';
+        modal.classList.remove('hidden');
+        setTimeout(() => { inp.focus(); inp.select(); }, 30);
+      });
+    }
+
     function getCreds() {
       return (typeof creds === 'object' && creds) ? creds : { userId: '', password: '', sessionId: '' };
     }
 
     function switchPortalWorkMode(mode) {
       if (!state.user || state.user.role !== 'Super_Admin') return;
-      const label = mode === 'AUTO' ? 'Auto Work' : 'Manual Work';
-      if (!confirm(`Switch portal to "${label}" mode?`)) return;
+      if (state.workMode === mode) return;
       const creds = getCreds();
       google.script.run.withSuccessHandler(res => {
         if (res && res.success) {
@@ -8009,7 +8075,7 @@ ${h}`;
         } else {
           showToast((res && res.message) || 'Could not update mode.', 'error');
         }
-      }).withFailureHandler(() => showToast('Network error.', 'error')).setPortalWorkMode(creds, mode);
+      }).withFailureHandler(err => showToast((err && err.message) || 'Network error.', 'error')).setPortalWorkMode(creds, mode);
     }
 
     function triggerDriveCatalogSync() {
@@ -8026,9 +8092,9 @@ ${h}`;
         } else {
           showToast((res && res.message) || 'Drive sync failed.', 'error');
         }
-      }).withFailureHandler(() => {
+      }).withFailureHandler(err => {
         if (btn) { btn.disabled = false; btn.textContent = 'Sync from Drive'; }
-        showToast('Network error.', 'error');
+        showToast((err && err.message) || 'Network error.', 'error');
       }).syncDriveCatalogIndex(creds);
     }
 
@@ -8214,7 +8280,7 @@ ${h}`;
         } else {
           showToast((res && res.message) || 'Could not update platform.', 'error');
         }
-      }).withFailureHandler(() => showToast('Network error.', 'error')).toggleSellerPlatform(creds, rowIndex, platform, enabled);
+      }).withFailureHandler(err => showToast((err && err.message) || 'Network error.', 'error')).toggleSellerPlatform(creds, rowIndex, platform, enabled);
     }
 
     function v3TogglePlatformAds(rowIndex, platform, nextStatus) {
@@ -8231,7 +8297,7 @@ ${h}`;
         } else {
           showToast((res && res.message) || 'Could not update ads.', 'error');
         }
-      }).withFailureHandler(() => showToast('Network error.', 'error')).togglePlatformAdsStatus(creds, rowIndex, platform, nextStatus);
+      }).withFailureHandler(err => showToast((err && err.message) || 'Network error.', 'error')).togglePlatformAdsStatus(creds, rowIndex, platform, nextStatus);
     }
 
     function v3ToggleStaffSkill(rowIndex, platform, checked) {
@@ -8250,7 +8316,7 @@ ${h}`;
         } else {
           showToast((res && res.message) || 'Could not update skills.', 'error');
         }
-      }).withFailureHandler(() => showToast('Network error.', 'error')).updateStaffSkills(creds, rowIndex, cur);
+      }).withFailureHandler(err => showToast((err && err.message) || 'Network error.', 'error')).updateStaffSkills(creds, rowIndex, cur);
     }
 
   </script>
@@ -8274,6 +8340,29 @@ ${h}`;
         <button type="button" id="cat_delConfirmBtn" onclick="executeCatalogDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">
           Delete
         </button>
+      </div>
+    </div>
+  </div>
+  <!-- Professional In-App Confirm / Prompt Modal (replaces native browser popups) -->
+  <div id="appDialogModal" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4" onclick="if(event.target===this) _appDialogResolve(false)">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden animate-fadeIn">
+      <div class="p-5">
+        <div class="flex items-start gap-3">
+          <div id="appDialogIconWrap" class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0 text-red-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="appDialogTitle" class="text-sm font-extrabold text-slate-900">Confirm Action</h3>
+            <p id="appDialogMessage" class="text-xs text-slate-600 mt-1 leading-relaxed break-words"></p>
+          </div>
+        </div>
+        <div id="appDialogInputWrap" class="hidden mt-3.5">
+          <input id="appDialogInput" type="text" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();_appDialogResolve(true);}else if(event.key==='Escape'){_appDialogResolve(false);}">
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" id="appDialogCancelBtn" onclick="_appDialogResolve(false)" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition">Cancel</button>
+        <button type="button" id="appDialogOkBtn" onclick="_appDialogResolve(true)" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Confirm</button>
       </div>
     </div>
   </div>
