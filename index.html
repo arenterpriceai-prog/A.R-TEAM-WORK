@@ -1170,7 +1170,7 @@
         </div>
         <div>
           <label class="font-semibold">Admin Password *</label>
-          <input required type="text" id="a_newPassword" minlength="4" class="w-full border p-2 rounded mt-1 font-mono">
+          <input type="text" id="a_newPassword" minlength="4" placeholder="Leave blank to keep current password" class="w-full border p-2 rounded mt-1 font-mono">
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t">
           <button type="button" onclick="closeModal('adminOwnIdPassModal')" class="px-4 py-2 bg-slate-200 rounded-lg">Cancel</button>
@@ -1303,7 +1303,7 @@
         <div><label class="font-semibold">Full Name *</label><input required id="eu_name" class="w-full border p-2 rounded mt-1"></div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="font-semibold">User ID *</label><input required id="eu_userId" class="w-full border p-2 rounded mt-1 font-mono"></div>
-          <div><label class="font-semibold">Password *</label><input required id="eu_password" class="w-full border p-2 rounded mt-1 font-mono"></div>
+          <div><label class="font-semibold">New Password (blank = keep current)</label><input id="eu_password" placeholder="Leave blank to keep current password" class="w-full border p-2 rounded mt-1 font-mono"></div>
         </div>
         <div><label class="font-semibold">Mobile Number *</label><input required id="eu_mobile" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">Gmail ID *</label><input required type="email" id="eu_gmail" class="w-full border p-2 rounded mt-1"></div>
@@ -1851,8 +1851,9 @@
     // Design Modal Working State
     let dmState = { sellerRowIndex: null, shopName: '', mobile: '', step: 'categories', data: [], masterCategories: [], selCatIdx: -1, selDesIdx: -1 };
 
-    function saveSession(u, p, sid) {
-      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u, password: p, sessionId: sid !== undefined ? sid : (creds.sessionId || '') })); } catch (e) {}
+    function saveSession(u, _p, sid) {
+      const sVal = sid !== undefined ? sid : (creds.sessionId || '');
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u, sessionId: sVal })); } catch (e) {}
     }
 
     function clearSession() {
@@ -1864,7 +1865,7 @@
         const raw = localStorage.getItem(SESSION_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.userId && parsed.password) return parsed;
+        if (parsed && parsed.userId && parsed.sessionId) return { userId: parsed.userId, sessionId: parsed.sessionId };
       } catch (e) {}
       return null;
     }
@@ -1946,7 +1947,7 @@
       const saved = loadSavedSession();
       if (saved) {
         creds.userId = saved.userId;
-        creds.password = saved.password;
+        creds.password = '';
         creds.sessionId = saved.sessionId || '';
         document.getElementById('loginUserId').value = saved.userId;
         document.getElementById('loginPassword').value = saved.password;
@@ -2066,7 +2067,7 @@
         if (res && res.success) {
           pendingForceSwitch = false;
           creds = { userId: uid, password: pass, sessionId: res.sessionId || '' };
-          saveSession(uid, pass, creds.sessionId);
+          creds.password = ''; saveSession(uid, '', creds.sessionId);
           state = res;
           selectedDate = res.todayDate;
           initPortal();
@@ -2129,7 +2130,7 @@
           document.getElementById('loginOtpForm').classList.add('hidden');
           document.getElementById('loginCredsForm').classList.remove('hidden');
           creds = { userId: uid, password: pass, sessionId: res.sessionId || '' };
-          saveSession(uid, pass, creds.sessionId);
+          creds.password = ''; saveSession(uid, '', creds.sessionId);
           state = res;
           selectedDate = res.todayDate;
           initPortal();
@@ -2346,7 +2347,7 @@
 
     function openAdminOwnIdPassModal() {
       document.getElementById('a_newUserId').value = creds.userId;
-      document.getElementById('a_newPassword').value = creds.password;
+      document.getElementById('a_newPassword').value = '';
       document.getElementById('adminOwnIdPassModal').classList.remove('hidden');
     }
 
@@ -2361,8 +2362,9 @@
         btn.disabled = false; btn.textContent = 'Save ID & Password';
         if (res && res.success) {
           creds.userId = res.userId;
-          creds.password = res.password;
-          saveSession(creds.userId, creds.password);
+          creds.password = '';
+          if (res.sessionId) creds.sessionId = res.sessionId;
+          saveSession(creds.userId, '', creds.sessionId);
           showToast('Admin ID & Password updated!');
           closeModal('adminOwnIdPassModal');
         } else {
@@ -3319,8 +3321,9 @@
       google.script.run.withSuccessHandler(res => {
         btn.disabled = false; btn.textContent = 'Update Password';
         if (res && res.success) {
-          creds.password = res.newPassword;
-          saveSession(creds.userId, creds.password);
+          creds.password = '';
+          if (res.sessionId) creds.sessionId = res.sessionId;
+          saveSession(creds.userId, '', creds.sessionId);
           document.getElementById('changePassForm').reset();
           closeModal('changePassModal');
           showToast('Password updated!');
@@ -3330,7 +3333,7 @@
       }).withFailureHandler(() => {
         btn.disabled = false; btn.textContent = 'Update Password';
         showToast('Network error.', 'error');
-      }).changeOwnPassword(creds.userId, oldP, newP);
+      }).changeOwnPassword(creds, oldP, newP);
     }
 
     function openAdminEditUserModalByRow(rowIndex) {
@@ -5060,13 +5063,13 @@
         document.getElementById('h_mobile').value = h.mobile || '';
         document.getElementById('h_gmail').value = h.gmail || '';
         document.getElementById('h_userId').value = h.userId || '';
-        document.getElementById('h_password').value = h.password || '';
+        document.getElementById('h_password').value = ''; document.getElementById('h_password').required = false; document.getElementById('h_password').placeholder = 'Leave blank to keep current password';
         document.getElementById('h_submitBtn').textContent = 'Update Franchise';
       } else {
         document.getElementById('hubModalTitle').textContent = 'Create Franchise & Send Login';
         document.getElementById('h_rowIndex').value = '';
         document.getElementById('h_oldHubName').value = '';
-        document.getElementById('h_submitBtn').textContent = 'Accept & Send';
+        document.getElementById('h_password').required = true; document.getElementById('h_password').placeholder = 'Password'; document.getElementById('h_submitBtn').textContent = 'Accept & Send';
       }
       document.getElementById('hubModal').classList.remove('hidden');
     }
