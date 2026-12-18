@@ -1512,7 +1512,10 @@
       </div>
 
       <div class="p-5 sm:p-6">
-        <p class="text-xs text-slate-600 text-center mb-4 font-medium">
+        <div id="pe_modeBadge" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-extrabold text-center tracking-wide">
+          📞 MANUAL CALL ENTRY MODE — Saves Directly to Manual Leads
+        </div>
+        <p id="pe_introText" class="text-xs text-slate-600 text-center mb-4 font-medium">
           Fill out the form below to explore our system, start a Franchise, or launch your online Seller account. Our team will call you shortly.
         </p>
 
@@ -1565,15 +1568,36 @@
           <button type="submit" id="pe_submitBtn" class="w-full py-3 bg-gradient-to-r from-indigo-700 to-indigo-800 hover:from-indigo-800 hover:to-slate-900 text-white rounded-xl font-extrabold text-sm shadow-lg transition">
             Submit Details & Request Callback
           </button>
+          <div class="pt-1">
+            <a href="https://whatsapp.com/channel/0029Vb8lHwg89inYvmBIH52c" target="_blank" rel="noopener noreferrer"
+               class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 shrink-0"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.21-1.63a11.93 11.93 0 0 0 5.85 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.2-3.52-8.41ZM12.07 21.84h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.68.97.98-3.59-.24-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.87-9.91 9.87Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+              <span>Join WhatsApp Channel</span>
+            </a>
+            <p class="text-[10px] text-slate-500 text-center mt-1.5">Get daily catalog updates, new designs &amp; offers on WhatsApp.</p>
+          </div>
           <p class="text-[10px] text-slate-400 text-center">Your mobile number is 100% private and secure.</p>
         </form>
 
-        <div id="publicEnquirySuccess" class="hidden text-center py-6 space-y-3">
-          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-3xl font-black shadow-inner">✓</div>
-          <h2 class="text-lg font-extrabold text-emerald-800">Thank You! Your Enquiry Is Submitted.</h2>
-          <p id="pe_refBadge" class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 text-xs font-bold border border-indigo-200"></p>
-          <p class="text-xs text-slate-600 leading-relaxed">Our team will call you at your preferred time with our office location and complete system details.</p>
-          <button type="button" onclick="resetPublicEnquiryForm()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Submit Another Enquiry</button>
+        <div id="publicEnquirySuccess" class="hidden text-center py-6 space-y-3.5">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-3xl font-black shadow-inner ring-4 ring-emerald-50">✓</div>
+          <div>
+            <h2 id="pe_successTitle" class="text-xl font-extrabold text-indigo-900">Thank You for Contacting A R ENTERPRISE!</h2>
+            <p class="text-xs font-bold text-emerald-700 mt-1">Your details have been received successfully.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <p id="pe_refBadge" class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 text-xs font-bold border border-indigo-200"></p>
+            <span id="pe_bucketBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold border border-amber-300"></span>
+          </div>
+          <p id="pe_successMsg" class="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">Our team will call you at your preferred time with our office location and complete system details.</p>
+          <div class="pt-1 space-y-2.5">
+            <a href="https://whatsapp.com/channel/0029Vb8lHwg89inYvmBIH52c" target="_blank" rel="noopener noreferrer"
+               class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 shrink-0"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.21-1.63a11.93 11.93 0 0 0 5.85 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.2-3.52-8.41ZM12.07 21.84h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.68.97.98-3.59-.24-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.87-9.91 9.87Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+              <span>Join WhatsApp Channel</span>
+            </a>
+            <button type="button" id="pe_submitAnotherBtn" onclick="resetPublicEnquiryForm()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Submit Another Enquiry</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1875,6 +1899,15 @@
       return false;
     }
 
+    function isManualEnquiryMode() {
+      try {
+        const s = String(window.location.search || '').toLowerCase();
+        const h = String(window.location.hash || '').toLowerCase();
+        if (s.indexOf('type=manual') !== -1 || s.indexOf('manual=1') !== -1 || h.indexOf('manual') !== -1) return true;
+      } catch (e) {}
+      return false;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const splash = document.getElementById('arSplashScreen');
       if (isPublicEnquiryMode()) {
@@ -1885,6 +1918,16 @@
         if (ls) { ls.classList.add('hidden'); ls.style.display = 'none'; }
         if (ps) { ps.classList.add('hidden'); ps.style.display = 'none'; }
         if (pe) { pe.classList.remove('hidden'); }
+        if (isManualEnquiryMode()) {
+          const mb = document.getElementById('pe_modeBadge');
+          const intro = document.getElementById('pe_introText');
+          const sBtn = document.getElementById('pe_submitBtn');
+          const aBtn = document.getElementById('pe_submitAnotherBtn');
+          if (mb) mb.classList.remove('hidden');
+          if (intro) intro.textContent = 'Phone caller entry form: details submitted here go directly to MANUAL Leads (Follow Up), not Social New Call.';
+          if (sBtn) sBtn.textContent = 'Save to Manual Leads';
+          if (aBtn) aBtn.textContent = 'Add Another Call Entry';
+        }
         return;
       }
       if (splash) {
@@ -7219,7 +7262,9 @@ ${h}`;
 
     function submitPublicEnquiryForm(e) {
       e.preventDefault();
+      const isManual = isManualEnquiryMode();
       const btn = document.getElementById('pe_submitBtn');
+      const defaultBtnText = isManual ? 'Save to Manual Leads' : 'Submit Details & Request Callback';
       const callTime = (document.getElementById('pe_callTime') || {}).value || 'Anytime';
       const rawNote = document.getElementById('pe_notes').value.trim();
       const combinedNote = `Call Time: ${callTime}` + (rawNote ? ` | ${rawNote}` : '');
@@ -7228,17 +7273,35 @@ ${h}`;
         mobile: document.getElementById('pe_mobile').value.trim(),
         location: document.getElementById('pe_location').value.trim(),
         interest: document.getElementById('pe_interest').value,
-        source: 'Facebook Form',
+        source: isManual ? 'Phone Call (Manual Form)' : 'Facebook Form',
+        entryType: isManual ? 'MANUAL' : 'SOCIAL',
         notes: combinedNote
       };
       btn.disabled = true;
       btn.textContent = 'Submitting...';
       google.script.run.withSuccessHandler(res => {
         btn.disabled = false;
-        btn.textContent = 'Submit Details & Request Callback';
+        btn.textContent = defaultBtnText;
         if (res && res.success) {
           const refEl = document.getElementById('pe_refBadge');
+          const bEl = document.getElementById('pe_bucketBadge');
+          const tEl = document.getElementById('pe_successTitle');
+          const mEl = document.getElementById('pe_successMsg');
           if (refEl) refEl.textContent = res.leadId ? `Reference ID: ${res.leadId}` : 'Enquiry Received';
+          if (bEl) {
+            if (isManual) {
+              bEl.textContent = 'Saved to: MANUAL (Follow Up)';
+              bEl.classList.remove('hidden');
+            } else {
+              bEl.classList.add('hidden');
+            }
+          }
+          if (tEl) tEl.textContent = 'Thank You for Contacting A R ENTERPRISE!';
+          if (mEl) {
+            mEl.textContent = isManual
+              ? 'This caller is saved directly to MANUAL Leads (Follow Up) so your team will not send a repeat Social call.'
+              : 'Our team will call you at your preferred time with our office location and complete system details.';
+          }
           document.getElementById('publicEnquiryForm').classList.add('hidden');
           document.getElementById('publicEnquirySuccess').classList.remove('hidden');
         } else {
@@ -7246,7 +7309,7 @@ ${h}`;
         }
       }).withFailureHandler(() => {
         btn.disabled = false;
-        btn.textContent = 'Submit Details & Request Callback';
+        btn.textContent = isManualEnquiryMode() ? 'Save to Manual Leads' : 'Submit Details & Request Callback';
         showToast('Network error. Please try again.', 'error');
       }).submitPublicEnquiry(payload);
     }
