@@ -2232,6 +2232,11 @@
       const displayRole = isManager ? 'Franchise Manager' : (isOpsManager ? 'Manager' : u.role.replace('_', ' '));
       document.getElementById('roleBadge').textContent = displayRole;
       document.getElementById('userSubtext').textContent = u.name;
+      state.workMode = state.workMode || 'MANUAL';
+      state.catalogIndex = Array.isArray(state.catalogIndex) ? state.catalogIndex : [];
+      state.customColors = state.customColors || {};
+      if (typeof v2RefreshAdminControlBar === 'function') v2RefreshAdminControlBar();
+      if (typeof v2PopulateSellerCategoryFilter === 'function') v2PopulateSellerCategoryFilter();
 
       document.getElementById('backupModalBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('adminGeminiKeyBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
@@ -2653,11 +2658,6 @@
         btn.disabled = false; btn.textContent = 'Save Categories';
         if (res && res.success) {
           state.masterCategories = res.masterCategories || [];
-      state.workMode = res.workMode || 'MANUAL';
-      state.catalogIndex = Array.isArray(res.catalogIndex) ? res.catalogIndex : [];
-      state.customColors = res.customColors || {};
-      v2RefreshAdminControlBar();
-      v2PopulateSellerCategoryFilter();
           closeModal('manageCategoriesModal');
           showToast('Master Categories saved for all sellers!');
         } else {
@@ -7992,6 +7992,10 @@ ${h}`;
       }
     }
 
+    function getCreds() {
+      return (typeof creds === 'object' && creds) ? creds : { userId: '', password: '', sessionId: '' };
+    }
+
     function switchPortalWorkMode(mode) {
       if (!state.user || state.user.role !== 'Super_Admin') return;
       const label = mode === 'AUTO' ? 'Auto Work' : 'Manual Work';
@@ -8183,7 +8187,7 @@ ${h}`;
         const cls = active
           ? 'bg-emerald-600 text-white border-emerald-600'
           : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50';
-        return `<button type="button" data-row="${rIdx}" data-platform="${p}" data-enabled="${active ? '0' : '1'}" onclick="v3ToggleSellerPlatform(Number(this.dataset.row), this.dataset.platform, this.dataset.enabled === '1')" class="px-3 py-1 rounded-full border text-xs font-bold transition">${active ? '✓ ' : '+ '}${p}</button>`;
+        return `<button type="button" data-row="${rIdx}" data-platform="${p}" data-enabled="${active ? '0' : '1'}" onclick="v3ToggleSellerPlatform(Number(this.dataset.row), this.dataset.platform, this.dataset.enabled === '1')" class="px-3 py-1 rounded-full border text-xs font-bold transition ${cls}">${active ? '✓ ' : '+ '}${p}</button>`;
       }).join('');
       const fkOn = String(s.fkAdsStatus || 'OFF').toUpperCase() === 'ON';
       const amzOn = String(s.amzAdsStatus || 'OFF').toUpperCase() === 'ON';
