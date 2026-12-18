@@ -7534,7 +7534,24 @@ ${h}`;
       const hub = getActiveTaskHubForPresets_();
       const cat = String((document.getElementById('t_designCat') || {}).value || 'BLOUSE').trim().toUpperCase();
       const presets = ((state.hubDesignPresets || {})[hub] || []).filter(p => String(p.category || '').toUpperCase() === cat);
-      dl.innerHTML = presets.map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.code)} (${(p.colours || []).length} colours)</option>`).join('');
+      const seen = new Set(presets.map(p => String(p.code || '').trim().toUpperCase()));
+      const opts = presets.map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.code)} (${(p.colours || []).length} colours)</option>`);
+      if (typeof v2MatchHubCatalogItems_ === 'function') {
+        const driveItems = v2MatchHubCatalogItems_(hub);
+        const byDes = {};
+        driveItems.forEach(it => {
+          const d = String(it.design || '').trim().toUpperCase();
+          if (!d) return;
+          if (!byDes[d]) byDes[d] = new Set();
+          if (it.color) byDes[d].add(String(it.color).trim());
+        });
+        Object.keys(byDes).sort().forEach(d => {
+          if (!seen.has(d)) {
+            opts.push(`<option value="${escapeHtml(d)}">${escapeHtml(d)} (${byDes[d].size} colours • Drive)</option>`);
+          }
+        });
+      }
+      dl.innerHTML = opts.join('');
     }
 
     function onNewSellerDesignCodeInput() {
@@ -7551,6 +7568,15 @@ ${h}`;
       const match = list.find(p => String(p.category || '').toUpperCase() === cat && String(p.code || '').toUpperCase() === code);
       if (match && Array.isArray(match.colours) && match.colours.length > 0) {
         colInput.value = match.colours.join(', ');
+      } else if (typeof v2MatchHubCatalogItems_ === 'function') {
+        const driveCols = Array.from(new Set(
+          v2MatchHubCatalogItems_(hub)
+            .filter(it => String(it.design || '').trim().toUpperCase() === code && String(it.color || '').trim())
+            .map(it => String(it.color).trim())
+        ));
+        if (driveCols.length > 0) {
+          colInput.value = driveCols.join(', ');
+        }
       }
       renderPresetColourPreview_();
     }
