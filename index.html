@@ -2248,6 +2248,7 @@
         `;
       }
       renderAll();
+      switchTab('tasks');
       startOtpPolling_();
       try {
         if ('Notification' in window && Notification.permission === 'default') {
@@ -6739,8 +6740,23 @@ ${h}`;
         try { google.script.run.logoutUserSession(creds, creds.sessionId); } catch (e) {}
       }
       clearSession();
+      window.currentActiveTab = 'tasks';
       catState = { rootId: '', currentFolderId: '', breadcrumbs: [], folders: [], files: [], loaded: false, previewIdx: -1, cache: {} };
       creds = { userId: '', password: '', sessionId: '' };
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const tTasks = document.getElementById('tab_tasks');
+      if (tTasks) tTasks.classList.remove('hidden');
+      const lBody = document.getElementById('leadsTableBody');
+      if (lBody) lBody.innerHTML = '';
+      const sFrame = document.getElementById('stockPortalIframe');
+      if (sFrame) sFrame.src = 'about:blank';
+      if (state) {
+        state.leads = [];
+        state.sellers = [];
+        state.tasks = [];
+        state.staff = [];
+        state.hubs = [];
+      }
       document.getElementById('portalSection').classList.add('hidden');
       document.getElementById('loginSection').classList.remove('hidden');
       document.getElementById('loginPassword').value = '';
