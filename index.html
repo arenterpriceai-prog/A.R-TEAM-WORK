@@ -6090,6 +6090,48 @@
       }).getCatalogFileData(creds, fileId);
     }
 
+    function sanitizeZipSegment_(name) {
+      return String(name || 'item').replace(/[\\/:*?"<>|]/g, '_').trim() || 'item';
+    }
+
+    async function collectCatalogFilesRecursive_(folderId, prefixPath, statusCb, state, depth) {
+      if (depth > 6 || state.visited.has(folderId) || state.files.length >= state.maxFiles) return;
+      state.visited.add(folderId);
+
+      let folderData = catState.cache && catState.cache[folderId];
+      if (!folderData) {
+        folderData = await new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).listCatalogFolder(creds, folderId);
+        });
+        if (folderData && folderData.success && catState.cache) {
+          catState.cache[folderId] = folderData;
+        }
+      }
+      if (!folderData || !folderData.success) return;
+
+      const directFiles = folderData.files || [];
+      for (let i = 0; i < directFiles.length; i++) {
+        if (state.files.length >= state.maxFiles) break;
+        const f = directFiles[i];
+        const safeFileName = sanitizeZipSegment_(f.name);
+        state.files.push({
+          id: f.id,
+          name: f.name,
+          zipPath: prefixPath ? `${prefixPath}/${safeFileName}` : safeFileName
+        });
+      }
+      if (statusCb) statusCb(`Scanning (${state.files.length})...`);
+
+      const subFolders = folderData.folders || [];
+      for (let j = 0; j < subFolders.length; j++) {
+        if (state.files.length >= state.maxFiles) break;
+        const sf = subFolders[j];
+        const safeFolderName = sanitizeZipSegment_(sf.name);
+        const nextPrefix = prefixPath ? `${prefixPath}/${safeFolderName}` : safeFolderName;
+        await collectCatalogFilesRecursive_(sf.id, nextPrefix, statusCb, state, depth + 1);
+      }
+    }
+
     async function packFilesIntoZipAndDownload_(files, zipName, statusCb) {
       if (typeof JSZip === 'undefined') {
         showToast('ZIP library is still loading. Please try again.', 'error');
@@ -6104,7 +6146,8 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getCatalogFileData(creds, files[i].id);
           });
           if (res && res.success && res.base64) {
-            zip.file(res.fileName || files[i].name, res.base64, { base64: true });
+            const entryPath = files[i].zipPath || sanitizeZipSegment_(res.fileName || files[i].name);
+            zip.file(entryPath, res.base64, { base64: true });
             added++;
           }
         } catch (e) {}
@@ -6118,7 +6161,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = (String(zipName || 'Catalog_Files').replace(/[\\/:*?"<>|]/g, '_') || 'Catalog_Files') + '.zip';
+      a.download = sanitizeZipSegment_(zipName || 'Catalog_Files') + '.zip';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -6128,34 +6171,48 @@
 
     async function downloadAllCatalogFiles() {
       const q = (document.getElementById('cat_search').value || '').trim().toLowerCase();
-      const files = (catState.files || []).filter(f => !q || f.name.toLowerCase().includes(q));
-      if (files.length === 0) return;
-
+      let files = (catState.files || []).filter(f => !q || f.name.toLowerCase().includes(q));
       const curCrumb = (catState.breadcrumbs || [])[catState.breadcrumbs.length - 1];
       const folderName = curCrumb ? curCrumb.name : 'Catalog_Files';
       const btn = document.getElementById('cat_downloadAllBtn');
-      btn.disabled = true;
-      await packFilesIntoZipAndDownload_(files, folderName, txt => { btn.textContent = txt; });
-      btn.disabled = false;
-      btn.textContent = 'Download Folder (ZIP)';
-    }
+      if (btn) btn.disabled = true;
 
-    async function downloadFolderAsZip(folderId, folderName, btn) {
-      if (btn) { btn.disabled = true; btn.textContent = 'Loading...'; }
       try {
-        let folderData = catState.cache && catState.cache[folderId];
-        if (!folderData) {
-          folderData = await new Promise((resolve, reject) => {
-            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).listCatalogFolder(creds, folderId);
-          });
-          if (folderData && folderData.success && catState.cache) {
-            catState.cache[folderId] = folderData;
+        if (!q && files.length === 0 && curCrumb && curCrumb.id) {
+          const state = { files: [], visited: new Set(), maxFiles: 500 };
+          await collectCatalogFilesRecursive_(curCrumb.id, '', txt => { if (btn) btn.textContent = txt; }, state, 0);
+          files = state.files;
+          if (state.files.length >= state.maxFiles) {
+            showToast('Maximum 500 files included in one ZIP.', 'info');
           }
         }
-        const files = (folderData && folderData.files) || [];
         if (files.length === 0) {
           showToast('No files inside "' + folderName + '".', 'info');
         } else {
+          await packFilesIntoZipAndDownload_(files, folderName, txt => { if (btn) btn.textContent = txt; });
+        }
+      } catch (e) {
+        showToast('Failed to download folder.', 'error');
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Download Folder (ZIP)';
+      }
+    }
+
+    async function downloadFolderAsZip(folderId, folderName, btn) {
+      if (btn) { btn.disabled = true; btn.textContent = 'Scanning...'; }
+      try {
+        const state = { files: [], visited: new Set(), maxFiles: 500 };
+        await collectCatalogFilesRecursive_(folderId, '', txt => { if (btn) btn.textContent = txt; }, state, 0);
+        const files = state.files;
+        if (files.length === 0) {
+          showToast('No files inside "' + folderName + '".', 'info');
+        } else {
+          if (files.length >= state.maxFiles) {
+            showToast('Maximum 500 files included in one ZIP.', 'info');
+          }
           await packFilesIntoZipAndDownload_(files, folderName, txt => { if (btn) btn.textContent = txt; });
         }
       } catch (e) {
