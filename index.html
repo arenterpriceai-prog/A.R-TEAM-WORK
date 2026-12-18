@@ -607,6 +607,9 @@
               <button type="button" id="cat_aiPhotosBtn" onclick="openAiPhotosCatalog()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition">
                 AI Photo
               </button>
+              <button type="button" id="cat_franchiseBtn" onclick="loadCatalogFolder('1zOi-cVw4ibQ6QiwyNHR6znyxFwsUJsbS')" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition">
+                Franchise
+              </button>
               <button type="button" id="cat_backBtn" onclick="goBackCatalogFolder()" class="hidden px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">
                 &larr; Back
               </button>
@@ -5715,11 +5718,16 @@
       const bMain = document.getElementById('cat_mainLibBtn');
       const bMan = document.getElementById('cat_manual5tbBtn');
       const bAi = document.getElementById('cat_aiPhotosBtn');
+      const bFr = document.getElementById('cat_franchiseBtn');
       if (bMain) bMain.className = (source === 'main' ? activeCls : idleCls);
       if (bMan) bMan.className = (source === 'manual' ? activeCls : idleCls);
       if (bAi) {
         const isHidden = !state.user;
         bAi.className = (isHidden ? 'hidden ' : '') + (source === 'ai' ? activeCls : idleCls);
+      }
+      if (bFr) {
+        const isHidden = !state.user;
+        bFr.className = (isHidden ? 'hidden ' : '') + (source === 'franchise' ? activeCls : idleCls);
       }
     }
 
@@ -5732,11 +5740,14 @@
       const MANUAL_ID = '1v13ZV11jHKvjvfMlVnuUdBxb04q49oTG';
       const AI_ID = '1aaSpkndhfK9VM079anwmbSAlwjEhtN5s';
       const AI_ALL_CODE_ID = '1ZXTyEaE5TCwbHjbPH7IcPp_Wt9AlMH5r';
+      const FRANCHISE_ID = '1zOi-cVw4ibQ6QiwyNHR6znyxFwsUJsbS';
       if (folderId === MANUAL_ID) return 'manual';
+      if (folderId === FRANCHISE_ID) return 'franchise';
       if (folderId === AI_ID || folderId === AI_ALL_CODE_ID) return 'ai';
       if (Array.isArray(breadcrumbs) && breadcrumbs.length > 0) {
         const rId = breadcrumbs[0].id;
         if (rId === MANUAL_ID) return 'manual';
+        if (rId === FRANCHISE_ID) return 'franchise';
         if (rId === AI_ID || rId === AI_ALL_CODE_ID) return 'ai';
       }
       if (!folderId) return 'manual';
