@@ -341,12 +341,6 @@
               <input type="checkbox" id="hideTodayAssignedCb" checked onchange="renderSellers()" class="w-4 h-4 accent-indigo-600 cursor-pointer">
               <span>Hide Today Assigned</span>
             </label>
-            <select id="sellerPlatformFilter" onchange="renderSellers()" class="px-3 py-2 bg-white border border-emerald-300 rounded-lg text-sm font-bold text-slate-800">
-              <option value="">All Platforms</option>
-              <option value="Meesho">Meesho</option>
-              <option value="Flipkart">Flipkart</option>
-              <option value="Amazon">Amazon</option>
-            </select>
             <select id="sellerCategoryFilter" onchange="renderSellers()" class="px-3 py-2 bg-white border border-indigo-200 rounded-lg text-sm">
               <option value="">All Categories</option>
             </select>
@@ -1503,13 +1497,6 @@
           <div id="v2OldDesignNote" class="hidden mt-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1"></div>
           <div id="v2DesignPickerWrap" class="mt-2.5 space-y-2"></div>
         </div>
-        <div id="v3SellerPlatformBox" class="md:col-span-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <span class="font-semibold text-emerald-950 text-xs">PLATFORMS (1-Click Meesho / Flipkart / Amazon Transfer)</span>
-            <span class="text-[10px] font-medium text-emerald-800">Saved Seller-এ টিক দিলেই সাথে সাথে ওই প্ল্যাটফর্মেও চালু হবে</span>
-          </div>
-          <div id="v3SellerPlatformPills" class="flex flex-wrap items-center gap-2"></div>
-        </div>
         <div><label class="font-semibold">PACK</label><input id="s_pack" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">STARTING DATE</label><input id="s_startingDate" placeholder="DD-MM-YYYY" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">EXP DATE</label><input id="s_expDate" placeholder="DD-MM-YYYY" class="w-full border p-2 rounded mt-1"></div>
@@ -2574,7 +2561,6 @@
     }
 
     function resetSellerFilters() {
-      if (document.getElementById('sellerPlatformFilter')) document.getElementById('sellerPlatformFilter').value = '';
       if (document.getElementById('sellerCategoryFilter')) document.getElementById('sellerCategoryFilter').value = '';
       if (document.getElementById('sellerDesignSearch')) document.getElementById('sellerDesignSearch').value = '';
       if (document.getElementById('sellerDesignMissingCb')) document.getElementById('sellerDesignMissingCb').checked = false;
@@ -2809,7 +2795,7 @@
                 <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${dCount > 0 ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-600'}">${dCount} ${dCount === 1 ? 'Code' : 'Codes'}</span>
               </button>
               ${isAdmin ? `<button type="button" onclick="dmDeleteCategory(${idx})" title="Remove category" class="px-3 py-3 text-red-500 hover:text-red-700 font-bold text-sm border-l border-slate-200">&times;</button>` : ''}
-            ${v3SkillBadges}</div>
+            </div>
           `;
         }).join('');
         return;
@@ -4770,9 +4756,6 @@
           const tKey = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
           if (todayAssignedMap[tKey]) return false;
         }
-        const platF = (document.getElementById('sellerPlatformFilter') ? document.getElementById('sellerPlatformFilter').value : '').trim().toLowerCase();
-        const sPlats = (Array.isArray(s.platforms) && s.platforms.length ? s.platforms : ['Meesho']).map(p => String(p || '').toLowerCase());
-        const matchPlat = !platF || sPlats.includes(platF);
         const catF = (document.getElementById('sellerCategoryFilter') ? document.getElementById('sellerCategoryFilter').value : '').trim().toUpperCase();
         const desQ = (document.getElementById('sellerDesignSearch') ? document.getElementById('sellerDesignSearch').value : '').trim().toUpperCase();
         const missOnly = !!(document.getElementById('sellerDesignMissingCb') && document.getElementById('sellerDesignMissingCb').checked);
@@ -4787,7 +4770,7 @@
           const hasDes = tokens.includes(desQ) || sDesBlob.includes(desQ + '-') || sDesBlob.includes(desQ + ' ') || sDesBlob.includes('(' + desQ + ')') || sDesBlob.includes(catF ? (catF + ' ' + desQ) : desQ);
           matchDes = missOnly ? !hasDes : hasDes;
         }
-        return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart && matchCat && matchDes && matchPlat;
+        return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart && matchCat && matchDes;
       });
 
       lastFilteredSellers = list;
@@ -5049,19 +5032,6 @@
       }
 
       staffGrid.innerHTML = staffs.map(st => {
-        const v3Skills = (Array.isArray(st.skills) && st.skills.length) ? st.skills : ['Meesho'];
-        const v3SkillBadges = (u.role === 'Super_Admin')
-          ? `<div class="mt-2 pt-2 border-t flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span class="font-bold text-slate-500">Skills:</span>
-              ${['Meesho', 'Flipkart', 'Amazon'].map(p => {
-                const has = v3Skills.some(x => String(x).toLowerCase() === p.toLowerCase());
-                return `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border cursor-pointer ${has ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-white border-slate-300 text-slate-600'}">
-                  <input type="checkbox" ${has ? 'checked' : ''} data-row="${st.rowIndex}" data-platform="${p}" onchange="v3ToggleStaffSkill(Number(this.dataset.row), this.dataset.platform, this.checked)" class="w-3 h-3 accent-emerald-600">
-                  <span>${p}</span>
-                </label>`;
-              }).join('')}
-            </div>`
-          : `<div class="mt-2 pt-2 border-t flex flex-wrap gap-1 text-[10px]">${v3Skills.map(p => `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">${escapeHtml(p)}</span>`).join('')}</div>`;
         const isActive = String(st.status).toLowerCase() === 'active';
         const hubLabel = isManager ? String(u.assignedHub || '').trim().toUpperCase() : (st.assignedHub || '');
         return `
@@ -5699,7 +5669,6 @@
         document.getElementById('s_accountOpen').value = s.accountOpen || '';
         document.getElementById('s_desigine').value = s.desigine || '';
       v2InitSellerDesignPicker(s.desigine || '');
-      v3RenderSellerPlatformBox(s);
         document.getElementById('s_pack').value = s.pack || '';
         document.getElementById('s_startingDate').value = s.startingDate || '';
         document.getElementById('s_expDate').value = s.expDate || '';
@@ -8261,89 +8230,6 @@ ${h}`;
     }
 
   
-    // ==========================================
-    // V3: MULTI-PLATFORM (1-CLICK TRANSFER + ADS) & STAFF SKILLS
-    // ==========================================
-    function v3RenderSellerPlatformBox(s) {
-      const box = document.getElementById('v3SellerPlatformBox');
-      const pills = document.getElementById('v3SellerPlatformPills');
-      if (!box || !pills) return;
-      const rIdx = Number((s && s.rowIndex) || 0);
-      if (!rIdx) {
-        pills.innerHTML = `<span class="text-[11px] text-emerald-800">নতুন সেলার সেভ করার পর এখান থেকে 1-click-এ Flipkart / Amazon চালু করতে পারবে।</span>`;
-        return;
-      }
-      const curPlats = (Array.isArray(s.platforms) && s.platforms.length) ? s.platforms : ['Meesho'];
-      const htmlPlats = ['Meesho', 'Flipkart', 'Amazon'].map(p => {
-        const active = curPlats.some(x => String(x).toLowerCase() === p.toLowerCase());
-        const cls = active
-          ? 'bg-emerald-600 text-white border-emerald-600'
-          : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50';
-        return `<button type="button" data-row="${rIdx}" data-platform="${p}" data-enabled="${active ? '0' : '1'}" onclick="v3ToggleSellerPlatform(Number(this.dataset.row), this.dataset.platform, this.dataset.enabled === '1')" class="px-3 py-1 rounded-full border text-xs font-bold transition ${cls}">${active ? '✓ ' : '+ '}${p}</button>`;
-      }).join('');
-      const fkOn = String(s.fkAdsStatus || 'OFF').toUpperCase() === 'ON';
-      const amzOn = String(s.amzAdsStatus || 'OFF').toUpperCase() === 'ON';
-      const isAdmOrOps = state.user && (state.user.role === 'Super_Admin' || state.user.role === 'Manager');
-      const adsBtns = isAdmOrOps ? `
-        <span class="mx-1 text-slate-300">|</span>
-        <button type="button" data-row="${rIdx}" data-platform="flipkart" data-next="${fkOn ? 'OFF' : 'ON'}" onclick="v3TogglePlatformAds(Number(this.dataset.row), this.dataset.platform, this.dataset.next)" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${fkOn ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-300'}">FK Ads: ${fkOn ? 'ON' : 'OFF'}</button>
-        <button type="button" data-row="${rIdx}" data-platform="amazon" data-next="${amzOn ? 'OFF' : 'ON'}" onclick="v3TogglePlatformAds(Number(this.dataset.row), this.dataset.platform, this.dataset.next)" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${amzOn ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-300'}">AMZ Ads: ${amzOn ? 'ON' : 'OFF'}</button>
-      ` : '';
-      pills.innerHTML = htmlPlats + adsBtns;
-    }
-
-    function v3ToggleSellerPlatform(rowIndex, platform, enabled) {
-      const creds = getCreds();
-      google.script.run.withSuccessHandler(res => {
-        if (res && res.success) {
-          const s = (state.sellers || []).find(x => Number(x.rowIndex) === Number(rowIndex));
-          if (s) {
-            s.platforms = res.platforms;
-            v3RenderSellerPlatformBox(s);
-          }
-          renderSellers();
-          showToast(`${platform} ${enabled ? 'activated' : 'removed'}!`, 'success');
-        } else {
-          showToast((res && res.message) || 'Could not update platform.', 'error');
-        }
-      }).withFailureHandler(err => showToast((err && err.message) || 'Network error.', 'error')).toggleSellerPlatform(creds, rowIndex, platform, enabled);
-    }
-
-    function v3TogglePlatformAds(rowIndex, platform, nextStatus) {
-      const creds = getCreds();
-      google.script.run.withSuccessHandler(res => {
-        if (res && res.success) {
-          const s = (state.sellers || []).find(x => Number(x.rowIndex) === Number(rowIndex));
-          if (s) {
-            if (platform === 'flipkart') s.fkAdsStatus = res.status;
-            if (platform === 'amazon') s.amzAdsStatus = res.status;
-            v3RenderSellerPlatformBox(s);
-          }
-          showToast(`${platform.toUpperCase()} Ads turned ${res.status}.`, 'success');
-        } else {
-          showToast((res && res.message) || 'Could not update ads.', 'error');
-        }
-      }).withFailureHandler(err => showToast((err && err.message) || 'Network error.', 'error')).togglePlatformAdsStatus(creds, rowIndex, platform, nextStatus);
-    }
-
-    function v3ToggleStaffSkill(rowIndex, platform, checked) {
-      const st = (state.staffList || []).find(x => Number(x.rowIndex) === Number(rowIndex));
-      if (!st) return;
-      const cur = Array.isArray(st.skills) && st.skills.length ? st.skills.slice() : ['Meesho'];
-      const idx = cur.indexOf(platform);
-      if (checked && idx === -1) cur.push(platform);
-      if (!checked && idx !== -1 && cur.length > 1) cur.splice(idx, 1);
-      const creds = getCreds();
-      google.script.run.withSuccessHandler(res => {
-        if (res && res.success) {
-          st.skills = res.skills;
-          renderStaff();
-          showToast('Staff skills updated!', 'success');
-        } else {
-          showToast((res && res.message) || 'Could not update skills.', 'error');
-        }
-      }).withFailureHandler(err => showToast((err && err.message) || 'Network error.', 'error')).updateStaffSkills(creds, rowIndex, cur);
-    }
 
   </script>
   <!-- Custom Catalog Delete Modal -->
