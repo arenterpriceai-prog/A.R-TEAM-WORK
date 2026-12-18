@@ -218,6 +218,19 @@
 
       <!-- TAB 1: DAILY TASKS -->
       <div id="tab_tasks" class="tab-view">
+        <div id="v2AdminControlBar" class="hidden mb-3 bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-700">Work Mode:</span>
+            <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden text-xs font-bold">
+              <button type="button" id="v2ModeManualBtn" onclick="switchPortalWorkMode('MANUAL')" class="px-3 py-1.5 bg-slate-800 text-white transition">Manual Work</button>
+              <button type="button" id="v2ModeAutoBtn" onclick="switchPortalWorkMode('AUTO')" class="px-3 py-1.5 bg-white text-slate-600 hover:bg-slate-50 transition">Auto Work</button>
+            </div>
+            <span id="v2CatalogStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Drive Catalog: Not synced yet</span>
+          </div>
+          <button type="button" id="v2SyncDriveBtn" onclick="triggerDriveCatalogSync()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
+            Sync from Drive
+          </button>
+        </div>
         <div id="hubBlockedBanner" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold">
           Notice: No staff is assigned to your franchise today (None). Task assignment is currently disabled by Super Admin.
         </div>
@@ -327,6 +340,20 @@
             <label id="hideTodayAssignedWrap" class="hidden inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-indigo-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer select-none">
               <input type="checkbox" id="hideTodayAssignedCb" checked onchange="renderSellers()" class="w-4 h-4 accent-indigo-600 cursor-pointer">
               <span>Hide Today Assigned</span>
+            </label>
+            <select id="sellerPlatformFilter" onchange="renderSellers()" class="px-3 py-2 bg-white border border-emerald-300 rounded-lg text-sm font-bold text-slate-800">
+              <option value="">All Platforms</option>
+              <option value="Meesho">Meesho</option>
+              <option value="Flipkart">Flipkart</option>
+              <option value="Amazon">Amazon</option>
+            </select>
+            <select id="sellerCategoryFilter" onchange="renderSellers()" class="px-3 py-2 bg-white border border-indigo-200 rounded-lg text-sm">
+              <option value="">All Categories</option>
+            </select>
+            <input type="text" id="sellerDesignSearch" oninput="renderSellers()" placeholder="Design code (A, B, 102...)" class="px-3 py-2 bg-white border border-indigo-200 rounded-lg text-sm w-[180px]">
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs font-bold text-amber-900 cursor-pointer select-none">
+              <input type="checkbox" id="sellerDesignMissingCb" onchange="renderSellers()" class="w-4 h-4 accent-amber-600 cursor-pointer">
+              <span>যেগুলোতে এখনো নেই</span>
             </label>
             <button type="button" onclick="resetSellerFilters()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg">
               Reset
@@ -1457,7 +1484,7 @@
         <div id="sellerDupAlert" class="hidden md:col-span-2 p-2.5 rounded-lg bg-red-50 border border-red-300 text-red-800 text-xs font-bold"></div>
         <div><label class="font-semibold">SHOP NAME *</label><input required id="s_shopName" oninput="checkSellerDuplicateAlert()" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">OWNER *</label><input required id="s_owner" class="w-full border p-2 rounded mt-1"></div>
-        <div><label class="font-semibold">FRANCHISE *</label><select id="s_hub" class="w-full border p-2 rounded mt-1 bg-white"></select></div>
+        <div><label class="font-semibold">FRANCHISE *</label><select id="s_hub" onchange="v2RenderSellerDesignPicker()" class="w-full border p-2 rounded mt-1 bg-white"></select></div>
         <div><label class="font-semibold">MOBILE *</label><input required id="s_mobile" oninput="checkSellerDuplicateAlert()" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">GMAIL *</label><input required id="s_gmail" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">PASSWORD</label><input id="s_password" class="w-full border p-2 rounded mt-1"></div>
@@ -1467,7 +1494,22 @@
         <div><label class="font-semibold">ADHAR</label><input id="s_adhar" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">GST</label><input id="s_gst" oninput="checkSellerDuplicateAlert()" class="w-full border p-2 rounded mt-1 uppercase"></div>
         <div><label class="font-semibold">ACCOUNT OPEN</label><input id="s_accountOpen" placeholder="DD-MM-YYYY" class="w-full border p-2 rounded mt-1"></div>
-        <div><label class="font-semibold">DESIGINE</label><input id="s_desigine" class="w-full border p-2 rounded mt-1"></div>
+        <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <label class="font-semibold text-slate-800">DESIGINE &amp; COLORS (ডিজাইন ও রঙিন ডট টিক-বক্স)</label>
+            <span id="v2DesignSyncHint" class="text-[11px] font-medium text-slate-500"></span>
+          </div>
+          <input id="s_desigine" class="w-full border p-2 rounded bg-white text-sm" placeholder="Auto-filled from ticks below, or keep old text">
+          <div id="v2OldDesignNote" class="hidden mt-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1"></div>
+          <div id="v2DesignPickerWrap" class="mt-2.5 space-y-2"></div>
+        </div>
+        <div id="v3SellerPlatformBox" class="md:col-span-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="font-semibold text-emerald-950 text-xs">PLATFORMS (1-Click Meesho / Flipkart / Amazon Transfer)</span>
+            <span class="text-[10px] font-medium text-emerald-800">Saved Seller-এ টিক দিলেই সাথে সাথে ওই প্ল্যাটফর্মেও চালু হবে</span>
+          </div>
+          <div id="v3SellerPlatformPills" class="flex flex-wrap items-center gap-2"></div>
+        </div>
         <div><label class="font-semibold">PACK</label><input id="s_pack" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">STARTING DATE</label><input id="s_startingDate" placeholder="DD-MM-YYYY" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">EXP DATE</label><input id="s_expDate" placeholder="DD-MM-YYYY" class="w-full border p-2 rounded mt-1"></div>
@@ -1525,7 +1567,10 @@
           Fill out the form below to explore our system, start a Franchise, or launch your online Seller account. Our team will call you shortly.
         </p>
 
-        <form id="publicEnquiryForm" onsubmit="submitPublicEnquiryForm(event)" class="space-y-3 text-xs">
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold text-center mb-3">
+          This online enquiry form is currently closed. Please contact A R Enterprise directly.
+        </div>
+        <form id="publicEnquiryForm" onsubmit="submitPublicEnquiryForm(event)" class="hidden space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-slate-700">Full Name *</label>
@@ -2524,6 +2569,10 @@
     }
 
     function resetSellerFilters() {
+      if (document.getElementById('sellerPlatformFilter')) document.getElementById('sellerPlatformFilter').value = '';
+      if (document.getElementById('sellerCategoryFilter')) document.getElementById('sellerCategoryFilter').value = '';
+      if (document.getElementById('sellerDesignSearch')) document.getElementById('sellerDesignSearch').value = '';
+      if (document.getElementById('sellerDesignMissingCb')) document.getElementById('sellerDesignMissingCb').checked = false;
       document.getElementById('sellerSearch').value = '';
       if (state.user.role === 'Super_Admin') {
         document.getElementById('sellerHubFilter').value = '';
@@ -2604,6 +2653,11 @@
         btn.disabled = false; btn.textContent = 'Save Categories';
         if (res && res.success) {
           state.masterCategories = res.masterCategories || [];
+      state.workMode = res.workMode || 'MANUAL';
+      state.catalogIndex = Array.isArray(res.catalogIndex) ? res.catalogIndex : [];
+      state.customColors = res.customColors || {};
+      v2RefreshAdminControlBar();
+      v2PopulateSellerCategoryFilter();
           closeModal('manageCategoriesModal');
           showToast('Master Categories saved for all sellers!');
         } else {
@@ -2755,7 +2809,7 @@
                 <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${dCount > 0 ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-600'}">${dCount} ${dCount === 1 ? 'Code' : 'Codes'}</span>
               </button>
               ${isAdmin ? `<button type="button" onclick="dmDeleteCategory(${idx})" title="Remove category" class="px-3 py-3 text-red-500 hover:text-red-700 font-bold text-sm border-l border-slate-200">&times;</button>` : ''}
-            </div>
+            ${v3SkillBadges}</div>
           `;
         }).join('');
         return;
@@ -4716,11 +4770,37 @@
           const tKey = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
           if (todayAssignedMap[tKey]) return false;
         }
-        return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart;
+        const platF = (document.getElementById('sellerPlatformFilter') ? document.getElementById('sellerPlatformFilter').value : '').trim().toLowerCase();
+        const sPlats = (Array.isArray(s.platforms) && s.platforms.length ? s.platforms : ['Meesho']).map(p => String(p || '').toLowerCase());
+        const matchPlat = !platF || sPlats.includes(platF);
+        const catF = (document.getElementById('sellerCategoryFilter') ? document.getElementById('sellerCategoryFilter').value : '').trim().toUpperCase();
+        const desQ = (document.getElementById('sellerDesignSearch') ? document.getElementById('sellerDesignSearch').value : '').trim().toUpperCase();
+        const missOnly = !!(document.getElementById('sellerDesignMissingCb') && document.getElementById('sellerDesignMissingCb').checked);
+        const sDesBlob = ((s.desigine || '') + ' ' + (s.designDetails || '')).toUpperCase();
+        let matchCat = true;
+        if (catF) {
+          matchCat = sDesBlob.includes(catF);
+        }
+        let matchDes = true;
+        if (desQ) {
+          const tokens = sDesBlob.split(/[^A-Z0-9]+/).filter(Boolean);
+          const hasDes = tokens.includes(desQ) || sDesBlob.includes(desQ + '-') || sDesBlob.includes(desQ + ' ') || sDesBlob.includes('(' + desQ + ')') || sDesBlob.includes(catF ? (catF + ' ' + desQ) : desQ);
+          matchDes = missOnly ? !hasDes : hasDes;
+        }
+        return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart && matchCat && matchDes && matchPlat;
       });
 
       lastFilteredSellers = list;
-      document.getElementById('sellerCountBadge').textContent = `Showing: ${list.length} Sellers`;
+      (function(){
+        const dQ = (document.getElementById('sellerDesignSearch') ? document.getElementById('sellerDesignSearch').value : '').trim();
+        const mOnly = !!(document.getElementById('sellerDesignMissingCb') && document.getElementById('sellerDesignMissingCb').checked);
+        const badgeEl = document.getElementById('sellerCountBadge');
+        if (badgeEl) {
+          badgeEl.textContent = dQ
+            ? (mOnly ? `মোট ${list.length}টি অ্যাকাউন্টে "${dQ}" নেই` : `মোট ${list.length}টি অ্যাকাউন্টে "${dQ}" আছে`)
+            : `Showing: ${list.length} Sellers`;
+        }
+      })();
 
       const thead = document.getElementById('sellersTableHead');
       const tbody = document.getElementById('sellersTableBody');
@@ -4969,6 +5049,19 @@
       }
 
       staffGrid.innerHTML = staffs.map(st => {
+        const v3Skills = (Array.isArray(st.skills) && st.skills.length) ? st.skills : ['Meesho'];
+        const v3SkillBadges = (u.role === 'Super_Admin')
+          ? `<div class="mt-2 pt-2 border-t flex flex-wrap items-center gap-1.5 text-[10px]">
+              <span class="font-bold text-slate-500">Skills:</span>
+              ${['Meesho', 'Flipkart', 'Amazon'].map(p => {
+                const has = v3Skills.some(x => String(x).toLowerCase() === p.toLowerCase());
+                return `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border cursor-pointer ${has ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-white border-slate-300 text-slate-600'}">
+                  <input type="checkbox" ${has ? 'checked' : ''} data-row="${st.rowIndex}" data-platform="${p}" onchange="v3ToggleStaffSkill(Number(this.dataset.row), this.dataset.platform, this.checked)" class="w-3 h-3 accent-emerald-600">
+                  <span>${p}</span>
+                </label>`;
+              }).join('')}
+            </div>`
+          : `<div class="mt-2 pt-2 border-t flex flex-wrap gap-1 text-[10px]">${v3Skills.map(p => `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">${escapeHtml(p)}</span>`).join('')}</div>`;
         const isActive = String(st.status).toLowerCase() === 'active';
         const hubLabel = isManager ? String(u.assignedHub || '').trim().toUpperCase() : (st.assignedHub || '');
         return `
@@ -5605,6 +5698,8 @@
         document.getElementById('s_gst').value = s.gst || '';
         document.getElementById('s_accountOpen').value = s.accountOpen || '';
         document.getElementById('s_desigine').value = s.desigine || '';
+      v2InitSellerDesignPicker(s.desigine || '');
+      v3RenderSellerPlatformBox(s);
         document.getElementById('s_pack').value = s.pack || '';
         document.getElementById('s_startingDate').value = s.startingDate || '';
         document.getElementById('s_expDate').value = s.expDate || '';
@@ -7358,6 +7453,9 @@ ${h}`;
     }
 
     function submitPublicEnquiryForm(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (typeof showToast === 'function') showToast('Online enquiry form is currently disabled.', 'error');
+      return;
       e.preventDefault();
       const isManual = isManualEnquiryMode();
       const btn = document.getElementById('pe_submitBtn');
@@ -7854,6 +7952,303 @@ ${h}`;
       if (tt) tt.value = suggested;
       showToast('Task pre-filled! Select Staff & Save.');
     }
+  
+    // ==========================================
+    // V2: WORK MODE, DRIVE SYNC, COLOR DOT PICKER & SMART SEARCH
+    // ==========================================
+    let v2ActiveDesign = '';
+    let v2SelectedColorsByDesign = {};
+
+    function v2RefreshAdminControlBar() {
+      const bar = document.getElementById('v2AdminControlBar');
+      if (!bar) return;
+      const isAdmin = state.user && state.user.role === 'Super_Admin';
+      bar.classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) return;
+      const mode = (state.workMode === 'AUTO') ? 'AUTO' : 'MANUAL';
+      const mb = document.getElementById('v2ModeManualBtn');
+      const ab = document.getElementById('v2ModeAutoBtn');
+      if (mb && ab) {
+        if (mode === 'AUTO') {
+          ab.className = 'px-3 py-1.5 bg-emerald-600 text-white transition';
+          mb.className = 'px-3 py-1.5 bg-white text-slate-600 hover:bg-slate-50 transition';
+        } else {
+          mb.className = 'px-3 py-1.5 bg-slate-800 text-white transition';
+          ab.className = 'px-3 py-1.5 bg-white text-slate-600 hover:bg-slate-50 transition';
+        }
+      }
+      const badge = document.getElementById('v2CatalogStatusBadge');
+      if (badge) {
+        const items = Array.isArray(state.catalogIndex) ? state.catalogIndex : [];
+        if (items.length === 0) {
+          badge.textContent = 'Drive Catalog: Not synced yet';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
+        } else {
+          const ready = items.filter(x => x.hasPhotos).length;
+          const wait = items.length - ready;
+          badge.textContent = `Ready: ${ready} | Photo বাকি: ${wait}`;
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+        }
+      }
+    }
+
+    function switchPortalWorkMode(mode) {
+      if (!state.user || state.user.role !== 'Super_Admin') return;
+      const label = mode === 'AUTO' ? 'Auto Work' : 'Manual Work';
+      if (!confirm(`Switch portal to "${label}" mode?`)) return;
+      const creds = getCreds();
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          state.workMode = res.workMode;
+          v2RefreshAdminControlBar();
+          showToast(`Work Mode set to ${res.workMode === 'AUTO' ? 'Auto Work' : 'Manual Work'}.`, 'success');
+        } else {
+          showToast((res && res.message) || 'Could not update mode.', 'error');
+        }
+      }).withFailureHandler(() => showToast('Network error.', 'error')).setPortalWorkMode(creds, mode);
+    }
+
+    function triggerDriveCatalogSync() {
+      const btn = document.getElementById('v2SyncDriveBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
+      const creds = getCreds();
+      google.script.run.withSuccessHandler(res => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Sync from Drive'; }
+        if (res && res.success) {
+          state.catalogIndex = Array.isArray(res.catalogIndex) ? res.catalogIndex : [];
+          v2RefreshAdminControlBar();
+          v2RenderSellerDesignPicker();
+          showToast(res.message || 'Drive catalog synced!', 'success');
+        } else {
+          showToast((res && res.message) || 'Drive sync failed.', 'error');
+        }
+      }).withFailureHandler(() => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Sync from Drive'; }
+        showToast('Network error.', 'error');
+      }).syncDriveCatalogIndex(creds);
+    }
+
+    function v2PopulateSellerCategoryFilter() {
+      const sel = document.getElementById('sellerCategoryFilter');
+      if (!sel) return;
+      const cur = sel.value;
+      const set = new Set(['BLOUSE', 'NIGHTY']);
+      (state.masterCategories || []).forEach(c => {
+        const clean = String(c || '').trim().toUpperCase();
+        if (clean) set.add(clean);
+      });
+      sel.innerHTML = '<option value="">All Categories</option>' + Array.from(set).sort().map(c =>
+        `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+      ).join('');
+      if (cur && set.has(cur.toUpperCase())) sel.value = cur;
+    }
+
+    function v2InitSellerDesignPicker(existingText) {
+      v2ActiveDesign = '';
+      v2SelectedColorsByDesign = {};
+      const oldNote = document.getElementById('v2OldDesignNote');
+      const trimmed = String(existingText || '').trim();
+      if (oldNote) {
+        if (trimmed) {
+          oldNote.textContent = `আগের লেখা: ${trimmed}`;
+          oldNote.classList.remove('hidden');
+        } else {
+          oldNote.textContent = '';
+          oldNote.classList.add('hidden');
+        }
+      }
+      v2RenderSellerDesignPicker();
+    }
+
+    function v2MatchHubCatalogItems_(hubName) {
+      const items = Array.isArray(state.catalogIndex) ? state.catalogIndex : [];
+      const h = String(hubName || '').trim().toUpperCase();
+      if (!h) return [];
+      return items.filter(x => {
+        const xh = String(x.hub || '').trim().toUpperCase();
+        return xh === h || xh.endsWith('-' + h) || xh.includes(h) || h.includes(xh);
+      }).filter(x => x.design && x.design !== '(No Design)');
+    }
+
+    function v2RenderSellerDesignPicker() {
+      const wrap = document.getElementById('v2DesignPickerWrap');
+      const hint = document.getElementById('v2DesignSyncHint');
+      const hubEl = document.getElementById('s_hub');
+      if (!wrap) return;
+      const hubName = hubEl ? hubEl.value : '';
+      const hubItems = v2MatchHubCatalogItems_(hubName);
+      if (hubItems.length === 0) {
+        if (hint) hint.textContent = 'No synced Drive folders for this hub yet';
+        wrap.innerHTML = `<div class="text-[11px] text-slate-500">এই হাবের ফোল্ডার এখনো Sync করা হয়নি বা ছবি বাকি আছে (Waiting for Photo)।</div>`;
+        return;
+      }
+      const designs = Array.from(new Set(hubItems.map(x => x.design))).sort();
+      if (!v2ActiveDesign || !designs.includes(v2ActiveDesign)) v2ActiveDesign = designs[0];
+      if (hint) hint.textContent = `${designs.length} design(s) synced`;
+
+      const designTabs = designs.map(d => {
+        const dItems = hubItems.filter(x => x.design === d);
+        const ready = dItems.some(x => x.hasPhotos);
+        const active = d === v2ActiveDesign;
+        const cls = active
+          ? 'bg-indigo-700 text-white border-indigo-700'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        return `<button type="button" data-design="${escapeHtml(d)}" onclick="v2SelectSellerDesign(this.dataset.design)" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${cls}">${escapeHtml(d)} ${ready ? '✅' : '⏳'}</button>`;
+      }).join('');
+
+      const activeItems = hubItems.filter(x => x.design === v2ActiveDesign && x.color);
+      const selected = v2SelectedColorsByDesign[v2ActiveDesign] || new Set();
+      let colorHtml = '';
+      if (activeItems.length === 0) {
+        colorHtml = `<div class="text-[11px] text-amber-700">এই ডিজাইনে এখনো কোনো কালার ফোল্ডার পাওয়া যায়নি (Photo বাকি)।</div>`;
+      } else {
+        const pills = activeItems.map(it => {
+          const isChecked = selected.has(it.color);
+          const hex = /^#[0-9A-Fa-f]{6}$/.test(it.hex || '') ? it.hex : '#94A3B8';
+          const bg = isChecked ? 'bg-indigo-50 border-indigo-500 text-indigo-900' : 'bg-white border-slate-300 text-slate-700';
+          const safeFolderUrl = (it.folderUrl && String(it.folderUrl).startsWith('https://drive.google.com/')) ? it.folderUrl : '';
+          const folderBtn = safeFolderUrl
+            ? `<a href="${escapeHtml(safeFolderUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="ml-1 text-[10px] text-indigo-600 hover:underline" title="Open Drive Folder">↗</a>`
+            : '';
+          return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer select-none ${bg}">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} data-design="${escapeHtml(v2ActiveDesign)}" data-color="${escapeHtml(it.color)}" onchange="v2ToggleSellerColor(this.dataset.design, this.dataset.color, this.checked)" class="w-3.5 h-3.5 accent-indigo-600">
+            <span class="inline-block w-3.5 h-3.5 rounded-full border border-black/20 shrink-0" style="background:${hex};"></span>
+            <span>${escapeHtml(it.color)}</span>
+            ${it.hasPhotos ? '' : '<span class="text-[9px] text-amber-700">(No Photo)</span>'}
+            ${folderBtn}
+          </label>`;
+        }).join('');
+        colorHtml = `
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <button type="button" onclick="v2SelectAllColorsForActive(true)" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-bold">Select All</button>
+            <button type="button" onclick="v2SelectAllColorsForActive(false)" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold">Clear</button>
+            <span class="text-[11px] font-semibold text-slate-500">${selected.size} / ${activeItems.length} selected</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${pills}</div>`;
+      }
+
+      wrap.innerHTML = `<div class="flex flex-wrap gap-1.5">${designTabs}</div><div class="pt-1">${colorHtml}</div>`;
+    }
+
+    function v2SelectSellerDesign(d) {
+      v2ActiveDesign = d;
+      v2RenderSellerDesignPicker();
+    }
+
+    function v2ToggleSellerColor(design, color, checked) {
+      if (!v2SelectedColorsByDesign[design]) v2SelectedColorsByDesign[design] = new Set();
+      if (checked) v2SelectedColorsByDesign[design].add(color);
+      else v2SelectedColorsByDesign[design].delete(color);
+      v2SyncSelectedToInput_();
+      v2RenderSellerDesignPicker();
+    }
+
+    function v2SelectAllColorsForActive(selectAll) {
+      const hubEl = document.getElementById('s_hub');
+      const hubItems = v2MatchHubCatalogItems_(hubEl ? hubEl.value : '').filter(x => x.design === v2ActiveDesign && x.color);
+      if (!v2SelectedColorsByDesign[v2ActiveDesign]) v2SelectedColorsByDesign[v2ActiveDesign] = new Set();
+      v2SelectedColorsByDesign[v2ActiveDesign].clear();
+      if (selectAll) hubItems.forEach(x => v2SelectedColorsByDesign[v2ActiveDesign].add(x.color));
+      v2SyncSelectedToInput_();
+      v2RenderSellerDesignPicker();
+    }
+
+    function v2SyncSelectedToInput_() {
+      const inp = document.getElementById('s_desigine');
+      if (!inp) return;
+      const parts = [];
+      Object.keys(v2SelectedColorsByDesign).sort().forEach(d => {
+        const cols = Array.from(v2SelectedColorsByDesign[d] || []).sort();
+        if (cols.length > 0) parts.push(`${d} (${cols.join(', ')})`);
+      });
+      if (parts.length > 0) inp.value = parts.join(' | ');
+    }
+
+  
+    // ==========================================
+    // V3: MULTI-PLATFORM (1-CLICK TRANSFER + ADS) & STAFF SKILLS
+    // ==========================================
+    function v3RenderSellerPlatformBox(s) {
+      const box = document.getElementById('v3SellerPlatformBox');
+      const pills = document.getElementById('v3SellerPlatformPills');
+      if (!box || !pills) return;
+      const rIdx = Number((s && s.rowIndex) || 0);
+      if (!rIdx) {
+        pills.innerHTML = `<span class="text-[11px] text-emerald-800">নতুন সেলার সেভ করার পর এখান থেকে 1-click-এ Flipkart / Amazon চালু করতে পারবে।</span>`;
+        return;
+      }
+      const curPlats = (Array.isArray(s.platforms) && s.platforms.length) ? s.platforms : ['Meesho'];
+      const htmlPlats = ['Meesho', 'Flipkart', 'Amazon'].map(p => {
+        const active = curPlats.some(x => String(x).toLowerCase() === p.toLowerCase());
+        const cls = active
+          ? 'bg-emerald-600 text-white border-emerald-600'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50';
+        return `<button type="button" data-row="${rIdx}" data-platform="${p}" data-enabled="${active ? '0' : '1'}" onclick="v3ToggleSellerPlatform(Number(this.dataset.row), this.dataset.platform, this.dataset.enabled === '1')" class="px-3 py-1 rounded-full border text-xs font-bold transition">${active ? '✓ ' : '+ '}${p}</button>`;
+      }).join('');
+      const fkOn = String(s.fkAdsStatus || 'OFF').toUpperCase() === 'ON';
+      const amzOn = String(s.amzAdsStatus || 'OFF').toUpperCase() === 'ON';
+      const isAdmOrOps = state.user && (state.user.role === 'Super_Admin' || state.user.role === 'Manager');
+      const adsBtns = isAdmOrOps ? `
+        <span class="mx-1 text-slate-300">|</span>
+        <button type="button" data-row="${rIdx}" data-platform="flipkart" data-next="${fkOn ? 'OFF' : 'ON'}" onclick="v3TogglePlatformAds(Number(this.dataset.row), this.dataset.platform, this.dataset.next)" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${fkOn ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-300'}">FK Ads: ${fkOn ? 'ON' : 'OFF'}</button>
+        <button type="button" data-row="${rIdx}" data-platform="amazon" data-next="${amzOn ? 'OFF' : 'ON'}" onclick="v3TogglePlatformAds(Number(this.dataset.row), this.dataset.platform, this.dataset.next)" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${amzOn ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-300'}">AMZ Ads: ${amzOn ? 'ON' : 'OFF'}</button>
+      ` : '';
+      pills.innerHTML = htmlPlats + adsBtns;
+    }
+
+    function v3ToggleSellerPlatform(rowIndex, platform, enabled) {
+      const creds = getCreds();
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          const s = (state.sellers || []).find(x => Number(x.rowIndex) === Number(rowIndex));
+          if (s) {
+            s.platforms = res.platforms;
+            v3RenderSellerPlatformBox(s);
+          }
+          renderSellers();
+          showToast(`${platform} ${enabled ? 'activated' : 'removed'}!`, 'success');
+        } else {
+          showToast((res && res.message) || 'Could not update platform.', 'error');
+        }
+      }).withFailureHandler(() => showToast('Network error.', 'error')).toggleSellerPlatform(creds, rowIndex, platform, enabled);
+    }
+
+    function v3TogglePlatformAds(rowIndex, platform, nextStatus) {
+      const creds = getCreds();
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          const s = (state.sellers || []).find(x => Number(x.rowIndex) === Number(rowIndex));
+          if (s) {
+            if (platform === 'flipkart') s.fkAdsStatus = res.status;
+            if (platform === 'amazon') s.amzAdsStatus = res.status;
+            v3RenderSellerPlatformBox(s);
+          }
+          showToast(`${platform.toUpperCase()} Ads turned ${res.status}.`, 'success');
+        } else {
+          showToast((res && res.message) || 'Could not update ads.', 'error');
+        }
+      }).withFailureHandler(() => showToast('Network error.', 'error')).togglePlatformAdsStatus(creds, rowIndex, platform, nextStatus);
+    }
+
+    function v3ToggleStaffSkill(rowIndex, platform, checked) {
+      const st = (state.staffList || []).find(x => Number(x.rowIndex) === Number(rowIndex));
+      if (!st) return;
+      const cur = Array.isArray(st.skills) && st.skills.length ? st.skills.slice() : ['Meesho'];
+      const idx = cur.indexOf(platform);
+      if (checked && idx === -1) cur.push(platform);
+      if (!checked && idx !== -1 && cur.length > 1) cur.splice(idx, 1);
+      const creds = getCreds();
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+          st.skills = res.skills;
+          renderStaff();
+          showToast('Staff skills updated!', 'success');
+        } else {
+          showToast((res && res.message) || 'Could not update skills.', 'error');
+        }
+      }).withFailureHandler(() => showToast('Network error.', 'error')).updateStaffSkills(creds, rowIndex, cur);
+    }
+
   </script>
   <!-- Custom Catalog Delete Modal -->
   <div id="cat_deleteModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" onclick="if(event.target===this) closeCatalogDeleteModal()">
