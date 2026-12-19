@@ -1759,7 +1759,7 @@
         <div><label class="font-semibold">Gmail ID *</label><input required id="t_gmail" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">Pin Code</label><input id="t_pinCode" placeholder="e.g. 731204" class="w-full border p-2 rounded mt-1"></div>
         <div><label class="font-semibold">Village</label><input id="t_village" placeholder="Enter Village Name" class="w-full border p-2 rounded mt-1"></div>
-        <div id="regularPassField"><label class="font-semibold">Seller Account Password</label><input id="t_password" class="w-full border p-2 rounded mt-1"></div>
+        <div id="regularPassField" class="md:col-span-2"><label class="font-semibold">Seller Account Password</label><input id="t_password" placeholder="Enter seller's chosen password (optional)" class="w-full border p-2 rounded mt-1"></div>
 
         <div id="newSellerExtraFields" class="hidden md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3 bg-emerald-50 p-3 rounded-lg border border-emerald-200">
           <div><label class="font-semibold">GST Number *</label><input id="t_gst" oninput="checkTaskDuplicateAlert()" class="w-full border p-2 rounded mt-1 bg-white uppercase"></div>
@@ -4138,7 +4138,7 @@
                       <label class="text-[10px] font-bold text-emerald-800 block mb-0.5">Created Shop Name (Edit if changed on Meesho)</label>
                       <input type="text" id="newShop_${t.rowIndex}" value="${escapeHtml(t.shopName || '')}" placeholder="Created Shop Name" class="w-full border border-emerald-300 p-1.5 rounded text-xs uppercase bg-white">
                     </div>
-                    <input type="text" id="newPass_${t.rowIndex}" placeholder="Set Created Meesho Password" class="w-full border p-1.5 rounded text-xs">
+                    <input type="text" id="newPass_${t.rowIndex}" value="${escapeHtml(t.password || '')}" placeholder="Seller Account Password" class="w-full border p-1.5 rounded text-xs bg-white">
                   ` : ''}
                   <select id="st_${t.rowIndex}" class="w-full border p-1.5 rounded text-xs bg-white">
                     <option value="Pending" ${t.status === 'Pending' ? 'selected' : ''}>Pending</option>
@@ -5838,7 +5838,7 @@
       const isNew = category === 'New Seller Today';
       document.getElementById('newSellerExtraFields').classList.toggle('hidden', !isNew);
       document.getElementById('existingSellerPicker').classList.toggle('hidden', isNew || isEditMode);
-      document.getElementById('regularPassField').classList.toggle('hidden', isNew);
+      document.getElementById('regularPassField').classList.remove('hidden');
       document.getElementById('t_taskType').value = isNew ? 'New Seller Account Opening' : '';
       const platSel = document.getElementById('t_platform');
       if (platSel) {
