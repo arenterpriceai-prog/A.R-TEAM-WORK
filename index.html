@@ -32,30 +32,186 @@
     .splash-text-anim { opacity: 0; animation: splashTextIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards; }
     .splash-bar-anim { animation: splashBar 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
     .card-enter-anim { animation: cardEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-  </style>
+
+    /* === ENTERPRISE SELLER HUB DESIGN SYSTEM (MEESHO-INSPIRED DARK NAVY + CRISP LIGHT CANVAS) === */
+    :root {
+      --ar-bg: #F4F6FA;
+      --ar-surface: #FFFFFF;
+      --ar-border: #E5E9F2;
+      --ar-ink: #17203A;
+      --ar-muted: #64748B;
+      --ar-accent: #3B5BDB;
+    }
+    body {
+      background-color: var(--ar-bg) !important;
+      color: var(--ar-ink);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Refined studio login canvas */
+    .ar-studio-canvas {
+      background-color: #F4F6FA;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Midnight-Navy Enterprise Sidebar (Meesho Supplier Hub style) */
+    #arSidebar {
+      background: linear-gradient(180deg, #0E1326 0%, #151C3A 55%, #1E2852 100%) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #E2E8F0 !important;
+      transition: transform 200ms ease, width 200ms ease, opacity 180ms ease;
+    }
+    #arSidebar ::-webkit-scrollbar { width: 5px; }
+    #arSidebar ::-webkit-scrollbar-track { background: transparent; }
+    #arSidebar ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9999px; }
+
+    @media (min-width: 1024px) {
+      #arSidebar.ar-sidebar-collapsed {
+        width: 0 !important;
+        min-width: 0 !important;
+        border-right-width: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+    }
+
+    /* Sidebar navigation items (full-bleed dark-navy style with left accent indicator) */
+    #navTabs {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 1px !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+    #navTabs .nav-btn, #arHomeNavWrap .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      padding: 9px 16px !important;
+      border-radius: 0 !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      border: none !important;
+      border-left: 3px solid transparent !important;
+      background: transparent !important;
+      color: #CBD5E1 !important;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    #navTabs .nav-btn:hover, #arHomeNavWrap .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: #FFFFFF !important;
+    }
+    #navTabs .nav-btn.ar-nav-active, #arHomeNavWrap .nav-btn.ar-nav-active {
+      background: rgba(129, 140, 248, 0.24) !important;
+      border-left-color: #818CF8 !important;
+      color: #FFFFFF !important;
+      font-weight: 600 !important;
+    }
+    .ar-sb-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8.5px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      color: #CBD5E1;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .ar-sb-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #FFFFFF;
+    }
+    .ar-sb-item.ar-sb-active {
+      background: rgba(129, 140, 248, 0.24);
+      border-left-color: #818CF8;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Refined light-chrome tables */
+    .excel-table thead,
+    #portalSection table thead.bg-slate-800 {
+      background-color: #F8FAFC !important;
+      color: #475569 !important;
+      border-bottom: 1px solid #E5E9F2 !important;
+    }
+    .excel-table thead th,
+    #portalSection table thead.bg-slate-800 th {
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.04em !important;
+      text-transform: uppercase !important;
+      color: #475569 !important;
+      border-color: #E5E9F2 !important;
+      background-color: #F8FAFC !important;
+      padding: 10px 12px !important;
+    }
+    .excel-table tbody td {
+      border-color: #EEF2F7 !important;
+      padding: 9px 12px !important;
+      font-size: 12.5px !important;
+      color: #1E293B;
+    }
+    .excel-table tbody tr {
+      height: 42px !important;
+      transition: background-color 120ms ease;
+    }
+    .excel-table tbody tr:hover {
+      background-color: #F8FAFC !important;
+    }
+
+    /* Crisp inputs & selects inside portal */
+    #portalSection input[type="text"],
+    #portalSection input[type="date"],
+    #portalSection input[type="number"],
+    #portalSection select {
+      border-color: #DCE3EE;
+      border-radius: 8px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    #portalSection input[type="text"]:focus,
+    #portalSection input[type="date"]:focus,
+    #portalSection select:focus {
+      outline: none;
+      border-color: #3B5BDB;
+      box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.12);
+    }
+    </style>
 </head>
 <body class="text-slate-800">
 
   <!-- OPENING SPLASH ANIMATION -->
-  <div id="arSplashScreen" class="fixed inset-0 z-[200] bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex flex-col items-center justify-center transition-opacity duration-500">
-    <div class="splash-logo-anim w-16 h-16 rounded-2xl bg-indigo-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-2xl shadow-indigo-500/40 mb-4 tracking-tight">
+  <div id="arSplashScreen" class="fixed inset-0 z-[200] bg-[#111827] flex flex-col items-center justify-center transition-opacity duration-500">
+    <div class="splash-logo-anim w-14 h-14 rounded-xl bg-white text-[#111827] font-extrabold text-xl flex items-center justify-center shadow-lg mb-4 tracking-tight">
       AR
     </div>
-    <p class="splash-text-anim text-xs sm:text-sm font-semibold text-indigo-300 uppercase tracking-[0.22em] mb-1">Welcome to</p>
-    <h1 class="splash-text-anim text-2xl sm:text-3xl font-extrabold text-white tracking-wider">A R Enterprise</h1>
-    <div class="w-40 h-1 bg-slate-800 rounded-full overflow-hidden mt-4">
-      <div class="splash-bar-anim h-full bg-indigo-500 rounded-full"></div>
+    <p class="splash-text-anim text-[11px] font-medium text-slate-400 uppercase tracking-[0.22em] mb-1">Operations Console</p>
+    <h1 class="splash-text-anim text-2xl font-bold text-white tracking-tight">A R Enterprise</h1>
+    <div class="w-36 h-[3px] bg-slate-800 rounded-full overflow-hidden mt-5">
+      <div class="splash-bar-anim h-full bg-white rounded-full"></div>
     </div>
   </div>
 
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- LOGIN SCREEN -->
-  <div id="loginSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
-    <div class="card-enter-anim bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200/80">
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white font-extrabold text-lg flex items-center justify-center shadow-lg shadow-indigo-600/30 mb-3 tracking-tight">AR</div>
-        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">A.R ENTERPRISES</h1>
+  <div id="loginSection" class="min-h-screen flex items-center justify-center p-4 ar-studio-canvas">
+    <div class="card-enter-anim bg-white p-8 rounded-2xl shadow-[0_8px_30px_rgba(17,24,39,0.06)] w-full max-w-sm border border-slate-200">
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="w-11 h-11 rounded-xl bg-[#111827] text-white font-bold text-base flex items-center justify-center shadow-sm mb-3 tracking-tight">AR</div>
+        <h1 class="text-lg font-bold text-slate-900 tracking-tight">A R Enterprise</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Sign in to your operations workspace</p>
       </div>
       <form id="loginCredsForm" onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
         <div>
@@ -72,7 +228,7 @@
           </div>
         </div>
         <p id="loginError" class="text-red-600 text-sm font-semibold hidden"></p>
-        <button type="submit" id="loginBtn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-lg transition">
+        <button type="submit" id="loginBtn" class="w-full bg-[#111827] hover:bg-slate-800 text-white text-sm font-semibold py-2.5 rounded-lg transition shadow-sm">
           Sign In
         </button>
       </form>
@@ -127,128 +283,217 @@
     </div>
   </div>
 
-  <!-- MAIN PORTAL -->
-  <div id="portalSection" class="hidden min-h-screen flex flex-col">
-    <header class="bg-slate-950 text-white px-4 lg:px-6 py-3 border-b border-slate-800 shadow-sm sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm tracking-tight">AR</div>
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 id="portalTitle" class="text-base font-bold tracking-tight text-white">A R Enterprise</h2>
-          <span id="roleBadge" class="text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full font-semibold"></span>
-          <span id="userSubtext" class="text-xs text-slate-400 font-medium"></span>
+  <!-- MAIN PORTAL (PRO SAAS SIDEBAR ARCHITECTURE) -->
+  <div id="portalSection" class="hidden min-h-screen flex bg-[#F6F7F9]">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="arSidebarBackdrop" onclick="arToggleSidebar(false)" class="hidden fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-[1px] lg:hidden"></div>
+
+    <!-- FIXED LEFT SIDEBAR (DARK MIDNIGHT-NAVY ENTERPRISE HUB) -->
+    <aside id="arSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[252px] flex-shrink-0 flex flex-col -translate-x-full lg:translate-x-0">
+      <!-- Top Account Brand Header -->
+      <div class="px-4 py-3.5 bg-[#0B0F1F]/90 border-b border-white/10 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-full bg-[#DCE7FF] text-[#1E3A8A] font-extrabold text-xs flex items-center justify-center flex-shrink-0 shadow-sm ring-2 ring-white/15">AR</div>
+          <div class="min-w-0">
+            <h2 id="portalTitle" class="text-[13px] font-bold tracking-wide text-white uppercase truncate leading-tight">A R ENTERPRISE</h2>
+            <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+              <span id="roleBadge" class="text-[10px] font-semibold text-indigo-200 whitespace-nowrap flex-shrink-0"></span>
+              <span id="userSubtext" class="text-[10px] text-slate-400 font-medium truncate"></span>
+            </div>
+          </div>
         </div>
+        <button type="button" onclick="arToggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10" aria-label="Close Menu">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="https://supplier.meesho.com/" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm">
-          Open Meesho Panel
+
+      <!-- 2-Column Split Quick Utility Strip (Notices / Meesho Panel style) -->
+      <div class="grid grid-cols-2 border-b border-white/10 bg-[#0D1225]/70 flex-shrink-0 divide-x divide-white/10">
+        <button type="button" onclick="if (state.user && state.user.role === 'Super_Admin') { v4OpenExpiryModal('ALL'); } else { switchTab('ads'); }" class="flex items-center justify-center gap-1.5 py-2.5 text-[11.5px] font-medium text-slate-200 hover:bg-white/5 hover:text-white transition">
+          <svg width="13" height="13" class="text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span>Notices</span>
+        </button>
+        <a href="https://supplier.meesho.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 text-[11.5px] font-medium text-slate-200 hover:bg-white/5 hover:text-white transition">
+          <svg width="13" height="13" class="text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span>Meesho Hub</span>
         </a>
-        <button id="backupModalBtn" onclick="openBackupModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          Backup
-        </button>
-        <button id="adminGeminiKeyBtn" onclick="openGeminiKeyModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-violet-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          AI Key
-        </button>
-        <button id="adminIdPassBtn" onclick="openAdminOwnIdPassModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          Admin ID & Password
-        </button>
-        <button id="selfPassBtn" onclick="openChangePasswordModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          Change My Password
-        </button>
-        <button id="refreshBtn" onclick="refreshPortal(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          Refresh
-        </button>
-        <button onclick="logout()" class="bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-          Logout
-        </button>
-      </div>
-    </header>
-
-    <div class="max-w-[98%] w-full mx-auto px-3 pt-4 pb-8">
-      <!-- V4 WORKSPACE / MARKETPLACE BOARD BAR -->
-      <div id="v4BoardBar" class="mb-3 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5" id="v4BoardButtonsWrap"></div>
-        <div class="flex flex-wrap items-center gap-2" id="v4BoardRightWrap"></div>
       </div>
 
-      <!-- CLICKABLE TOP COUNTER BUTTONS -->
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
-        <button onclick="openSellersFromCard()" class="text-left bg-white hover:bg-indigo-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-indigo-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">Total Sellers</p>
-            <p id="statSellers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
-            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </div>
-        </button>
-        <button onclick="openTasksFromCard('')" class="text-left bg-white hover:bg-slate-50 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-slate-700 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">Total Tasks</p>
-            <p id="statTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
-            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          </div>
-        </button>
-        <button onclick="openTasksFromCard('Completed')" class="text-left bg-white hover:bg-emerald-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">Completed</p>
-            <p id="statCompleted" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
-            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-        </button>
-        <button onclick="openTasksFromCard('Pending')" class="text-left bg-white hover:bg-amber-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">Pending / In Progress</p>
-            <p id="statPending" class="text-xl font-extrabold text-amber-600 mt-0.5">0</p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-        </button>
-        <button onclick="openTasksFromCard('Hold / Issue')" class="text-left bg-white hover:bg-red-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-red-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">Hold / Issue</p>
-            <p id="statHold" class="text-xl font-extrabold text-red-600 mt-0.5">0</p>
-          </div>
-          <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
-            <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-          </div>
-        </button>
-      </div>
-
-      <!-- V4 ADMIN PACK EXPIRY ALERT BANNER (SUPER ADMIN ONLY) -->
-      <div id="v4ExpiryAlertBanner" class="hidden mb-3 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-        <div id="v4ExpiryAlertText" class="text-xs font-extrabold text-amber-900"></div>
-        <button type="button" onclick="v4OpenExpiryModal('ALL')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
-          View &amp; WhatsApp Reminder
-        </button>
-      </div>
-
-      <!-- NAVIGATION BUTTONS -->
-      <div id="navTabs" class="inline-flex flex-wrap gap-1.5 bg-slate-200/75 p-1.5 rounded-xl border border-slate-200 mb-4"></div>
-
-      <!-- V4 PER-BOARD WORK MODE & AUTO WORK CONTROL BAR (VISIBLE ON TASKS & MARKETPLACE BOARDS) -->
-      <div id="v2AdminControlBar" class="hidden mb-3 bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="v4WorkModeLabel" class="text-xs font-extrabold text-slate-700">Work Mode (Meesho):</span>
-          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden text-xs font-bold">
-            <button type="button" id="v2ModeManualBtn" onclick="switchPortalWorkMode('MANUAL')" class="px-3 py-1.5 bg-slate-800 text-white transition">Manual Work</button>
-            <button type="button" id="v2ModeAutoBtn" onclick="switchPortalWorkMode('AUTO')" class="px-3 py-1.5 bg-white text-slate-600 hover:bg-slate-50 transition">Auto Work</button>
-          </div>
-          <span id="v2CatalogStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Drive Catalog: Not synced yet</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="v4AutoWorkRunBtn" onclick="v4OpenAutoWorkModal()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
-            ⚡ Run Auto Work
+      <!-- Scrollable Sidebar Body -->
+      <div class="flex-1 overflow-y-auto py-3 space-y-4">
+        <!-- TOP HOME BUTTON -->
+        <div id="arHomeNavWrap" class="hidden">
+          <button id="nav_home" onclick="switchTab('home')" class="nav-btn">
+            <span class="flex items-center gap-2.5">
+              <svg width="15" height="15" class="text-amber-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <span>Home</span>
+            </span>
           </button>
-          <button type="button" id="v2SyncDriveBtn" onclick="triggerDriveCatalogSync()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
-            Sync from Drive
+        </div>
+
+        <!-- WORKSPACE SWITCHER -->
+        <div id="v4BoardBar">
+          <div class="px-4 mb-1.5">
+            <span class="text-[11px] font-medium text-slate-400/90">Manage Business</span>
+          </div>
+          <div id="v4BoardButtonsWrap" class="flex flex-col"></div>
+        </div>
+
+        <!-- MAIN OPERATIONS & TOOLS -->
+        <div>
+          <div class="px-4 mb-1.5">
+            <span class="text-[11px] font-medium text-slate-400/90">Operations &amp; Tools</span>
+          </div>
+          <div id="navTabs"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer Utilities -->
+      <div class="px-3 py-2.5 border-t border-white/10 bg-[#0B0F1F]/70 space-y-1 flex-shrink-0">
+        <div class="grid grid-cols-2 gap-1">
+          <button id="backupModalBtn" onclick="openBackupModal()" class="hidden px-2.5 py-1.5 rounded-md text-[11px] font-medium text-slate-300 hover:text-white hover:bg-white/10 text-left transition">
+            Backup
+          </button>
+          <button id="adminGeminiKeyBtn" onclick="openGeminiKeyModal()" class="hidden px-2.5 py-1.5 rounded-md text-[11px] font-medium text-slate-300 hover:text-white hover:bg-white/10 text-left transition">
+            AI Key
+          </button>
+          <button id="adminIdPassBtn" onclick="openAdminOwnIdPassModal()" class="hidden col-span-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-slate-300 hover:text-white hover:bg-white/10 text-left transition">
+            Admin ID &amp; Password
+          </button>
+          <button id="selfPassBtn" onclick="openChangePasswordModal()" class="hidden col-span-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-slate-300 hover:text-white hover:bg-white/10 text-left transition">
+            Change Password
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-white/10">
+          <span class="text-[11px] font-semibold text-indigo-200/80 tracking-tight pl-1">A R Ops Hub</span>
+          <button onclick="logout()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-300 hover:text-rose-300 hover:bg-rose-500/15 transition">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span>Sign out</span>
           </button>
         </div>
       </div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE COLUMN -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+      <!-- SLIM WHITE TOP BAR -->
+      <header class="h-14 bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-30 px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="arMenuToggleBtn" onclick="arToggleSidebar()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition flex-shrink-0" aria-label="Toggle Menu">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>Menu</span>
+          </button>
+          <h1 id="arPageTitle" class="text-[17px] font-bold text-[#17203A] tracking-tight truncate">Daily Tasks &amp; Franchise Duty</h1>
+          <div id="v4BoardRightWrap" class="hidden sm:flex items-center gap-2"></div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="refreshBtn" onclick="refreshPortal(true)" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT CONTAINER -->
+      <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-6 py-5">
+        <!-- UNIFIED MINIMAL KPI STRIP -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 bg-white border border-slate-200/90 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 overflow-hidden mb-4">
+          <button onclick="openSellersFromCard()" class="text-left px-4 py-3 hover:bg-slate-50/80 transition cursor-pointer group">
+            <p class="text-[11px] font-medium text-slate-500 group-hover:text-slate-700">Total Sellers</p>
+            <p id="statSellers" class="text-[22px] font-bold text-slate-900 tracking-tight tabular-nums mt-0.5">0</p>
+          </button>
+          <button onclick="openTasksFromCard('')" class="text-left px-4 py-3 hover:bg-slate-50/80 transition cursor-pointer group">
+            <p class="text-[11px] font-medium text-slate-500 group-hover:text-slate-700">Total Tasks</p>
+            <p id="statTotal" class="text-[22px] font-bold text-slate-900 tracking-tight tabular-nums mt-0.5">0</p>
+          </button>
+          <button onclick="openTasksFromCard('Completed')" class="text-left px-4 py-3 hover:bg-slate-50/80 transition cursor-pointer group">
+            <p class="text-[11px] font-medium text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Completed</p>
+            <p id="statCompleted" class="text-[22px] font-bold text-slate-900 tracking-tight tabular-nums mt-0.5">0</p>
+          </button>
+          <button onclick="openTasksFromCard('Pending')" class="text-left px-4 py-3 hover:bg-slate-50/80 transition cursor-pointer group">
+            <p class="text-[11px] font-medium text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Pending</p>
+            <p id="statPending" class="text-[22px] font-bold text-slate-900 tracking-tight tabular-nums mt-0.5">0</p>
+          </button>
+          <button onclick="openTasksFromCard('Hold / Issue')" class="col-span-2 sm:col-span-1 text-left px-4 py-3 hover:bg-slate-50/80 transition cursor-pointer group">
+            <p class="text-[11px] font-medium text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Hold / Issue</p>
+            <p id="statHold" class="text-[22px] font-bold text-slate-900 tracking-tight tabular-nums mt-0.5">0</p>
+          </button>
+        </div>
+
+        <!-- V4 ADMIN PACK EXPIRY ALERT BANNER (SUPER ADMIN ONLY) -->
+        <div id="v4ExpiryAlertBanner" class="hidden mb-4 bg-amber-50/80 border border-amber-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div id="v4ExpiryAlertText" class="text-xs font-semibold text-amber-900"></div>
+          <button type="button" onclick="v4OpenExpiryModal('ALL')" class="px-3 py-1.5 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-xs font-medium transition">
+            View &amp; Send Reminder
+          </button>
+        </div>
+
+        <!-- V4 PER-BOARD WORK MODE & AUTO WORK CONTROL BAR -->
+        <div id="v2AdminControlBar" class="hidden mb-4 bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="v4WorkModeLabel" class="text-xs font-semibold text-slate-700">Work Mode (Meesho)</span>
+            <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 text-xs font-medium">
+              <button type="button" id="v2ModeManualBtn" onclick="switchPortalWorkMode('MANUAL')" class="px-2.5 py-1 rounded-md bg-slate-800 text-white transition">Manual Work</button>
+              <button type="button" id="v2ModeAutoBtn" onclick="switchPortalWorkMode('AUTO')" class="px-2.5 py-1 rounded-md bg-transparent text-slate-600 hover:text-slate-900 transition">Auto Work</button>
+            </div>
+            <span id="v2CatalogStatusBadge" class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200/80 text-slate-600">Drive Catalog: Not synced yet</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="v4AutoWorkRunBtn" onclick="v4OpenAutoWorkModal()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
+              &#9889; Run Auto Work
+            </button>
+            <button type="button" id="v2SyncDriveBtn" onclick="triggerDriveCatalogSync()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition">
+              Sync from Drive
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 0: HOME OVERVIEW DASHBOARD -->
+        <div id="tab_home" class="tab-view hidden space-y-5">
+          <!-- Clean Studio Welcome Row -->
+          <div class="bg-white border border-slate-200/90 rounded-xl px-5 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p id="arHomeDateLine" class="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400">Today</p>
+              <h2 id="arHomeGreeting" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-0.5">Welcome back, A R Enterprise</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Live overview of your marketplaces, active listings, ads, and daily team execution.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="arHomeAssignBtn" onclick="switchTab('tasks'); openTaskModal('Regular Task');" class="px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-xs font-medium shadow-sm transition">
+                + Assign Work
+              </button>
+              <button type="button" id="arHomeAutoBtn" onclick="v4OpenAutoWorkModal()" class="hidden px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-medium transition">
+                &#9889; Run Auto Work
+              </button>
+              <button type="button" onclick="v4SwitchBoard(window.v4ActiveBoard || 'Meesho', true)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition">
+                Open Accounts &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Marketplace Health Cards -->
+          <div id="arHomeMarketGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <!-- 2-Column Action Pulse -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Needs Attention -->
+            <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-xl p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-[0.05em] text-slate-500">Needs Attention</h3>
+                <span class="text-[11px] text-slate-400">Order readiness</span>
+              </div>
+              <div id="arHomeAttentionList" class="divide-y divide-slate-100 flex-1"></div>
+            </div>
+
+            <!-- Today's Team Progress -->
+            <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-xl p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-[0.05em] text-slate-500">Today&#39;s Execution</h3>
+                <button type="button" onclick="switchTab('tasks')" class="text-xs font-medium text-slate-600 hover:text-slate-900 transition">Open Daily Tasks &rarr;</button>
+              </div>
+              <div id="arHomeTeamProgress" class="space-y-3 flex-1"></div>
+            </div>
+          </div>
+        </div>
 
       <!-- TAB 1: DAILY TASKS -->
       <div id="tab_tasks" class="tab-view">
@@ -275,19 +520,19 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <div id="adminTodayWorkBtnWrap" class="hidden">
-                <button onclick="openAdminTodayRoutineModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                <button onclick="openAdminTodayRoutineModal()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
                   Today Duty
                 </button>
               </div>
               <div id="managerAssignButtons" class="hidden flex flex-wrap items-center gap-1.5 relative">
-                <button onclick="openTaskModal('Regular Task')" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                <button onclick="openTaskModal('Regular Task')" class="bg-[#111827] hover:bg-slate-800 text-white text-xs font-medium px-3 py-1.5 rounded-lg shadow-sm transition">
                   + Assign Work
                 </button>
-                <button onclick="openTaskModal('New Seller Today')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                <button onclick="openTaskModal('New Seller Today')" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-medium px-3 py-1.5 rounded-lg transition">
                   + New Seller
                 </button>
-                <button type="button" onclick="v4ToggleTaskMoreMenu()" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg">
-                  More ▾
+                <button type="button" onclick="v4ToggleTaskMoreMenu()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">
+                  More &#9662;
                 </button>
                 <div id="v4TaskMoreMenu" class="hidden absolute right-0 top-9 z-30 w-52 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 space-y-1">
                   <button type="button" onclick="v4ToggleTaskMoreMenu(false); openBatchTaskModal();" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-indigo-50 text-xs font-semibold text-slate-800">+ Batch Assign (1 to 20 IDs)</button>
@@ -1044,7 +1289,8 @@
             </iframe>
           </div>
         </div>
-      </div>
+      </main>
+    </div>
   </div>
 
   <!-- MODAL: ADMIN GEMINI API KEY SETTINGS -->
@@ -2346,6 +2592,8 @@
       if (waBtn) waBtn.classList.toggle('hidden', u.role === 'Staff');
 
       const nav = document.getElementById('navTabs');
+      const homeWrapEl = document.getElementById('arHomeNavWrap');
+      if (homeWrapEl) homeWrapEl.classList.toggle('hidden', u.role === 'Staff');
       if (typeof v4InitBoards === 'function') v4InitBoards();
       const _v4B = window.v4ActiveBoard || 'Meesho';
       const _v4BoardSellersCount = (typeof v4GetBoardSellers === 'function') ? v4GetBoardSellers(_v4B).length : state.sellers.length;
@@ -2390,8 +2638,9 @@
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
         `;
       }
+      if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_();
       renderAll();
-      switchTab('tasks');
+      switchTab(u.role === 'Staff' ? 'tasks' : 'home');
       startOtpPolling_();
       try {
         if ('Notification' in window && Notification.permission === 'default') {
@@ -2426,7 +2675,8 @@
     }
 
     function openSellersFromCard() {
-      if (document.getElementById('nav_sellers')) switchTab('sellers');
+      if (state.user && state.user.role === 'Super_Admin') switchTab('sellers');
+      else if (typeof v4SwitchBoard === 'function') v4SwitchBoard(window.v4ActiveBoard || 'Meesho', true);
     }
 
     function openTasksFromCard(statusFilterValue) {
@@ -2540,15 +2790,16 @@
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab_' + tabName).classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.remove('bg-indigo-700', 'text-white');
-        b.classList.add('bg-white', 'border', 'text-slate-800');
+        b.classList.remove('bg-indigo-700', 'text-white', 'ar-nav-active');
       });
       const activeBtn = document.getElementById('nav_' + tabName);
       if (activeBtn) {
-        activeBtn.classList.remove('bg-white', 'border', 'text-slate-800');
-        activeBtn.classList.add('bg-indigo-700', 'text-white');
+        activeBtn.classList.add('ar-nav-active');
       }
-      if (tabName === 'tasks') renderTasks();
+      if (typeof arSyncPageTitle_ === 'function') arSyncPageTitle_(tabName);
+      if (typeof arCloseMobileSidebarOnly_ === 'function') arCloseMobileSidebarOnly_();
+      if (tabName === 'home') renderHomeDashboard();
+      else if (tabName === 'tasks') renderTasks();
       else if (tabName === 'marketplace') v4RenderMarketplaceTab();
       else if (tabName === 'sellers') renderSellers();
       else if (tabName === 'newAccounts') renderNewAccountsTab();
@@ -2574,6 +2825,8 @@
       renderDateHistoryBar();
       updateStats();
       updatePackExpiryBanner();
+      if (typeof renderHomeDashboard === 'function') renderHomeDashboard();
+      if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_();
       // Update nav counts quickly without rendering hidden tables
       const navNewAcc = document.getElementById('nav_newAccounts');
       if (navNewAcc) navNewAcc.textContent = `Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})`;
@@ -3736,8 +3989,8 @@
         const isAccepted = t.status === 'Accepted';
 
         const statusBadgeHtml = isDuty
-          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isAccepted ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${isAccepted ? 'Accepted' : 'Not Accepted'}</span>`
-          : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isDone ? 'bg-emerald-100 text-emerald-800' : t.status === 'Hold / Issue' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${isDone ? 'Completed' : 'Not Completed (' + escapeHtml(t.status) + ')'}</span>`;
+          ? `<span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap ${isAccepted ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : 'bg-rose-50 text-rose-700 border-rose-200/80'}"><span class="w-1.5 h-1.5 rounded-full ${isAccepted ? 'bg-emerald-500' : 'bg-rose-500'}"></span>${isAccepted ? 'Accepted' : 'Not Accepted'}</span>`
+          : `<span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap ${isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : t.status === 'Hold / Issue' ? 'bg-rose-50 text-rose-700 border-rose-200/80' : 'bg-amber-50 text-amber-800 border-amber-200/80'}"><span class="w-1.5 h-1.5 rounded-full ${isDone ? 'bg-emerald-500' : t.status === 'Hold / Issue' ? 'bg-rose-500' : 'bg-amber-500'}"></span>${isDone ? 'Completed' : escapeHtml(t.status || 'Pending')}</span>`;
 
         const priorityBadgeHtml = (isDuty || isDone)
           ? ''
@@ -3893,10 +4146,10 @@
                   <select id="reassign_${t.rowIndex}" class="border border-slate-300 rounded px-2 py-1 text-[11px] bg-white flex-1 min-w-0">
                     ${activeStaffOptions.map(n => `<option value="${escapeHtml(n)}" ${n === t.assignedStaff ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
                   </select>
-                  <button type="button" onclick="reassignTaskStaffClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded text-[11px] font-semibold">Move</button>
+                  <button type="button" onclick="reassignTaskStaffClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-md text-[11px] font-medium transition">Move</button>
                 ` : '<span class="flex-1"></span>'}
-                ${!isDuty ? `<button type="button" onclick="openEditTaskModal(${t.rowIndex})" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>` : ''}
-                <button type="button" onclick="deleteTaskRecordClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Delete</button>
+                ${!isDuty ? `<button type="button" onclick="openEditTaskModal(${t.rowIndex})" class="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-md text-[11px] font-medium transition">Edit</button>` : ''}
+                <button type="button" onclick="deleteTaskRecordClient(${t.rowIndex}, this)" class="px-2.5 py-1 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-700 border border-slate-200 hover:border-rose-200 rounded-md text-[11px] font-medium transition">Delete</button>
               </div>
             ` : (isManager && !isDone && !isDuty ? `
               <div class="mt-2 pt-1.5 border-t flex justify-end">
@@ -8539,6 +8792,261 @@ ${h}`;
       v4RenderBoardBar();
     }
 
+    function arDecorateSidebarNavIcons_() {
+      const icons = {
+        nav_tasks: '<svg width="14" height="14" class="text-sky-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>',
+        nav_newAccounts: '<svg width="14" height="14" class="text-emerald-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>',
+        nav_ads: '<svg width="14" height="14" class="text-amber-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>',
+        nav_catalog: '<svg width="14" height="14" class="text-violet-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+        nav_aiseo: '<svg width="14" height="14" class="text-fuchsia-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
+        nav_audit: '<svg width="14" height="14" class="text-cyan-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>',
+        nav_hubs: '<svg width="14" height="14" class="text-teal-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>',
+        nav_staff: '<svg width="14" height="14" class="text-indigo-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
+        nav_stock: '<svg width="14" height="14" class="text-orange-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>',
+        nav_sellers: '<svg width="14" height="14" class="text-indigo-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>'
+      };
+      Object.keys(icons).forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const txt = (btn.textContent || '').trim();
+        if (!txt) return;
+        if (!btn.querySelector('svg')) {
+          btn.innerHTML = `<span class="flex items-center gap-2.5 min-w-0">${icons[id]}<span class="truncate">${escapeHtml(txt)}</span></span>`;
+        }
+      });
+    }
+
+    function arToggleSidebar(open) {
+      const sb = document.getElementById('arSidebar');
+      const bd = document.getElementById('arSidebarBackdrop');
+      if (!sb || !bd) return;
+      const isDesktop = (typeof window !== 'undefined' && window.innerWidth >= 1024);
+      if (isDesktop) {
+        const shouldCollapse = (typeof open === 'boolean') ? !open : !sb.classList.contains('ar-sidebar-collapsed');
+        sb.classList.toggle('ar-sidebar-collapsed', shouldCollapse);
+        bd.classList.add('hidden');
+        try { localStorage.setItem('ar_sidebar_collapsed', shouldCollapse ? '1' : '0'); } catch (e) {}
+      } else {
+        const shouldOpen = (typeof open === 'boolean') ? open : sb.classList.contains('-translate-x-full');
+        sb.classList.toggle('-translate-x-full', !shouldOpen);
+        bd.classList.toggle('hidden', !shouldOpen);
+      }
+    }
+
+    function arCloseMobileSidebarOnly_() {
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        arToggleSidebar(false);
+      }
+    }
+
+    function arHomeOpenIdleBoard_(board) {
+      v4SwitchBoard(board || 'Meesho', true);
+      const lwEl = document.getElementById('v4MpLastWorkFilter');
+      if (lwEl) {
+        lwEl.value = '7PLUS';
+        if (typeof v4RenderMarketplaceTab === 'function') v4RenderMarketplaceTab();
+      }
+    }
+
+    function arHomeOpenSetupPending_() {
+      switchTab('sellers');
+      const cb = document.getElementById('sellerSetupPendingCb');
+      if (cb) {
+        cb.checked = true;
+        renderSellers();
+      }
+    }
+
+    function renderHomeDashboard() {
+      if (!state.user) return;
+      const isAdmin = state.user.role === 'Super_Admin';
+      const now = new Date();
+      const hr = now.getHours();
+      const greet = hr < 12 ? 'Good morning' : (hr < 17 ? 'Good afternoon' : 'Good evening');
+      const gEl = document.getElementById('arHomeGreeting');
+      if (gEl) gEl.textContent = `${greet}, ${state.user.name || 'A R Enterprise'}`;
+      const dEl = document.getElementById('arHomeDateLine');
+      if (dEl) {
+        const dStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        dEl.textContent = dStr;
+      }
+      const autoBtn = document.getElementById('arHomeAutoBtn');
+      if (autoBtn) autoBtn.classList.toggle('hidden', !isAdmin);
+
+      // 1. Marketplace Health Cards
+      const grid = document.getElementById('arHomeMarketGrid');
+      const boards = (typeof v4GetAllowedBoards_ === 'function') ? v4GetAllowedBoards_() : ['Meesho', 'Flipkart', 'Amazon'];
+      const dots = { Meesho: 'bg-rose-500', Flipkart: 'bg-blue-500', Amazon: 'bg-amber-500' };
+      let totalIdle7 = 0;
+      let primaryIdleBoard = boards[0] || 'Meesho';
+      let maxIdleCnt = -1;
+
+      if (grid) {
+        grid.innerHTML = boards.map(b => {
+          const allB = (typeof v4GetBoardSellers === 'function') ? v4GetBoardSellers(b) : [];
+          const activeB = allB.filter(s => v4GetSellerStatus_(s, b) !== 'OFF');
+          const adsB = allB.filter(s => v4GetSellerAds_(s, b) === 'ON');
+          const idleB = activeB.filter(s => v4DaysSinceDate_(v4GetSellerLastWork_(s, b)) >= 7);
+          totalIdle7 += idleB.length;
+          if (idleB.length > maxIdleCnt) { maxIdleCnt = idleB.length; primaryIdleBoard = b; }
+          return `
+            <div onclick="v4SwitchBoard('${b}', true)" class="bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:shadow-sm transition cursor-pointer group">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${dots[b] || 'bg-slate-400'}"></span>
+                  <h3 class="text-sm font-semibold text-slate-900">${b}</h3>
+                </div>
+                <span class="text-[11px] font-medium text-slate-400 group-hover:text-slate-800 transition">Open &rarr;</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
+                <div>
+                  <p class="text-[10.5px] text-slate-500">Active</p>
+                  <p class="text-lg font-bold text-slate-900 tabular-nums">${activeB.length}<span class="text-[11px] font-normal text-slate-400">/${allB.length}</span></p>
+                </div>
+                <div>
+                  <p class="text-[10.5px] text-slate-500">Ads On</p>
+                  <p class="text-lg font-bold text-slate-900 tabular-nums">${adsB.length}</p>
+                </div>
+                <div>
+                  <p class="text-[10.5px] text-slate-500">7+ Days Idle</p>
+                  <p class="text-lg font-bold tabular-nums ${idleB.length > 0 ? 'text-amber-600' : 'text-emerald-600'}">${idleB.length}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Needs Attention List
+      const attEl = document.getElementById('arHomeAttentionList');
+      if (attEl) {
+        const setupPendingCnt = (state.sellers || []).filter(s => typeof v4GetSellerOnboardingStatus_ === 'function' && !v4GetSellerOnboardingStatus_(s).isReady).length;
+        const adsTotal = (typeof getAdsRunningList === 'function') ? getAdsRunningList().length : 0;
+        const expList = (state.sellers || []).filter(s => {
+          const st = (typeof getExpiryInfo === 'function') ? getExpiryInfo(s.expDate).status : '';
+          return st === 'EXPIRED' || st === 'SOON';
+        }).length;
+
+        const rows = [
+          {
+            label: 'Accounts idle 7+ days',
+            sub: 'Needs catalog listing to keep orders active',
+            count: totalIdle7,
+            tone: totalIdle7 > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            action: `arHomeOpenIdleBoard_('${primaryIdleBoard}')`
+          },
+          {
+            label: 'Live Ads running',
+            sub: 'Active campaigns across your accounts',
+            count: adsTotal,
+            tone: 'bg-slate-100 text-slate-800 border-slate-200',
+            action: `switchTab('ads')`
+          }
+        ];
+        if (isAdmin) {
+          rows.splice(1, 0, {
+            label: 'Seller setup pending',
+            sub: 'Missing KYC/Bank, Pack, or Design code',
+            count: setupPendingCnt,
+            tone: setupPendingCnt > 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            action: `arHomeOpenSetupPending_()`
+          });
+          rows.push({
+            label: 'Packs expired or expiring soon',
+            sub: 'Send quick WhatsApp renewal reminders',
+            count: expList,
+            tone: expList > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200',
+            action: `v4OpenExpiryModal('ALL')`
+          });
+        }
+
+        attEl.innerHTML = rows.map(r => `
+          <button type="button" onclick="${r.action}" class="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 px-2 -mx-2 rounded-lg transition">
+            <div class="min-w-0">
+              <p class="text-[13px] font-medium text-slate-900 truncate">${r.label}</p>
+              <p class="text-[11px] text-slate-500 truncate">${r.sub}</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold tabular-nums flex-shrink-0 ${r.tone}">${r.count}</span>
+          </button>
+        `).join('');
+      }
+
+      // 3. Today's Team Progress
+      const teamEl = document.getElementById('arHomeTeamProgress');
+      if (teamEl) {
+        const todayTasks = (state.tasks || []).filter(t => t.date === state.todayDate && t.category !== 'Today Franchise Duty' && t.category !== 'Today Hub Assignment');
+        const doneCnt = todayTasks.filter(t => t.status === 'Completed').length;
+        const pct = todayTasks.length ? Math.round((doneCnt / todayTasks.length) * 100) : 0;
+
+        const staffMap = {};
+        (state.staffList || []).forEach(st => {
+          if (String(st.role || 'Staff').trim() === 'Staff' && String(st.status || '').toLowerCase() === 'active') {
+            staffMap[st.name] = { done: 0, pending: 0 };
+          }
+        });
+        todayTasks.forEach(t => {
+          const nm = t.assignedStaff || 'Unassigned';
+          if (!staffMap[nm]) staffMap[nm] = { done: 0, pending: 0 };
+          if (t.status === 'Completed') staffMap[nm].done++;
+          else staffMap[nm].pending++;
+        });
+        const staffEntries = Object.keys(staffMap);
+
+        teamEl.innerHTML = `
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-700">Today&#39;s completion rate</span>
+              <span class="font-semibold text-slate-900 tabular-nums">${doneCnt} / ${todayTasks.length} tasks (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-[#111827] rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${staffEntries.length ? staffEntries.map(nm => {
+              const st = staffMap[nm];
+              const tot = st.done + st.pending;
+              const sp = tot ? Math.round((st.done / tot) * 100) : 0;
+              return `
+                <div class="py-2 flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-medium text-slate-800 truncate">${escapeHtml(nm)}</span>
+                      <span class="text-[11px] text-slate-500 tabular-nums">${st.done} done &middot; ${st.pending} pending</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-emerald-500 rounded-full" style="width:${sp}%"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No active staff tasks assigned today yet.</p>'}
+          </div>
+        `;
+      }
+    }
+
+    function arSyncPageTitle_(tabName) {
+      const el = document.getElementById('arPageTitle');
+      if (!el) return;
+      const b = window.v4ActiveBoard || 'Meesho';
+      const titles = {
+        home: 'Home Overview',
+        tasks: 'Daily Tasks & Franchise Duty',
+        marketplace: b + ' Accounts',
+        sellers: 'Sellers Master (Vault)',
+        newAccounts: 'Last 7 Days New Accounts',
+        ads: 'Ads Running',
+        catalog: 'Catalog Library',
+        aiseo: 'AI SEO Generator',
+        audit: 'AI Account Audit',
+        hubs: 'Franchises',
+        staff: 'Staff & Managers',
+        stock: 'A.R Stock'
+      };
+      el.textContent = titles[tabName] || 'A R Enterprise';
+    }
+
     function v4RenderBoardBar() {
       const bar = document.getElementById('v4BoardBar');
       const wrap = document.getElementById('v4BoardButtonsWrap');
@@ -8548,28 +9056,35 @@ ${h}`;
       const active = window.v4ActiveBoard || allowed[0] || 'Meesho';
       const inVault = (window.currentActiveTab === 'sellers' && state.user.role === 'Super_Admin');
 
-      const styles = {
-        Meesho:   { active: 'bg-pink-600 text-white shadow-sm',   idle: 'bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100' },
-        Flipkart: { active: 'bg-blue-600 text-white shadow-sm',   idle: 'bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100' },
-        Amazon:   { active: 'bg-amber-600 text-white shadow-sm',  idle: 'bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100' }
+      const dotColors = {
+        Meesho: 'bg-rose-400',
+        Flipkart: 'bg-sky-400',
+        Amazon: 'bg-amber-400'
+      };
+      const boardIcons = {
+        Meesho: '<svg width="14" height="14" class="text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>',
+        Flipkart: '<svg width="14" height="14" class="text-sky-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>',
+        Amazon: '<svg width="14" height="14" class="text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>'
       };
 
       const boardBtns = allowed.map(b => {
         const cnt = state.user.role === 'Staff'
           ? (state.tasks || []).filter(t => t.date === state.todayDate && v4TaskMatchesBoard_(t, b)).length
           : v4GetBoardSellers(b).length;
-        const st = styles[b] || styles.Meesho;
-        const isActive = (!inVault && b === active);
-        const cls = isActive ? st.active : st.idle;
-        return `<button type="button" onclick="v4SwitchBoard('${b}', true)" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${cls}">${b} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/25 text-white' : 'bg-white text-slate-700'}">${cnt}</span></button>`;
+        const isActive = (!inVault && window.currentActiveTab === 'marketplace' && b === active);
+        const isSelectedBoard = (!inVault && b === active);
+        const cls = isActive ? 'ar-sb-item ar-sb-active' : (isSelectedBoard ? 'ar-sb-item text-white' : 'ar-sb-item');
+        return `<button type="button" onclick="v4SwitchBoard('${b}', true); arCloseMobileSidebarOnly_();" class="${cls}"><span class="flex items-center gap-2.5">${boardIcons[b] || ''}<span>${b}</span></span><span class="px-1.5 py-0.5 rounded text-[11px] tabular-nums ${isActive ? 'bg-white/20 text-white font-semibold' : 'bg-white/10 text-slate-300'}">${cnt}</span></button>`;
       }).join('');
 
       const vaultBtn = (state.user.role === 'Super_Admin')
-        ? `<button type="button" onclick="switchTab('sellers'); v4RenderBoardBar();" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${inVault ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200'}">Sellers Master <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${inVault ? 'bg-white/25 text-white' : 'bg-white text-slate-700'}">${(state.sellers || []).length}</span></button>`
+        ? `<button type="button" onclick="switchTab('sellers'); v4RenderBoardBar(); arCloseMobileSidebarOnly_();" class="ar-sb-item ${inVault ? 'ar-sb-active' : ''}"><span class="flex items-center gap-2.5"><svg width="14" height="14" class="text-indigo-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span>Sellers Master</span></span><span class="px-1.5 py-0.5 rounded text-[11px] tabular-nums ${inVault ? 'bg-white/20 text-white font-semibold' : 'bg-white/10 text-slate-300'}">${(state.sellers || []).length}</span></button>`
         : '';
 
-      wrap.innerHTML = '<span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide mr-1">Workspace:</span>' + boardBtns + vaultBtn;
-      right.innerHTML = `<span class="text-[11px] font-semibold text-slate-500">Active: <strong class="text-slate-800">${inVault ? 'Sellers Master (Vault)' : active}</strong></span>`;
+      wrap.innerHTML = boardBtns + vaultBtn;
+      const activeDot = inVault ? 'bg-slate-800' : (dotColors[active] || 'bg-slate-500');
+      right.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200/80 text-[11px] font-medium text-slate-700"><span class="w-1.5 h-1.5 rounded-full ${activeDot}"></span>${inVault ? 'Sellers Master' : active}</span>`;
+            arSyncPageTitle_(window.currentActiveTab || 'tasks');
     }
 
     function v4SwitchBoard(board, openList) {
