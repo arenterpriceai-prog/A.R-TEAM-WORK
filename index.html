@@ -332,10 +332,16 @@
               <option value="TODAY">Worked Today</option>
               <option value="NOT_TODAY">Not Worked Today</option>
               <option value="3PLUS">Not Worked 3+ Days</option>
+              <option value="7PLUS">Not Worked 7+ Days</option>
+              <option value="30PLUS">Not Worked 30+ Days</option>
             </select>
             <select id="v4MpPackFilter" onchange="v4RenderMarketplaceTab()" class="hidden px-3 py-1.5 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg text-xs font-bold">
               <option value="">All Packs (Admin)</option>
             </select>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="v4MpHideTodayCb" checked onchange="v4RenderMarketplaceTab()" class="w-3.5 h-3.5 accent-indigo-600 cursor-pointer">
+              <span>Hide Today Assigned</span>
+            </label>
           </div>
 
           <!-- Bulk Work Bar for Marketplace Board -->
@@ -2116,7 +2122,7 @@
         selectedDate = newData.todayDate;
       }
       const wsDef = document.getElementById('sellerWorkStatusFilter');
-      if (wsDef) wsDef.value = 'ACTIVE';
+      if (wsDef) wsDef.value = (state.user && state.user.role === 'Super_Admin') ? '' : 'ACTIVE';
       renderAll();
     }
 
@@ -2299,7 +2305,17 @@
       document.getElementById('adminSellerFiltersWrap').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('sellerExpiryFilter').classList.toggle('hidden', isOpsManager);
       const hideTodayWrap = document.getElementById('hideTodayAssignedWrap');
-      if (hideTodayWrap) hideTodayWrap.classList.toggle('hidden', u.role !== 'Super_Admin' && !isOpsManager);
+      if (hideTodayWrap) hideTodayWrap.classList.toggle('hidden', !isOpsManager);
+      const swf = document.getElementById('sellerWorkStatusFilter');
+      if (swf) {
+        swf.classList.toggle('hidden', u.role === 'Super_Admin');
+        if (u.role === 'Super_Admin') swf.value = '';
+      }
+      const slwf = document.getElementById('sellerLastWorkFilter');
+      if (slwf) {
+        slwf.classList.toggle('hidden', u.role === 'Super_Admin');
+        if (u.role === 'Super_Admin') slwf.value = '';
+      }
       document.getElementById('manageCategoriesBtn').classList.toggle('hidden', u.role !== 'Super_Admin');
       document.getElementById('exportCsvBtn').classList.toggle('hidden', isOpsManager);
       document.getElementById('addMasterSellerBtn').classList.toggle('hidden', u.role !== 'Super_Admin' && !isManager);
@@ -4789,7 +4805,8 @@
     function renderSellers() {
       const q = document.getElementById('sellerSearch').value.toLowerCase();
       const hideTodayCb = document.getElementById('hideTodayAssignedCb');
-      const hideToday = !!(hideTodayCb && hideTodayCb.checked && state.user && (state.user.role === 'Super_Admin' || state.user.role === 'Manager'));
+      const isVaultAdmin = !!(state.user && state.user.role === 'Super_Admin');
+      const hideToday = !!(hideTodayCb && hideTodayCb.checked && state.user && state.user.role === 'Manager');
       const todayAssignedMap = {};
       (state.tasks || []).forEach(t => {
         if (t.date !== state.todayDate) return;
@@ -4806,8 +4823,8 @@
       const hubF = document.getElementById('sellerHubFilter').value;
       const packF = document.getElementById('sellerPackFilter') ? document.getElementById('sellerPackFilter').value : '';
       const expF = document.getElementById('sellerExpiryFilter') ? document.getElementById('sellerExpiryFilter').value : '';
-      const lastWorkF = document.getElementById('sellerLastWorkFilter') ? document.getElementById('sellerLastWorkFilter').value : '';
-      const workStatF = document.getElementById('sellerWorkStatusFilter') ? document.getElementById('sellerWorkStatusFilter').value : '';
+      const lastWorkF = (!isVaultAdmin && document.getElementById('sellerLastWorkFilter')) ? document.getElementById('sellerLastWorkFilter').value : '';
+      const workStatF = (!isVaultAdmin && document.getElementById('sellerWorkStatusFilter')) ? document.getElementById('sellerWorkStatusFilter').value : '';
       const accOpenF = document.getElementById('sellerAccountOpenFilter') ? document.getElementById('sellerAccountOpenFilter').value : '';
       const startDateF = document.getElementById('sellerStartDateFilter') ? document.getElementById('sellerStartDateFilter').value : '';
 
@@ -4879,9 +4896,11 @@
       selectedSellerRows.forEach(r => { if (!validRows.has(r)) selectedSellerRows.delete(r); });
 
       if (state.user.role === 'Super_Admin') {
+        selectedSellerRows.clear();
+        const bulkBar = document.getElementById('bulkSelectWorkBar');
+        if (bulkBar) bulkBar.classList.add('hidden');
         thead.innerHTML = `
           <tr>
-            <th class="p-2.5 border-r border-slate-600 text-center w-9"><input type="checkbox" id="selectAllSellersCb" onchange="toggleSelectAllSellers(this)" class="w-4 h-4 cursor-pointer accent-indigo-500"></th>
             <th class="p-2.5 border-r border-slate-600">SL</th>
             <th class="p-2.5 border-r border-slate-600">SHOP NAME</th>
             <th class="p-2.5 border-r border-slate-600">OWNER</th>
@@ -4902,30 +4921,18 @@
             <th class="p-2.5 border-r border-slate-600">PASSWORD</th>
             <th class="p-2.5 border-r border-slate-600">BANK A/C</th>
             <th class="p-2.5 border-r border-slate-600">IFSC</th>
-            <th class="p-2.5 border-r border-slate-600">LAST WORK DATE</th>
             <th class="p-2.5 border-r border-slate-600">CREATED BY</th>
             <th class="p-2.5">ACTION</th>
           </tr>
         `;
         if (list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="24" class="p-6 text-center text-slate-500">No seller records found.</td></tr>';
-          syncSelectAllCheckbox_();
-          updateBulkSelectBar();
+          tbody.innerHTML = '<tr><td colspan="22" class="p-6 text-center text-slate-500">No seller records found.</td></tr>';
           return;
         }
         tbody.innerHTML = list.map((s, idx) => `
           <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-indigo-50">
-            <td class="p-2 border-r text-center"><input type="checkbox" class="seller-row-cb w-4 h-4 cursor-pointer accent-indigo-600" ${selectedSellerRows.has(s.rowIndex) ? 'checked' : ''} onchange="toggleSellerRowSelection(${s.rowIndex}, this)"></td>
             <td class="p-2 border-r font-bold text-slate-700">${escapeHtml(s.sl || (idx + 1))}</td>
-            <td class="p-2 border-r font-semibold text-slate-900">
-              <div class="flex items-center justify-between gap-2">
-                <div><span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>${getTodayAssignedBadge(s)}</div>
-                <div class="flex items-center gap-1 flex-shrink-0">
-                  <button type="button" onclick="toggleSellerAdsStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${String(s.adsStatus || 'OFF').toUpperCase() === 'ON' ? 'bg-purple-600 text-white border border-purple-700 hover:bg-purple-700' : 'bg-slate-100 text-slate-500 border border-slate-300 hover:bg-purple-50 hover:text-purple-700'}">${String(s.adsStatus || 'OFF').toUpperCase() === 'ON' ? 'AD ON' : 'AD OFF'}</button>
-                  <button type="button" onclick="toggleSellerWorkStatusClient(${s.rowIndex}, this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'}">${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'OFF' : 'ON'}</button>
-                </div>
-              </div>
-            </td>
+            <td class="p-2 border-r font-semibold text-slate-900">${escapeHtml(s.shopName || '-')}</td>
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
             <td class="p-2 border-r"><span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">${escapeHtml(s.hub || '-')}</span></td>
             <td class="p-2 border-r">${v4RenderVaultPlatformPills_(s)}</td>
@@ -4953,7 +4960,6 @@
             <td class="p-2 border-r font-mono">${escapeHtml(s.password || '-')}</td>
             <td class="p-2 border-r font-mono">${escapeHtml(s.bankAccount || '-')}</td>
             <td class="p-2 border-r font-mono">${escapeHtml(s.ifscCode || '-')}</td>
-            <td class="p-2 border-r font-semibold ${s.lastWorkDate ? 'text-emerald-700' : 'text-slate-400'}">${escapeHtml(s.lastWorkDate || '-')}</td>
             <td class="p-2 border-r"><span class="bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold px-2 py-0.5 rounded">${escapeHtml(s.createdByStaff || 'Admin')}</span></td>
             <td class="p-2">
               <div class="flex items-center gap-1.5">
@@ -8395,6 +8401,20 @@ ${h}`;
       return s.lastWorkDate || '';
     }
 
+    function v4GetSellerLastWorkNote_(s, board, recentDoneMap) {
+      const b = v4NormalizeBoard_(board || window.v4ActiveBoard);
+      let note = '';
+      if (b === 'Flipkart') note = s.fkLastWorkNote || '';
+      else if (b === 'Amazon') note = s.amzLastWorkNote || '';
+      else note = s.lastWorkNote || '';
+      if (note) return note;
+      if (recentDoneMap) {
+        const key = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
+        if (recentDoneMap[key]) return recentDoneMap[key];
+      }
+      return '';
+    }
+
     function v4InitBoards() {
       const allowed = v4GetAllowedBoards_();
       if (!allowed.includes(window.v4ActiveBoard)) {
@@ -8612,12 +8632,15 @@ ${h}`;
       const packF = (isAdmin && packSel) ? packSel.value : '';
 
       const todayAssignedMap = {};
+      const recentDoneMap = {};
       (state.tasks || []).forEach(t => {
-        if (t.date !== state.todayDate) return;
         if (!v4TaskMatchesBoard_(t, board)) return;
         if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return;
         const key = String(t.shopName || '').trim().toUpperCase() + '|' + String(t.hub || '').trim().toUpperCase();
-        todayAssignedMap[key] = t;
+        if (t.date === state.todayDate) todayAssignedMap[key] = t;
+        if (t.status === 'Completed' && t.taskType) {
+          recentDoneMap[key] = t.taskType + (t.staffNote ? ' — ' + t.staffNote : '');
+        }
       });
 
       const list = v4GetBoardSellers(board).filter(s => {
@@ -8628,16 +8651,13 @@ ${h}`;
         if (statusF === 'ACTIVE' && stVal === 'OFF') return false;
         if (statusF === 'OFF' && stVal !== 'OFF') return false;
         if (packF && String(s.pack || '').trim() !== packF) return false;
-        const lw = v4GetSellerLastWork_(s, board);
-        if (lwF === 'NEVER' && lw) return false;
-        if (lwF === 'TODAY' && lw !== state.todayDate) return false;
-        if (lwF === 'NOT_TODAY' && lw === state.todayDate) return false;
-        if (lwF === '3PLUS') {
-          if (!lw) return true;
-          const d1 = new Date(lw);
-          const d2 = new Date(state.todayDate);
-          if (!isNaN(d1) && !isNaN(d2) && ((d2 - d1) / 86400000) < 3) return false;
+        const hideTodayMp = !!(document.getElementById('v4MpHideTodayCb') && document.getElementById('v4MpHideTodayCb').checked);
+        if (hideTodayMp) {
+          const tk = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
+          if (todayAssignedMap[tk]) return false;
         }
+        const lw = v4GetSellerLastWork_(s, board);
+        if (lwF && typeof matchLastWorkDate === 'function' && !matchLastWorkDate(lw, lwF)) return false;
         return true;
       });
 
@@ -8689,7 +8709,10 @@ ${h}`;
             <td class="p-2 border-r"><span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">${escapeHtml(s.hub || '-')}</span></td>
             <td class="p-2 border-r font-mono">${escapeHtml(s.mobile || '-')}</td>
             <td class="p-2 border-r">${typeof renderDesignCellHtml === 'function' ? renderDesignCellHtml(s) : escapeHtml(s.desigine || '-')}</td>
-            <td class="p-2 border-r font-semibold ${lw ? 'text-emerald-700' : 'text-slate-400'}">${escapeHtml(lw || '-')}</td>
+            <td class="p-2 border-r">
+              <div class="font-semibold ${lw ? 'text-emerald-700' : 'text-slate-400'} whitespace-nowrap">${escapeHtml(lw || '-')}</div>
+              ${v4GetSellerLastWorkNote_(s, board, recentDoneMap) ? `<div class="text-[10px] text-slate-600 mt-0.5 max-w-[190px] leading-tight">${escapeHtml(v4GetSellerLastWorkNote_(s, board, recentDoneMap))}</div>` : ''}
+            </td>
             <td class="p-2">
               <button type="button" onclick="v4QuickAssignFromBoard(${s.rowIndex})" class="px-2.5 py-1 bg-indigo-700 hover:bg-indigo-800 text-white rounded text-[11px] font-bold">+ Task</button>
             </td>
@@ -8784,18 +8807,10 @@ ${h}`;
     }
 
     function v4QuickAssignFromBoard(rowIndex) {
-      const s = (state.sellers || []).find(x => x.rowIndex === rowIndex);
-      if (!s) return;
-      if (typeof openAssignTaskModal === 'function') {
-        openAssignTaskModal('Regular Task');
-        setTimeout(() => {
-          const hubEl = document.getElementById('t_hub');
-          if (hubEl && s.hub) { hubEl.value = s.hub; if (typeof onTaskHubChange === 'function') onTaskHubChange(); }
-          const shopEl = document.getElementById('t_shopName');
-          if (shopEl) shopEl.value = s.shopName || '';
-          const mobEl = document.getElementById('t_mobile');
-          if (mobEl) mobEl.value = s.mobile || '';
-        }, 50);
+      if (typeof openTaskModalForSeller === 'function') {
+        openTaskModalForSeller(rowIndex);
+      } else if (typeof openTaskModal === 'function') {
+        openTaskModal('Regular Task');
       }
     }
 
