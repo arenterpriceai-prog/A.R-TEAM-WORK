@@ -88,6 +88,9 @@
       padding: 0 !important;
       width: 100% !important;
     }
+    #navTabs.hidden {
+      display: none !important;
+    }
     #navTabs .nav-btn, #arHomeNavWrap .nav-btn {
       width: 100%;
       display: flex;
@@ -3471,6 +3474,7 @@
       if (navAds) {
         navAds.textContent = `Ads Running (${getAdsRunningList().length})`;
       }
+      if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_();
     }
 
     function openAdminTodayRoutineModal() {
