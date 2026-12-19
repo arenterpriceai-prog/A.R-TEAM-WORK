@@ -55,7 +55,7 @@
     <div class="card-enter-anim bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200/80">
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white font-extrabold text-lg flex items-center justify-center shadow-lg shadow-indigo-600/30 mb-3 tracking-tight">AR</div>
-        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">A.R ENTERPRISES</h1>
+        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">A.R ENTERPRISES</h1>
       </div>
       <form id="loginCredsForm" onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
         <div>
@@ -172,46 +172,46 @@
 
       <!-- CLICKABLE TOP COUNTER BUTTONS -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
-        <button onclick="openSellersFromCard()" class="text-left bg-white hover:bg-indigo-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-indigo-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+        <button onclick="openSellersFromCard()" class="text-left bg-white hover:bg-indigo-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-indigo-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
           <div>
             <p class="text-xs text-slate-500 font-semibold">Total Sellers</p>
-            <p id="statSellers" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+            <p id="statSellers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
           <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
             <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </div>
         </button>
-        <button onclick="openTasksFromCard('')" class="text-left bg-white hover:bg-slate-50 p-4 rounded-xl border border-slate-200 border-l-4 border-l-slate-700 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+        <button onclick="openTasksFromCard('')" class="text-left bg-white hover:bg-slate-50 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-slate-700 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
           <div>
             <p class="text-xs text-slate-500 font-semibold">Total Tasks</p>
-            <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+            <p id="statTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
           <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
             <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
           </div>
         </button>
-        <button onclick="openTasksFromCard('Completed')" class="text-left bg-white hover:bg-emerald-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+        <button onclick="openTasksFromCard('Completed')" class="text-left bg-white hover:bg-emerald-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
           <div>
             <p class="text-xs text-slate-500 font-semibold">Completed</p>
-            <p id="statCompleted" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+            <p id="statCompleted" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
           </div>
           <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
             <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
         </button>
-        <button onclick="openTasksFromCard('Pending')" class="text-left bg-white hover:bg-amber-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+        <button onclick="openTasksFromCard('Pending')" class="text-left bg-white hover:bg-amber-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-amber-500 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
           <div>
             <p class="text-xs text-slate-500 font-semibold">Pending / In Progress</p>
-            <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+            <p id="statPending" class="text-xl font-extrabold text-amber-600 mt-0.5">0</p>
           </div>
           <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
             <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
         </button>
-        <button onclick="openTasksFromCard('Hold / Issue')" class="text-left bg-white hover:bg-red-50/40 p-4 rounded-xl border border-slate-200 border-l-4 border-l-red-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
+        <button onclick="openTasksFromCard('Hold / Issue')" class="text-left bg-white hover:bg-red-50/40 p-2.5 rounded-xl border border-slate-200 border-l-4 border-l-red-600 shadow-sm hover:shadow transition cursor-pointer flex items-center justify-between gap-2">
           <div>
             <p class="text-xs text-slate-500 font-semibold">Hold / Issue</p>
-            <p id="statHold" class="text-2xl font-extrabold text-red-600 mt-0.5">0</p>
+            <p id="statHold" class="text-xl font-extrabold text-red-600 mt-0.5">0</p>
           </div>
           <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
             <svg width="18" height="18" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
@@ -230,69 +230,73 @@
       <!-- NAVIGATION BUTTONS -->
       <div id="navTabs" class="inline-flex flex-wrap gap-1.5 bg-slate-200/75 p-1.5 rounded-xl border border-slate-200 mb-4"></div>
 
+      <!-- V4 PER-BOARD WORK MODE & AUTO WORK CONTROL BAR (VISIBLE ON TASKS & MARKETPLACE BOARDS) -->
+      <div id="v2AdminControlBar" class="hidden mb-3 bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="v4WorkModeLabel" class="text-xs font-extrabold text-slate-700">Work Mode (Meesho):</span>
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden text-xs font-bold">
+            <button type="button" id="v2ModeManualBtn" onclick="switchPortalWorkMode('MANUAL')" class="px-3 py-1.5 bg-slate-800 text-white transition">Manual Work</button>
+            <button type="button" id="v2ModeAutoBtn" onclick="switchPortalWorkMode('AUTO')" class="px-3 py-1.5 bg-white text-slate-600 hover:bg-slate-50 transition">Auto Work</button>
+          </div>
+          <span id="v2CatalogStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Drive Catalog: Not synced yet</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="v4AutoWorkRunBtn" onclick="v4OpenAutoWorkModal()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+            ⚡ Run Auto Work
+          </button>
+          <button type="button" id="v2SyncDriveBtn" onclick="triggerDriveCatalogSync()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
+            Sync from Drive
+          </button>
+        </div>
+      </div>
+
       <!-- TAB 1: DAILY TASKS -->
       <div id="tab_tasks" class="tab-view">
-        <div id="v2AdminControlBar" class="hidden mb-3 bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="v4WorkModeLabel" class="text-xs font-extrabold text-slate-700">Work Mode (Meesho):</span>
-            <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden text-xs font-bold">
-              <button type="button" id="v2ModeManualBtn" onclick="switchPortalWorkMode('MANUAL')" class="px-3 py-1.5 bg-slate-800 text-white transition">Manual Work</button>
-              <button type="button" id="v2ModeAutoBtn" onclick="switchPortalWorkMode('AUTO')" class="px-3 py-1.5 bg-white text-slate-600 hover:bg-slate-50 transition">Auto Work</button>
-            </div>
-            <span id="v2CatalogStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Drive Catalog: Not synced yet</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="v4AutoWorkRunBtn" onclick="v4OpenAutoWorkModal()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
-              ⚡ Run Auto Work
-            </button>
-            <button type="button" id="v2SyncDriveBtn" onclick="triggerDriveCatalogSync()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
-              Sync from Drive
-            </button>
-          </div>
-        </div>
         <div id="hubBlockedBanner" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold">
           Notice: No staff is assigned to your franchise today (None). Task assignment is currently disabled by Super Admin.
         </div>
 
-        <div id="dateHistoryBar" class="hidden flex flex-wrap items-center gap-2 mb-4 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div class="flex flex-wrap gap-2 flex-1">
-            <input type="text" id="taskSearch" onkeyup="renderTasks()" placeholder="Search franchise, shop, staff, task..." class="px-3 py-2 bg-white border rounded-lg text-sm min-w-[220px]">
-            <select id="taskHubFilter" onchange="renderTasks()" class="px-3 py-2 bg-white border rounded-lg text-sm">
-              <option value="">All Franchises</option>
-            </select>
-            <select id="taskStatusFilter" onchange="renderTasks()" class="px-3 py-2 bg-white border rounded-lg text-sm">
-              <option value="">All Status</option>
-              <option value="Pending">Pending</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
-              <option value="Hold / Issue">Hold / Issue</option>
-              <option value="Accepted">Accepted (Duty)</option>
-              <option value="Not Accepted">Not Accepted (Duty)</option>
-            </select>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-2.5 mb-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 flex-1">
+              <input type="text" id="taskSearch" onkeyup="renderTasks()" placeholder="Search shop, staff, franchise..." class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs min-w-[190px] flex-1 max-w-xs">
+              <select id="taskHubFilter" onchange="renderTasks()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold">
+                <option value="">All Franchises</option>
+              </select>
+              <select id="taskStatusFilter" onchange="renderTasks()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold">
+                <option value="">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Hold / Issue">Hold / Issue</option>
+                <option value="Accepted">Accepted (Duty)</option>
+                <option value="Not Accepted">Not Accepted (Duty)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="adminTodayWorkBtnWrap" class="hidden">
+                <button onclick="openAdminTodayRoutineModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                  Today Duty
+                </button>
+              </div>
+              <div id="managerAssignButtons" class="hidden flex flex-wrap items-center gap-1.5 relative">
+                <button onclick="openTaskModal('Regular Task')" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                  + Assign Work
+                </button>
+                <button onclick="openTaskModal('New Seller Today')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                  + New Seller
+                </button>
+                <button type="button" onclick="v4ToggleTaskMoreMenu()" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg">
+                  More ▾
+                </button>
+                <div id="v4TaskMoreMenu" class="hidden absolute right-0 top-9 z-30 w-52 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 space-y-1">
+                  <button type="button" onclick="v4ToggleTaskMoreMenu(false); openBatchTaskModal();" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-indigo-50 text-xs font-semibold text-slate-800">+ Batch Assign (1 to 20 IDs)</button>
+                  <button type="button" onclick="v4ToggleTaskMoreMenu(false); openHubDesignCatalogModal();" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-amber-50 text-xs font-semibold text-slate-800">Hub Design &amp; Colour Presets</button>
+                </div>
+              </div>
+            </div>
           </div>
-
-          <div id="adminTodayWorkBtnWrap" class="hidden">
-            <button onclick="openAdminTodayRoutineModal()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-sm">
-              Today Work
-            </button>
-          </div>
-
-          <div id="managerAssignButtons" class="hidden flex flex-wrap gap-2">
-            <button onclick="openBatchTaskModal()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
-              + Batch Assign (1 to 20 IDs)
-            </button>
-            <button onclick="openTaskModal('Regular Task')" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
-              + Single Work
-            </button>
-            <button onclick="openTaskModal('New Seller Today')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
-              + New Seller Today
-            </button>
-            <button type="button" onclick="openHubDesignCatalogModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
-              My Hub Design & Colour Presets
-            </button>
-          </div>
+          <div id="dateHistoryBar" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100"></div>
         </div>
 
         <div id="selectedHubPanel" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -432,7 +436,11 @@
             <input type="text" id="sellerDesignSearch" oninput="renderSellers()" placeholder="Design code (A, B, 102...)" class="px-3 py-2 bg-white border border-indigo-200 rounded-lg text-sm w-[180px]">
             <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs font-bold text-amber-900 cursor-pointer select-none">
               <input type="checkbox" id="sellerDesignMissingCb" onchange="renderSellers()" class="w-4 h-4 accent-amber-600 cursor-pointer">
-              <span>যেগুলোতে এখনো নেই</span>
+              <span>Missing Design Only</span>
+            </label>
+            <label id="sellerSetupPendingWrap" class="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg text-xs font-bold text-rose-900 cursor-pointer select-none">
+              <input type="checkbox" id="sellerSetupPendingCb" onchange="renderSellers()" class="w-4 h-4 accent-rose-600 cursor-pointer">
+              <span id="sellerSetupPendingLabel">Setup Pending</span>
             </label>
             <button type="button" onclick="resetSellerFilters()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg">
               Reset
@@ -1575,7 +1583,7 @@
         <div><label class="font-semibold">ACCOUNT OPEN</label><input id="s_accountOpen" placeholder="DD-MM-YYYY" class="w-full border p-2 rounded mt-1"></div>
         <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <label class="font-semibold text-slate-800">DESIGINE &amp; COLORS (ডিজাইন ও রঙিন ডট টিক-বক্স)</label>
+            <label class="font-semibold text-slate-800">DESIGN &amp; COLORS (Select from Drive)</label>
             <span id="v2DesignSyncHint" class="text-[11px] font-medium text-slate-500"></span>
           </div>
           <input id="s_desigine" class="w-full border p-2 rounded bg-white text-sm" placeholder="Auto-filled from ticks below, or keep old text">
@@ -2344,11 +2352,8 @@
       if (u.role === 'Super_Admin') {
         nav.innerHTML = `
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
-          <button id="nav_marketplace" onclick="switchTab('marketplace')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">${_v4B} Accounts (${_v4BoardSellersCount})</button>
-          <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Sellers Master (Vault) (${state.sellers.length})</button>
           <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
           <button id="nav_ads" onclick="switchTab('ads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Ads Running (${getAdsRunningList().length})</button>
-          <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Leads / Enquiries (${(state.leads || []).length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_audit" onclick="openAiAuditTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI Account Audit</button>
@@ -2360,11 +2365,8 @@
       } else if (isOpsManager) {
         nav.innerHTML = `
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Daily Tasks & Franchise Duty</button>
-          <button id="nav_marketplace" onclick="switchTab('marketplace')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">${_v4B} Accounts (${_v4BoardSellersCount})</button>
-          <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Work List (${state.sellers.length})</button>
           <button id="nav_newAccounts" onclick="switchTab('newAccounts')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})</button>
           <button id="nav_ads" onclick="switchTab('ads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Ads Running (${getAdsRunningList().length})</button>
-          <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Leads / Enquiries (${(state.leads || []).length})</button>
           <button id="nav_catalog" onclick="openCatalogLibraryTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Catalog Library</button>
           <button id="nav_aiseo" onclick="openAiSeoTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI SEO Generator</button>
           <button id="nav_audit" onclick="openAiAuditTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">AI Account Audit</button>
@@ -2375,9 +2377,8 @@
       } else if (isManager) {
         nav.innerHTML = `
           <button id="nav_tasks" onclick="switchTab('tasks')" class="nav-btn px-4 py-2 bg-indigo-700 text-white text-xs font-semibold rounded-lg">Franchise Tasks & New Seller Today</button>
-          <button id="nav_marketplace" onclick="switchTab('marketplace')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">${_v4B} Accounts (${_v4BoardSellersCount})</button>
           <button id="nav_sellers" onclick="switchTab('sellers')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Franchise Sellers (${state.sellers.length})</button>
-          <button id="nav_leads" onclick="switchTab('leads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Assigned Leads (${(state.leads || []).length})</button>
+          <button id="nav_ads" onclick="switchTab('ads')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Ads Running (${getAdsRunningList().length})</button>
           <button id="nav_staff" onclick="switchTab('staff')" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">Staff</button>
           <button id="nav_stock" onclick="openStockPortalTab()" class="nav-btn px-4 py-2 bg-white border text-xs font-semibold rounded-lg">A.R Stock</button>
 
@@ -2535,6 +2536,7 @@
     function switchTab(tabName) {
       window.currentActiveTab = tabName || 'tasks';
       if (typeof v4RenderBoardBar === 'function') v4RenderBoardBar();
+      if (typeof v2RefreshAdminControlBar === 'function') v2RefreshAdminControlBar();
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab_' + tabName).classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -2667,6 +2669,7 @@
       if (document.getElementById('sellerCategoryFilter')) document.getElementById('sellerCategoryFilter').value = '';
       if (document.getElementById('sellerDesignSearch')) document.getElementById('sellerDesignSearch').value = '';
       if (document.getElementById('sellerDesignMissingCb')) document.getElementById('sellerDesignMissingCb').checked = false;
+      if (document.getElementById('sellerSetupPendingCb')) document.getElementById('sellerSetupPendingCb').checked = false;
       document.getElementById('sellerSearch').value = '';
       if (state.user.role === 'Super_Admin') {
         document.getElementById('sellerHubFilter').value = '';
@@ -4030,7 +4033,7 @@
             <td class="p-2.5 border-r text-center"><input type="checkbox" class="new-acc-row-cb w-4 h-4 cursor-pointer accent-indigo-600" ${selectedNewAccRows.has(s.rowIndex) ? 'checked' : ''} onchange="toggleNewAccRowSelection(${s.rowIndex}, this)"></td>
             <td class="p-2.5 border-r font-bold text-slate-700">${idx + 1}</td>
             <td class="p-2.5 border-r font-semibold text-indigo-800 whitespace-nowrap">${escapeHtml(openStr)}</td>
-            <td class="p-2.5 border-r font-bold text-slate-900">${escapeHtml(s.shopName || '-')}</td>
+            <td class="p-2.5 border-r font-bold text-slate-900"><div>${escapeHtml(s.shopName || '-')}</div>${v4RenderOnboardingBadge_(s, true)}</td>
             <td class="p-2.5 border-r">${escapeHtml(s.owner || '-')}</td>
             <td class="p-2.5 border-r"><span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">${escapeHtml(s.hub || '-')}</span></td>
             <td class="p-2.5 border-r font-mono">${escapeHtml(s.mobile || '-')}</td>
@@ -4703,9 +4706,11 @@
     function renderAdsTab() {
       const tbody = document.getElementById('adsRunningTableBody');
       if (!tbody || !state.user) return;
-      if (state.user.role !== 'Super_Admin' && state.user.role !== 'Manager') return;
+      const isFranchiseMgr = (state.user.role === 'Hub_Manager' || state.user.role === 'Franchise_Manager');
+      if (state.user.role !== 'Super_Admin' && state.user.role !== 'Manager' && !isFranchiseMgr) return;
 
       const hubSel = document.getElementById('adsHubFilter');
+      if (hubSel) hubSel.classList.toggle('hidden', isFranchiseMgr);
       if (hubSel) {
         const curH = hubSel.value;
         hubSel.innerHTML = '<option value="">All Franchises</option>' + (state.hubs || []).map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
@@ -4751,7 +4756,9 @@
           <td class="p-2.5 border-r font-bold text-indigo-700">${escapeHtml(s.pack || '-')}</td>
           <td class="p-2.5 border-r font-semibold ${v4GetSellerLastWork_(s, board) ? 'text-emerald-700' : 'text-slate-400'}">${escapeHtml(v4GetSellerLastWork_(s, board) || '-')}</td>
           <td class="p-2.5">
-            <button type="button" onclick="v4ToggleBoardAds(${s.rowIndex}, '${board}', this)" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-bold">Turn AD OFF</button>
+            ${isFranchiseMgr
+              ? '<span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-300 text-[10px] font-extrabold">AD ACTIVE</span>'
+              : `<button type="button" onclick="v4ToggleBoardAds(${s.rowIndex}, '${board}', this)" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-bold">Turn AD OFF</button>`}
           </td>
         </tr>
       `).join('');
@@ -4815,6 +4822,79 @@
         mobile: s.mobile,
         workStatus: nextStatus
       });
+    }
+
+    function v4GetSellerOnboardingStatus_(s) {
+      const isVal = (v) => {
+        const x = String(v || '').trim();
+        if (!x || x === '-' || x.toLowerCase() === 'n/a' || x.toLowerCase() === 'none') return false;
+        return true;
+      };
+      const isAdmin = !!(state.user && state.user.role === 'Super_Admin');
+      const kycMissing = [];
+      if (isAdmin) {
+        if (!isVal(s.pan)) kycMissing.push('PAN');
+        if (!isVal(s.adhar)) kycMissing.push('Aadhaar');
+      }
+      if (!isVal(s.bankAccount)) kycMissing.push('Bank A/C');
+      if (!isVal(s.ifscCode)) kycMissing.push('IFSC');
+      const hasKycBank = kycMissing.length === 0;
+
+      const packStr = String(s.pack || '').trim();
+      const hasPackVal = isVal(packStr);
+      const needsExp = hasPackVal && packStr.toUpperCase() !== 'FREE';
+      const hasPack = hasPackVal && (!needsExp || isVal(s.expDate));
+
+      const platforms = (typeof v4GetSellerPlatforms_ === 'function') ? v4GetSellerPlatforms_(s) : ['Meesho'];
+      const hasMarketplace = Array.isArray(platforms) && platforms.length > 0;
+
+      let hasDesign = false;
+      try {
+        const parsed = (typeof parseSellerDesignData === 'function') ? parseSellerDesignData(s) : [];
+        if (Array.isArray(parsed)) {
+          hasDesign = parsed.some(cat => Array.isArray(cat && cat.designs) && cat.designs.some(d => isVal(typeof d === 'string' ? d : (d && (d.name || d.code)))));
+        }
+      } catch (e) {}
+      if (!hasDesign && isVal(s.desigine)) hasDesign = true;
+
+      const missing = [];
+      const detailMissing = [];
+      if (!hasKycBank) {
+        missing.push(isAdmin ? 'KYC/Bank' : 'Bank');
+        detailMissing.push(kycMissing.join(', '));
+      }
+      if (!hasPack) {
+        missing.push(hasPackVal ? 'Expiry Date' : 'Pack');
+        detailMissing.push(hasPackVal ? 'Pack Expiry Date' : 'Pack');
+      }
+      if (!hasMarketplace) {
+        missing.push('Marketplace');
+        detailMissing.push('Marketplace');
+      }
+      if (!hasDesign) {
+        missing.push('Design');
+        detailMissing.push('Design Code');
+      }
+
+      const doneCount = (hasKycBank ? 1 : 0) + (hasPack ? 1 : 0) + (hasMarketplace ? 1 : 0) + (hasDesign ? 1 : 0);
+      return {
+        doneCount,
+        total: 4,
+        isReady: doneCount === 4,
+        missing,
+        detailTooltip: detailMissing.length ? ('Missing: ' + detailMissing.join(' | ')) : 'All 4 setup steps complete (KYC/Bank, Pack, Marketplace, Design)'
+      };
+    }
+
+    function v4RenderOnboardingBadge_(s, compact) {
+      const st = v4GetSellerOnboardingStatus_(s);
+      if (st.isReady) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold whitespace-nowrap" title="${escapeHtml(st.detailTooltip)}">&#10003; 4/4 Ready</span>`;
+      }
+      if (compact) {
+        return `<div class="mt-0.5 flex flex-wrap items-center gap-1" title="${escapeHtml(st.detailTooltip)}"><span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[9px] font-extrabold whitespace-nowrap">${st.doneCount}/4 Pending</span><span class="text-[9px] font-semibold text-rose-700">Missing: ${escapeHtml(st.missing.join(', '))}</span></div>`;
+      }
+      return `<div class="flex flex-col gap-0.5" title="${escapeHtml(st.detailTooltip)}"><span class="inline-flex items-center w-fit px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap">${st.doneCount}/4 Pending</span><span class="text-[10px] font-semibold text-rose-700 leading-tight whitespace-nowrap">Missing: ${escapeHtml(st.missing.join(', '))}</span></div>`;
     }
 
     function renderSellers() {
@@ -4889,8 +4969,17 @@
           const hasDes = tokens.includes(desQ) || sDesBlob.includes(desQ + '-') || sDesBlob.includes(desQ + ' ') || sDesBlob.includes('(' + desQ + ')') || sDesBlob.includes(catF ? (catF + ' ' + desQ) : desQ);
           matchDes = missOnly ? !hasDes : hasDes;
         }
-        return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart && matchCat && matchDes;
+        const setupPendingOnly = !!(document.getElementById('sellerSetupPendingCb') && document.getElementById('sellerSetupPendingCb').checked);
+        const matchSetup = !setupPendingOnly || !v4GetSellerOnboardingStatus_(s).isReady;
+        return matchQ && matchH && matchPack && matchExp && matchWorkStat && matchLastWork && matchAcc && matchStart && matchCat && matchDes && matchSetup;
       });
+      (function(){
+        const lbl = document.getElementById('sellerSetupPendingLabel');
+        if (lbl) {
+          const pendingCnt = (state.sellers || []).filter(s => !v4GetSellerOnboardingStatus_(s).isReady).length;
+          lbl.textContent = pendingCnt > 0 ? `Setup Pending (${pendingCnt})` : 'Setup Pending (0)';
+        }
+      })();
 
       lastFilteredSellers = list;
       (function(){
@@ -4899,7 +4988,7 @@
         const badgeEl = document.getElementById('sellerCountBadge');
         if (badgeEl) {
           badgeEl.textContent = dQ
-            ? (mOnly ? `মোট ${list.length}টি অ্যাকাউন্টে "${dQ}" নেই` : `মোট ${list.length}টি অ্যাকাউন্টে "${dQ}" আছে`)
+            ? (mOnly ? `${list.length} accounts missing "${dQ}"` : `${list.length} accounts have "${dQ}"`)
             : `Showing: ${list.length} Sellers`;
         }
       })();
@@ -4921,6 +5010,7 @@
             <th class="p-2.5 border-r border-slate-600">OWNER</th>
             <th class="p-2.5 border-r border-slate-600">FRANCHISE</th>
             <th class="p-2.5 border-r border-slate-600">MARKETPLACES</th>
+            <th class="p-2.5 border-r border-slate-600">SETUP</th>
             <th class="p-2.5 border-r border-slate-600">MOBILE</th>
             <th class="p-2.5 border-r border-slate-600">GMAIL</th>
             <th class="p-2.5 border-r border-slate-600">PIN CODE</th>
@@ -4941,7 +5031,7 @@
           </tr>
         `;
         if (list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="22" class="p-6 text-center text-slate-500">No seller records found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="23" class="p-6 text-center text-slate-500">No seller records found.</td></tr>';
           return;
         }
         tbody.innerHTML = list.map((s, idx) => `
@@ -4951,6 +5041,7 @@
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
             <td class="p-2 border-r"><span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">${escapeHtml(s.hub || '-')}</span></td>
             <td class="p-2 border-r">${v4RenderVaultPlatformPills_(s)}</td>
+            <td class="p-2 border-r">${v4RenderOnboardingBadge_(s, false)}</td>
             <td class="p-2 border-r">${escapeHtml(s.mobile || '-')}</td>
             <td class="p-2 border-r">${escapeHtml(s.gmail || '-')}</td>
             <td class="p-2 border-r font-mono">${escapeHtml(s.pinCode || '-')}</td>
@@ -5068,7 +5159,10 @@
             <td class="p-2 border-r font-semibold text-slate-900">
               <div class="flex items-center justify-between gap-2">
                 <span class="${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? 'line-through text-slate-400' : ''}">${escapeHtml(s.shopName || '-')}</span>
-                ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 bg-red-100 text-red-700 border border-red-300">OFF</span>' : ''}
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  ${String(s.adsStatus || 'OFF').toUpperCase() === 'ON' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white">AD ON</span>' : ''}
+                  ${String(s.workStatus || 'ACTIVE').toUpperCase() === 'OFF' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 border border-red-300">OFF</span>' : ''}
+                </div>
               </div>
             </td>
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
@@ -7045,7 +7139,7 @@ ${h}`;
     function getLeadShareText(leadName, branchName) {
       const cfg = getBranchConfigByName(branchName);
       const lines = [];
-      if (leadName) lines.push(`নমস্কার ${leadName},`);
+      if (leadName) lines.push(`Hello ${leadName},`);
       lines.push(`*${cfg.displayTitle || ('A R ENTERPRISE - ' + (branchName || 'MAIN OFFICE'))}*`);
       if (cfg.contactMobile) lines.push(`📞 Contact: ${cfg.contactMobile}`);
       if (cfg.officeAddress) lines.push(`🏢 Address: ${cfg.officeAddress}`);
@@ -7303,7 +7397,7 @@ ${h}`;
         if (dup.leadBucket === 'SOCIAL') {
           alertBox.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span>⚠️ এই নম্বরটি <strong>Social Media Enquiries</strong>-এ অলরেডি আছে (${escapeHtml(dup.name)}, ${escapeHtml(dup.createdDate || '')})!</span>
+              <span>⚠️ This number already exists in <strong>Social Media Enquiries</strong> (${escapeHtml(dup.name)}, ${escapeHtml(dup.createdDate || '')})!</span>
               <button type="button" onclick="moveSocialToManualClient(${dup.rowIndex}); closeLeadModal(); switchLeadBucket('MANUAL');" class="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded text-[11px] font-bold">Move to Manual Leads</button>
             </div>
           `;
@@ -7450,7 +7544,7 @@ ${h}`;
         contactMobile: '',
         mapLink: '',
         officeAddress: '',
-        customNote: `আমাদের ${bn} ব্রাঞ্চ ভিজিট করতে নিচের লোকেশনে আসুন অথবা কল করুন।`,
+        customNote: `Visit our ${bn} branch using the location below or call us.`,
         isCustom: true
       });
       inp.value = '';
@@ -8070,7 +8164,9 @@ ${h}`;
       const bar = document.getElementById('v2AdminControlBar');
       if (!bar) return;
       const isAdmin = state.user && state.user.role === 'Super_Admin';
-      bar.classList.toggle('hidden', !isAdmin);
+      const curTab = window.currentActiveTab || 'tasks';
+      const showOnTab = (curTab === 'tasks' || curTab === 'marketplace');
+      bar.classList.toggle('hidden', !isAdmin || !showOnTab);
       if (!isAdmin) return;
       const _b = window.v4ActiveBoard || 'Meesho';
       const _wmMap = state.workModes || {};
@@ -8102,7 +8198,7 @@ ${h}`;
         } else {
           const ready = items.filter(x => x.hasPhotos).length;
           const wait = items.length - ready;
-          badge.textContent = `Ready: ${ready} | Photo বাকি: ${wait}`;
+          badge.textContent = `Ready: ${ready} | Photo Pending: ${wait}`;
           badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
         }
       }
@@ -8240,7 +8336,7 @@ ${h}`;
       const trimmed = String(existingText || '').trim();
       if (oldNote) {
         if (trimmed) {
-          oldNote.textContent = `আগের লেখা: ${trimmed}`;
+          oldNote.textContent = `Previous: ${trimmed}`;
           oldNote.classList.remove('hidden');
         } else {
           oldNote.textContent = '';
@@ -8269,7 +8365,7 @@ ${h}`;
       const hubItems = v2MatchHubCatalogItems_(hubName);
       if (hubItems.length === 0) {
         if (hint) hint.textContent = 'No synced Drive folders for this hub yet';
-        wrap.innerHTML = `<div class="text-[11px] text-slate-500">এই হাবের ফোল্ডার এখনো Sync করা হয়নি বা ছবি বাকি আছে (Waiting for Photo)।</div>`;
+        wrap.innerHTML = `<div class="text-[11px] text-slate-500">No synced folders for this franchise yet (or photos pending).</div>`;
         return;
       }
       const designs = Array.from(new Set(hubItems.map(x => x.design))).sort();
@@ -8290,7 +8386,7 @@ ${h}`;
       const selected = v2SelectedColorsByDesign[v2ActiveDesign] || new Set();
       let colorHtml = '';
       if (activeItems.length === 0) {
-        colorHtml = `<div class="text-[11px] text-amber-700">এই ডিজাইনে এখনো কোনো কালার ফোল্ডার পাওয়া যায়নি (Photo বাকি)।</div>`;
+        colorHtml = `<div class="text-[11px] text-amber-700">No color folders found for this design yet (Photo Pending).</div>`;
       } else {
         const pills = activeItems.map(it => {
           const isChecked = selected.has(it.color);
@@ -8732,7 +8828,7 @@ ${h}`;
                 ${canBulk ? `<div class="flex items-center gap-1 flex-shrink-0">
                   <button type="button" onclick="v4ToggleBoardAds(${s.rowIndex}, '${board}', this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${adOn ? 'bg-purple-600 text-white border border-purple-700 hover:bg-purple-700' : 'bg-slate-100 text-slate-500 border border-slate-300 hover:bg-purple-50 hover:text-purple-700'}">${adOn ? 'AD ON' : 'AD OFF'}</button>
                   <button type="button" onclick="v4ToggleBoardStatus(${s.rowIndex}, '${board}', this)" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isOff ? 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'}">${isOff ? 'OFF' : 'ON'}</button>
-                </div>` : ''}
+                </div>` : (adOn ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white flex-shrink-0">AD ON</span>' : '')}
               </div>
             </td>
             <td class="p-2 border-r">${escapeHtml(s.owner || '-')}</td>
@@ -8898,26 +8994,50 @@ ${h}`;
     // =========================================================================
     window.v4AutoPlanItems = [];
 
-    function v4FindMissingDriveDesign_(seller) {
-      const items = Array.isArray(state.catalogIndex) ? state.catalogIndex : [];
-      if (!items.length || !seller) return null;
+    function v4FindSellerOwnedReadyDesign_(seller, board) {
+      if (!seller) return null;
+      // STRICT RULE: ONLY use design codes & colors explicitly assigned to THIS seller in their View Design (designDetails)
+      let ownedList = [];
+      try {
+        const parsed = seller.designDetails ? JSON.parse(seller.designDetails) : [];
+        if (Array.isArray(parsed)) ownedList = parsed;
+      } catch (e) {}
+      if (!ownedList.length) return null;
+
       const hub = String(seller.hub || '').trim().toUpperCase();
-      const existingText = (String(seller.desigine || '') + ' ' + String(seller.designDetails || '')).toUpperCase();
-      const hubReady = items.filter(x => {
-        if (!x || !x.hasPhotos) return false;
-        const xh = String(x.hub || '').trim().toUpperCase();
-        return !hub || !xh || xh.includes(hub) || hub.includes(xh);
-      });
-      for (let i = 0; i < hubReady.length; i++) {
-        const it = hubReady[i];
-        const code = String(it.designCode || '').trim().toUpperCase();
-        if (!code) continue;
-        const re = new RegExp('(^|[^A-Z0-9])' + code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Z0-9]|$)');
-        if (!re.test(existingText)) {
-          return it;
+      const catalog = Array.isArray(state.catalogIndex) ? state.catalogIndex : [];
+      const lastNote = String(v4GetSellerLastWorkNote_(seller, board, null) || '').toUpperCase();
+
+      // Check which of THIS seller's own designs have photos ready in Drive (if synced), rotating past the last worked code
+      const candidates = [];
+      ownedList.forEach(entry => {
+        const code = String((entry && entry.code) || '').trim().toUpperCase();
+        if (!code) return;
+        const colours = String((entry && entry.colours) || '').trim();
+        const cat = String((entry && entry.category) || '').trim();
+        let photoReady = true;
+        if (catalog.length > 0) {
+          const matchInDrive = catalog.find(x => {
+            if (!x || !x.hasPhotos) return false;
+            const xCode = String(x.designCode || '').trim().toUpperCase();
+            if (xCode !== code) return false;
+            const xh = String(x.hub || '').trim().toUpperCase();
+            return !hub || !xh || xh.includes(hub) || hub.includes(xh);
+          });
+          photoReady = !!matchInDrive;
         }
-      }
-      return null;
+        if (photoReady) {
+          candidates.push({ code, colours, category: cat });
+        }
+      });
+      if (!candidates.length) return null;
+
+      // Prefer an owned design that wasn't just done in lastWorkNote
+      const nextNew = candidates.find(c => {
+        const re = new RegExp('(^|[^A-Z0-9])' + c.code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Z0-9]|$)');
+        return !lastNote || !re.test(lastNote);
+      });
+      return nextNew || candidates[0];
     }
 
     function v4DaysSinceDate_(dateStr) {
@@ -9002,11 +9122,11 @@ ${h}`;
         const chosen = enrolledStaff[0];
         staffLoad[chosen.name] = (staffLoad[chosen.name] || 0) + 1;
 
-        const missingDesign = v4FindMissingDriveDesign_(s);
+        const ownedDesign = v4FindSellerOwnedReadyDesign_(s, board);
         let workText = fallbackWork;
-        if (missingDesign) {
-          const setPart = missingDesign.setNo ? ` (Set ${missingDesign.setNo})` : '';
-          workText = `Upload New Design ${missingDesign.designCode}${setPart} — ${fallbackWork}`;
+        if (ownedDesign) {
+          const colPart = ownedDesign.colours ? ` (${ownedDesign.colours})` : '';
+          workText = `${fallbackWork} — Design ${ownedDesign.code}${colPart}`;
         }
         plan.push({
           checked: true,
@@ -9014,7 +9134,7 @@ ${h}`;
           assignedStaff: chosen.name,
           taskType: workText,
           lastWorkDate: v4GetSellerLastWork_(s, board) || 'Never',
-          matchedDesign: missingDesign ? missingDesign.designCode : ''
+          matchedDesign: ownedDesign ? ownedDesign.code : ''
         });
       });
 
@@ -9237,6 +9357,15 @@ Kaj regular chalu rakhar jonno doya kore pack-ta renew kore nin. Dhonnobad!`;
       }).join('');
     }
 
+  
+    function v4ToggleTaskMoreMenu(forceOpen) {
+      const m = document.getElementById('v4TaskMoreMenu');
+      if (!m) return;
+      if (forceOpen === false) m.classList.add('hidden');
+      else if (forceOpen === true) m.classList.remove('hidden');
+      else m.classList.toggle('hidden');
+    }
+
   </script>
   <!-- Custom Catalog Delete Modal -->
   <div id="cat_deleteModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" onclick="if(event.target===this) closeCatalogDeleteModal()">
@@ -9291,7 +9420,7 @@ Kaj regular chalu rakhar jonno doya kore pack-ta renew kore nin. Dhonnobad!`;
       <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between">
         <div>
           <h3 id="v4AutoModalTitle" class="font-extrabold text-sm">⚡ Auto Work Engine — Preview</h3>
-          <p class="text-[11px] text-emerald-100">Smartly selects oldest unworked accounts, matches missing Drive designs, and balances across enrolled staff.</p>
+          <p class="text-[11px] text-emerald-100">Selects oldest unworked accounts, uses ONLY each seller's own assigned designs &amp; colors (from View Design), and balances across enrolled staff.</p>
         </div>
         <button type="button" onclick="closeModal('v4AutoWorkModal')" class="text-xl font-bold text-white/80 hover:text-white">&times;</button>
       </div>
