@@ -2335,15 +2335,9 @@
         creds.password = '';
         creds.sessionId = saved.sessionId || '';
         document.getElementById('loginUserId').value = saved.userId;
-        document.getElementById('loginPassword').value = saved.password;
-
-        // Instant open from local cache while live data syncs in background
-        const cached = loadPortalCache_(saved.userId);
-        if (cached) {
-          state = cached;
-          initPortal();
-          showToast('Syncing live data...', 'info');
-        }
+        document.getElementById('loginPassword').value = '';
+        // Always sync fresh live data on Ctrl+R / page reload to prevent stale task flicker
+        clearPortalCache_(saved.userId);
         handleLogin(true);
       }
     });
@@ -2412,7 +2406,7 @@
       const pass = document.getElementById('loginPassword').value.trim();
       const err = document.getElementById('loginError');
       const btn = document.getElementById('loginBtn');
-      if (!uid || !pass) {
+      if (!uid || (!isAuto && !pass)) {
         if (!isAuto) {
           err.textContent = 'Please enter User ID and Password.';
           err.classList.remove('hidden');
@@ -2451,11 +2445,16 @@
         }
         if (res && res.success) {
           pendingForceSwitch = false;
-          creds = { userId: uid, password: pass, sessionId: res.sessionId || '' };
-          creds.password = ''; saveSession(uid, '', creds.sessionId);
-          state = res;
-          selectedDate = res.todayDate;
-          initPortal();
+          creds = { userId: uid, password: '', sessionId: res.sessionId || creds.sessionId || '' };
+          saveSession(uid, '', creds.sessionId);
+          const portalAlreadyOpen = !document.getElementById('portalSection').classList.contains('hidden');
+          if (isAuto && portalAlreadyOpen) {
+            applyPortalData(res);
+          } else {
+            state = res;
+            selectedDate = res.todayDate;
+            initPortal();
+          }
         } else {
           if (isAuto) clearSession();
           err.textContent = res ? res.message : 'Login failed.';
@@ -2531,10 +2530,17 @@
       }).verifyLoginOtp(uid, pass, otp, getDeviceToken(), trust, !!pendingForceSwitch);
     }
 
+    let isRefreshingPortal_ = false;
+    let portalSyncSeq_ = 0;
+
     function refreshPortal(showNotice = false) {
+      const mySeq = ++portalSyncSeq_;
+      isRefreshingPortal_ = true;
       const rBtn = document.getElementById('refreshBtn');
       if (rBtn) { rBtn.disabled = true; rBtn.textContent = 'Syncing...'; }
       google.script.run.withSuccessHandler(res => {
+        if (mySeq !== portalSyncSeq_) return;
+        isRefreshingPortal_ = false;
         if (rBtn) { rBtn.disabled = false; rBtn.textContent = 'Refresh'; }
         if (res && res.success && !res.otpRequired) {
           applyPortalData(res);
@@ -2544,6 +2550,8 @@
           logout(true);
         }
       }).withFailureHandler(() => {
+        if (mySeq !== portalSyncSeq_) return;
+        isRefreshingPortal_ = false;
         if (rBtn) { rBtn.disabled = false; rBtn.textContent = 'Refresh'; }
         showToast('Network error while refreshing.', 'error');
       }).loginUser(creds.userId, creds.password, getDeviceToken(), false, creds.sessionId || '', true);
@@ -6262,7 +6270,9 @@
       files: [],
       loaded: false,
       previewIdx: -1,
-      cache: {}
+      cache: {},
+      reqSeq: 0,
+      pendingFolderId: ''
     };
 
     function openCatalogLibraryTab() {
@@ -6331,13 +6341,18 @@
 
     function loadCatalogFolder(folderId, forceRefresh = false) {
       const key = folderId || '';
+      const mySeq = ++catState.reqSeq;
+      catState.pendingFolderId = key;
+      const searchEl = document.getElementById('cat_search');
+      if (searchEl && key !== catState.currentFolderId) searchEl.value = '';
       catState.activeSource = detectCatalogSource_(key, null);
       updateCatalogSourceButtons_(catState.activeSource);
+      const loadEl = document.getElementById('cat_loading');
       if (!forceRefresh && catState.cache && catState.cache[key]) {
+        if (loadEl) loadEl.classList.add('hidden');
         applyCatalogFolderResult_(catState.cache[key]);
         return;
       }
-      const loadEl = document.getElementById('cat_loading');
       const emptyEl = document.getElementById('cat_empty');
       const fSec = document.getElementById('cat_foldersSection');
       const flSec = document.getElementById('cat_filesSection');
@@ -6347,14 +6362,19 @@
       if (flSec) flSec.classList.add('hidden');
 
       google.script.run.withSuccessHandler(res => {
+        // Ignore stale responses from earlier clicks so user is never bounced back
+        if (mySeq !== catState.reqSeq) return;
         if (loadEl) loadEl.classList.add('hidden');
         if (res && res.success) {
           applyCatalogFolderResult_(res);
         } else {
+          if (catState.loaded) renderCatalogView();
           showToast(res ? res.message : 'Failed to load Catalog Library.', 'error');
         }
       }).withFailureHandler(() => {
+        if (mySeq !== catState.reqSeq) return;
         if (loadEl) loadEl.classList.add('hidden');
+        if (catState.loaded) renderCatalogView();
         showToast('Network error loading Catalog Library.', 'error');
       }).listCatalogFolder(creds, folderId || '');
     }
@@ -7273,12 +7293,19 @@ ${h}`;
       }).adminForceLogoutUser(creds, targetUserId);
     }
 
+    let otpPollInFlight_ = false;
+
     function startOtpPolling_() {
       if (otpPollTimer) clearInterval(otpPollTimer);
+      otpPollInFlight_ = false;
       otpPollTimer = setInterval(() => {
+        if (otpPollInFlight_ || isRefreshingPortal_) return;
         if (!creds || !creds.userId || document.getElementById('portalSection').classList.contains('hidden')) return;
+        const syncSnap = portalSyncSeq_;
+        otpPollInFlight_ = true;
         google.script.run.withSuccessHandler(res => {
-          if (!res) return;
+          otpPollInFlight_ = false;
+          if (!res || syncSnap !== portalSyncSeq_ || isRefreshingPortal_) return;
           if (res.sessionValid === false) {
             showToast('Logged out: Your ID was logged in on another browser/device.', 'error');
             logout(true);
@@ -7287,6 +7314,15 @@ ${h}`;
           if (!res.success) return;
 
           if (!res.unchanged && Array.isArray(res.todayTasks)) {
+            const liveToday = res.todayDate || state.todayDate;
+            const prevToday = state.todayDate;
+            if (res.todayDate) {
+              state.todayDate = res.todayDate;
+              if (!selectedDate || selectedDate === prevToday || (state.user && state.user.role === 'Staff')) {
+                selectedDate = res.todayDate;
+              }
+            }
+
             const oldById = {};
             (state.tasks || []).forEach(t => { if (t.taskId) oldById[t.taskId] = t; });
 
@@ -7314,7 +7350,17 @@ ${h}`;
               }
             });
 
-            state.tasks = (state.tasks || []).filter(t => t.date !== state.todayDate).concat(res.todayTasks);
+            const liveCarry = Array.isArray(res.carryOverTasks) ? res.carryOverTasks : null;
+            const incoming = liveCarry ? res.todayTasks.concat(liveCarry) : res.todayTasks;
+            const incomingIds = new Set(incoming.map(t => t.taskId).filter(Boolean));
+            const keptHistory = (state.tasks || []).filter(t => {
+              if (!t || t.date === liveToday || t.date === prevToday) return false;
+              if (t.taskId && incomingIds.has(t.taskId)) return false;
+              // If server returned live carryOverTasks, drop old unfinished carry-overs no longer pending
+              if (liveCarry && isCarryOverPendingTask_(t, liveToday)) return false;
+              return true;
+            });
+            state.tasks = keptHistory.concat(incoming);
             if (res.tasksVer) state.tasksVer = res.tasksVer;
             renderTasks();
             updateStats();
@@ -7349,7 +7395,7 @@ ${h}`;
               showDesktopNotification_('A R Enterprise - OTP Pending', msg);
             }
           }
-        }).pollOtpAlerts(creds, state.tasksVer || '');
+        }).withFailureHandler(() => { otpPollInFlight_ = false; }).pollOtpAlerts(creds, state.tasksVer || '');
       }, 8000);
     }
 
@@ -7390,7 +7436,7 @@ ${h}`;
       }
       clearSession();
       window.currentActiveTab = 'tasks';
-      catState = { rootId: '', currentFolderId: '', breadcrumbs: [], folders: [], files: [], loaded: false, previewIdx: -1, cache: {} };
+      catState = { rootId: '', currentFolderId: '', breadcrumbs: [], folders: [], files: [], loaded: false, previewIdx: -1, cache: {}, reqSeq: (catState.reqSeq || 0) + 1, pendingFolderId: '' };
       creds = { userId: '', password: '', sessionId: '' };
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       const tTasks = document.getElementById('tab_tasks');
