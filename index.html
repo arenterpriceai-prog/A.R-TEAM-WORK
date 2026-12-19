@@ -298,7 +298,7 @@
             <h2 id="portalTitle" class="text-[13px] font-bold tracking-wide text-white uppercase truncate leading-tight">A R ENTERPRISE</h2>
             <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
               <span id="roleBadge" class="text-[10px] font-semibold text-indigo-200 whitespace-nowrap flex-shrink-0"></span>
-              <span id="userSubtext" class="text-[10px] text-slate-400 font-medium truncate"></span>
+              <span id="userSubtext" class="text-[10px] text-slate-300 font-medium truncate"></span>
             </div>
           </div>
         </div>
@@ -331,19 +331,21 @@
           </button>
         </div>
 
-        <!-- WORKSPACE SWITCHER -->
+        <!-- WORKSPACE SWITCHER (COLLAPSIBLE) -->
         <div id="v4BoardBar">
-          <div class="px-4 mb-1.5">
-            <span class="text-[11px] font-medium text-slate-400/90">Manage Business</span>
-          </div>
+          <button type="button" onclick="arToggleSbGroup('v4BoardButtonsWrap', 'arChevBusiness')" class="w-full px-4 py-1.5 mb-0.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-400 hover:text-slate-200 transition">
+            <span>Manage Business</span>
+            <svg id="arChevBusiness" width="13" height="13" class="text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
           <div id="v4BoardButtonsWrap" class="flex flex-col"></div>
         </div>
 
-        <!-- MAIN OPERATIONS & TOOLS -->
+        <!-- MAIN OPERATIONS & TOOLS (COLLAPSIBLE) -->
         <div>
-          <div class="px-4 mb-1.5">
-            <span class="text-[11px] font-medium text-slate-400/90">Operations &amp; Tools</span>
-          </div>
+          <button type="button" onclick="arToggleSbGroup('navTabs', 'arChevOps')" class="w-full px-4 py-1.5 mb-0.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-400 hover:text-slate-200 transition">
+            <span>Operations &amp; Tools</span>
+            <svg id="arChevOps" width="13" height="13" class="text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
           <div id="navTabs"></div>
         </div>
       </div>
@@ -464,8 +466,8 @@
               <button type="button" id="arHomeAutoBtn" onclick="v4OpenAutoWorkModal()" class="hidden px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-medium transition">
                 &#9889; Run Auto Work
               </button>
-              <button type="button" onclick="v4SwitchBoard(window.v4ActiveBoard || 'Meesho', true)" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition">
-                Open Accounts &rarr;
+              <button type="button" onclick="openTaskModal('New Seller Today')" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-medium transition">
+                + Open New Account
               </button>
             </div>
           </div>
@@ -1729,6 +1731,15 @@
           <label class="font-semibold">Assign To Staff *</label>
           <select id="t_staff" required class="w-full border p-2 rounded mt-1 bg-white"></select>
         </div>
+        <div id="t_platformWrap" class="md:col-span-2">
+          <label class="font-semibold">Marketplace (Account Type) *</label>
+          <select id="t_platform" required onchange="onTaskPlatformChange_()" class="w-full border p-2 rounded mt-1 bg-white">
+            <option value="">-- Select Marketplace (Meesho / Flipkart / Amazon) --</option>
+            <option value="Meesho">Meesho</option>
+            <option value="Flipkart">Flipkart</option>
+            <option value="Amazon">Amazon</option>
+          </select>
+        </div>
         <div id="existingSellerPicker" class="md:col-span-2">
           <label class="font-semibold">Search & Select Any Shop (Optional Auto-Fill)</label>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-1">
@@ -2829,9 +2840,9 @@
       if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_();
       // Update nav counts quickly without rendering hidden tables
       const navNewAcc = document.getElementById('nav_newAccounts');
-      if (navNewAcc) navNewAcc.textContent = `Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})`;
+      if (navNewAcc) { navNewAcc.textContent = `Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})`; if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_(); }
       const navAds = document.getElementById('nav_ads');
-      if (navAds) navAds.textContent = `Ads Running (${getAdsRunningList().length})`;
+      if (navAds) { navAds.textContent = `Ads Running (${getAdsRunningList().length})`; if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_(); }
       const navLeads = document.getElementById('nav_leads');
       if (navLeads) {
         const isHubMgr = (u.role === 'Hub_Manager' || u.role === 'Franchise_Manager');
@@ -3534,7 +3545,8 @@
       if (state.user.role === 'Hub_Manager' || state.user.role === 'Franchise_Manager') {
         hubSel.innerHTML = `<option value="${escapeHtml(state.user.assignedHub)}">${escapeHtml(state.user.assignedHub)}</option>`;
       } else {
-        hubSel.innerHTML = state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.innerHTML = '<option value="">-- Select Franchise --</option>' + state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.value = '';
       }
       onBatchHubChange();
 
@@ -3552,15 +3564,11 @@
     }
 
     function onBatchHubChange() {
-      const selectedHub = document.getElementById('b_hub').value;
       const staffSel = document.getElementById('b_staff');
+      const prevStaff = staffSel ? staffSel.value : '';
       const eligibleStaff = state.staffList.filter(u => (u.role === 'Staff' || !u.role) && (String(u.status).toLowerCase() === 'active' || !u.status));
-      staffSel.innerHTML = eligibleStaff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
-
-      const hubObj = (state.hubs || []).find(h => String(h.hubName).toUpperCase() === String(selectedHub).toUpperCase());
-      if (hubObj && hubObj.todayStaff && hubObj.todayStaff.toUpperCase() !== 'NONE') {
-        staffSel.value = hubObj.todayStaff;
-      }
+      staffSel.innerHTML = '<option value="">-- Select Staff --</option>' + eligibleStaff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+      staffSel.value = (prevStaff && eligibleStaff.some(s => s.name === prevStaff)) ? prevStaff : '';
     }
 
     function renumberBatchRows() {
@@ -4266,7 +4274,7 @@
       const badge = document.getElementById('newAccountsCountBadge');
       if (badge) badge.textContent = `${filtered.length} New Account${filtered.length === 1 ? '' : 's'}`;
       const navNewAcc = document.getElementById('nav_newAccounts');
-      if (navNewAcc) navNewAcc.textContent = `Last 7 Days New Accounts (${allNew.length})`;
+      if (navNewAcc) { navNewAcc.textContent = `Last 7 Days New Accounts (${allNew.length})`; if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_(); }
 
       window.lastFilteredNewAcc = filtered;
       const validRows = new Set(filtered.map(s => s.rowIndex));
@@ -4987,7 +4995,7 @@
       const badge = document.getElementById('adsRunningCountBadge');
       if (badge) badge.textContent = `${filtered.length} Ad${filtered.length === 1 ? '' : 's'} Running`;
       const navAds = document.getElementById('nav_ads');
-      if (navAds) navAds.textContent = `Ads Running (${allAds.length})`;
+      if (navAds) { navAds.textContent = `Ads Running (${allAds.length})`; if (typeof arDecorateSidebarNavIcons_ === 'function') arDecorateSidebarNavIcons_(); }
 
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">No active Ads running right now. Turn <strong>AD ON</strong> from Sellers Master or Work List.</td></tr>';
@@ -5828,6 +5836,10 @@
       document.getElementById('existingSellerPicker').classList.toggle('hidden', isNew || isEditMode);
       document.getElementById('regularPassField').classList.toggle('hidden', isNew);
       document.getElementById('t_taskType').value = isNew ? 'New Seller Account Opening' : '';
+      const platSel = document.getElementById('t_platform');
+      if (platSel) {
+        platSel.value = isNew ? '' : (window.v4ActiveBoard || 'Meesho');
+      }
       const gmailInp = document.getElementById('t_gmail');
       if (gmailInp) gmailInp.required = (state.user.role !== 'Manager');
       if (document.getElementById('t_sellerSearch')) document.getElementById('t_sellerSearch').value = '';
@@ -5839,7 +5851,8 @@
       const catSel = document.getElementById('t_designCat');
       if (catSel) {
         const cats = (state.masterCategories && state.masterCategories.length > 0) ? state.masterCategories : ['BLOUSE', 'NIGHTY'];
-        catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        catSel.innerHTML = '<option value="">-- Select Category --</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        catSel.value = '';
       }
       renderNewSellerDesignChips_();
 
@@ -5847,7 +5860,8 @@
       if (state.user.role === 'Hub_Manager' || state.user.role === 'Franchise_Manager') {
         hubSel.innerHTML = `<option value="${escapeHtml(state.user.assignedHub)}">${escapeHtml(state.user.assignedHub)}</option>`;
       } else {
-        hubSel.innerHTML = state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.innerHTML = '<option value="">-- Select Franchise --</option>' + state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.value = '';
       }
       onTaskHubChange();
 
@@ -5905,16 +5919,21 @@
       document.getElementById('taskModal').classList.remove('hidden');
     }
 
-    function onTaskHubChange() {
-      const selectedHub = document.getElementById('t_hub').value;
-      const staffSel = document.getElementById('t_staff');
-      const eligibleStaff = state.staffList.filter(u => (u.role === 'Staff' || !u.role) && (String(u.status).toLowerCase() === 'active' || !u.status));
-      staffSel.innerHTML = eligibleStaff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
-
-      const hubObj = (state.hubs || []).find(h => String(h.hubName).toUpperCase() === String(selectedHub).toUpperCase());
-      if (hubObj && hubObj.todayStaff && hubObj.todayStaff.toUpperCase() !== 'NONE') {
-        staffSel.value = hubObj.todayStaff;
+    function onTaskPlatformChange_() {
+      const cat = (document.getElementById('t_category') || {}).value || '';
+      const p = (document.getElementById('t_platform') || {}).value || '';
+      const tt = document.getElementById('t_taskType');
+      if (cat === 'New Seller Today' && tt && p) {
+        tt.value = `New ${p} Account Opening`;
       }
+    }
+
+    function onTaskHubChange() {
+      const staffSel = document.getElementById('t_staff');
+      const prevStaff = staffSel ? staffSel.value : '';
+      const eligibleStaff = state.staffList.filter(u => (u.role === 'Staff' || !u.role) && (String(u.status).toLowerCase() === 'active' || !u.status));
+      staffSel.innerHTML = '<option value="">-- Select Staff --</option>' + eligibleStaff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+      staffSel.value = (prevStaff && eligibleStaff.some(s => s.name === prevStaff)) ? prevStaff : '';
       filterTaskSellerDropdown();
     }
 
@@ -6011,7 +6030,8 @@
         bankAccount: document.getElementById('t_bankAccount').value,
         ifscCode: document.getElementById('t_ifscCode').value,
         taskType: document.getElementById('t_taskType').value,
-        priority: document.getElementById('t_priority').value
+        priority: document.getElementById('t_priority').value,
+        platform: (document.getElementById('t_platform') ? document.getElementById('t_platform').value : '') || window.v4ActiveBoard || 'Meesho'
       };
 
       const editRowIdx = document.getElementById('t_editRowIndex') ? document.getElementById('t_editRowIndex').value : '';
@@ -6104,7 +6124,8 @@
         hubSel.innerHTML = `<option value="${escapeHtml(myHub)}">${escapeHtml(myHub)}</option>`;
         hubSel.value = myHub;
       } else {
-        hubSel.innerHTML = state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.innerHTML = '<option value="">-- Select Franchise --</option>' + state.hubs.map(h => `<option value="${escapeHtml(h.hubName)}">${escapeHtml(h.hubName)}</option>`).join('');
+        hubSel.value = '';
       }
 
       if (s) {
@@ -8790,6 +8811,14 @@ ${h}`;
         window.v4ActiveBoard = allowed[0] || 'Meesho';
       }
       v4RenderBoardBar();
+    }
+
+    function arToggleSbGroup(bodyId, chevId) {
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById(chevId);
+      if (!body) return;
+      const nowHidden = body.classList.toggle('hidden');
+      if (chev) chev.classList.toggle('-rotate-90', nowHidden);
     }
 
     function arDecorateSidebarNavIcons_() {
