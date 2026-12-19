@@ -2694,8 +2694,12 @@
     }
 
     function openTasksFromCard(statusFilterValue) {
+      window.onlyNewSellerFilter = false;
+      const sEl = document.getElementById('taskSearch');
+      if (sEl) sEl.value = '';
       switchTab('tasks');
-      document.getElementById('taskStatusFilter').value = statusFilterValue;
+      const stEl = document.getElementById('taskStatusFilter');
+      if (stEl) stEl.value = statusFilterValue;
       renderTasks();
     }
 
@@ -7075,6 +7079,12 @@ ${h}`;
 
     function toggleNewAccountOpeningFilter() {
       window.onlyNewSellerFilter = !window.onlyNewSellerFilter;
+      const sEl = document.getElementById('taskSearch');
+      if (sEl) sEl.value = '';
+      const stEl = document.getElementById('taskStatusFilter');
+      if (stEl) stEl.value = '';
+      const hEl = document.getElementById('taskHubFilter');
+      if (hEl) hEl.value = '';
       renderTasks();
     }
 
