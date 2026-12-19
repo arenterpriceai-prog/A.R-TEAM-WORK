@@ -219,6 +219,14 @@
         </button>
       </div>
 
+      <!-- V4 ADMIN PACK EXPIRY ALERT BANNER (SUPER ADMIN ONLY) -->
+      <div id="v4ExpiryAlertBanner" class="hidden mb-3 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div id="v4ExpiryAlertText" class="text-xs font-extrabold text-amber-900"></div>
+        <button type="button" onclick="v4OpenExpiryModal('ALL')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+          View &amp; WhatsApp Reminder
+        </button>
+      </div>
+
       <!-- NAVIGATION BUTTONS -->
       <div id="navTabs" class="inline-flex flex-wrap gap-1.5 bg-slate-200/75 p-1.5 rounded-xl border border-slate-200 mb-4"></div>
 
@@ -233,9 +241,14 @@
             </div>
             <span id="v2CatalogStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Drive Catalog: Not synced yet</span>
           </div>
-          <button type="button" id="v2SyncDriveBtn" onclick="triggerDriveCatalogSync()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
-            Sync from Drive
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="v4AutoWorkRunBtn" onclick="v4OpenAutoWorkModal()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+              ⚡ Run Auto Work
+            </button>
+            <button type="button" id="v2SyncDriveBtn" onclick="triggerDriveCatalogSync()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
+              Sync from Drive
+            </button>
+          </div>
         </div>
         <div id="hubBlockedBanner" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold">
           Notice: No staff is assigned to your franchise today (None). Task assignment is currently disabled by Super Admin.
@@ -3181,6 +3194,7 @@
         navSellers.textContent = (state.user.role === 'Super_Admin' ? 'Sellers Master (Vault)' : (state.user.role === 'Manager' ? 'Work List' : 'Franchise Sellers')) + ` (${state.sellers.length})`;
       }
       if (typeof v4RenderBoardBar === 'function') v4RenderBoardBar();
+      if (typeof v4RefreshExpiryBanner === 'function') v4RefreshExpiryBanner();
       const navNewAcc = document.getElementById('nav_newAccounts');
       if (navNewAcc) {
         navNewAcc.textContent = `Last 7 Days New Accounts (${getLast7DaysNewAccountsList().length})`;
@@ -4956,7 +4970,7 @@
             <td class="p-2 border-r">${renderDesignCellHtml(s)}</td>
             <td class="p-2 border-r font-bold text-indigo-800">${escapeHtml(s.pack || '-')}</td>
             <td class="p-2 border-r">${escapeHtml(s.startingDate || '-')}</td>
-            <td class="p-2 border-r">${renderExpDateCellHtml(s.expDate)}</td>
+            <td class="p-2 border-r">${v4RenderVaultExpCellHtml_(s)}</td>
             <td class="p-2 border-r font-mono">${escapeHtml(s.password || '-')}</td>
             <td class="p-2 border-r font-mono">${escapeHtml(s.bankAccount || '-')}</td>
             <td class="p-2 border-r font-mono">${escapeHtml(s.ifscCode || '-')}</td>
@@ -8073,6 +8087,11 @@ ${h}`;
           ab.className = 'px-3 py-1.5 bg-white text-slate-600 hover:bg-slate-50 transition';
         }
       }
+      const runAutoBtn = document.getElementById('v4AutoWorkRunBtn');
+      if (runAutoBtn) {
+        runAutoBtn.classList.toggle('hidden', mode !== 'AUTO');
+        runAutoBtn.textContent = `⚡ Run Auto Work (${_b})`;
+      }
       const badge = document.getElementById('v2CatalogStatusBadge');
       if (badge) {
         const items = Array.isArray(state.catalogIndex) ? state.catalogIndex : [];
@@ -8862,6 +8881,351 @@ ${h}`;
       }).updateStaffSkills(getCreds(), rowIndex, next);
     }
 
+  
+    // =========================================================================
+    // V4 FEATURE 1: REAL AUTO WORK ENGINE (PER-BOARD + DRIVE DESIGN MATCHING)
+    // =========================================================================
+    window.v4AutoPlanItems = [];
+
+    function v4FindMissingDriveDesign_(seller) {
+      const items = Array.isArray(state.catalogIndex) ? state.catalogIndex : [];
+      if (!items.length || !seller) return null;
+      const hub = String(seller.hub || '').trim().toUpperCase();
+      const existingText = (String(seller.desigine || '') + ' ' + String(seller.designDetails || '')).toUpperCase();
+      const hubReady = items.filter(x => {
+        if (!x || !x.hasPhotos) return false;
+        const xh = String(x.hub || '').trim().toUpperCase();
+        return !hub || !xh || xh.includes(hub) || hub.includes(xh);
+      });
+      for (let i = 0; i < hubReady.length; i++) {
+        const it = hubReady[i];
+        const code = String(it.designCode || '').trim().toUpperCase();
+        if (!code) continue;
+        const re = new RegExp('(^|[^A-Z0-9])' + code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Z0-9]|$)');
+        if (!re.test(existingText)) {
+          return it;
+        }
+      }
+      return null;
+    }
+
+    function v4DaysSinceDate_(dateStr) {
+      if (!dateStr) return 9999;
+      const d = (typeof parseFlexibleDate === 'function') ? parseFlexibleDate(dateStr) : new Date(dateStr);
+      if (!d || isNaN(d.getTime())) return 9999;
+      const now = new Date();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dMid = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      return Math.floor((todayMid.getTime() - dMid.getTime()) / 86400000);
+    }
+
+    function v4OpenAutoWorkModal() {
+      if (!state.user || state.user.role !== 'Super_Admin') return;
+      const board = window.v4ActiveBoard || 'Meesho';
+      const titleEl = document.getElementById('v4AutoModalTitle');
+      if (titleEl) titleEl.textContent = `⚡ Auto Work Engine — ${board} Board`;
+      const packSel = document.getElementById('v4AutoPackFilter');
+      if (packSel) {
+        const cur = packSel.value;
+        const packs = Array.from(new Set((state.sellers || []).map(s => String(s.pack || '').trim()).filter(Boolean))).sort();
+        packSel.innerHTML = '<option value="">All Packs</option>' + packs.map(p => `<option value="${escapeHtml(p)}">Pack: ${escapeHtml(p)}</option>`).join('');
+        packSel.value = cur;
+      }
+      v4BuildAutoWorkPreview();
+      const modal = document.getElementById('v4AutoWorkModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function v4BuildAutoWorkPreview() {
+      const board = window.v4ActiveBoard || 'Meesho';
+      const maxPerStaff = Math.max(1, parseInt((document.getElementById('v4AutoMaxPerStaff') || {}).value || '10', 10) || 10);
+      const minDays = parseInt((document.getElementById('v4AutoMinDays') || {}).value || '0', 10) || 0;
+      const packF = (document.getElementById('v4AutoPackFilter') || {}).value || '';
+      const fallbackWork = String((document.getElementById('v4AutoDefaultWork') || {}).value || 'Catalog Listing').trim() || 'Catalog Listing';
+
+      // Eligible active staff enrolled in this board
+      const enrolledStaff = (state.staffList || []).filter(st => {
+        if (String(st.role || 'Staff').trim() !== 'Staff') return false;
+        if (String(st.status || '').toLowerCase() !== 'active') return false;
+        const sk = Array.isArray(st.skills) && st.skills.length ? st.skills.map(v4NormalizeBoard_) : ['Meesho'];
+        return sk.includes(board);
+      });
+
+      // Count today's existing tasks per staff on this board + already-assigned shops
+      const todayAssignedShops = new Set();
+      const staffLoad = {};
+      enrolledStaff.forEach(st => { staffLoad[st.name] = 0; });
+      (state.tasks || []).forEach(t => {
+        if (t.date !== state.todayDate) return;
+        if (!v4TaskMatchesBoard_(t, board)) return;
+        if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return;
+        const key = String(t.shopName || '').trim().toUpperCase() + '|' + String(t.hub || '').trim().toUpperCase();
+        todayAssignedShops.add(key);
+        if (t.assignedStaff && staffLoad[t.assignedStaff] !== undefined) {
+          staffLoad[t.assignedStaff]++;
+        }
+      });
+
+      // Filter eligible sellers on this board
+      const candidates = v4GetBoardSellers(board).filter(s => {
+        if (v4GetSellerStatus_(s, board) === 'OFF') return false;
+        if (packF && String(s.pack || '').trim() !== packF) return false;
+        const key = String(s.shopName || '').trim().toUpperCase() + '|' + String(s.hub || '').trim().toUpperCase();
+        if (todayAssignedShops.has(key)) return false;
+        const daysAgo = v4DaysSinceDate_(v4GetSellerLastWork_(s, board));
+        if (minDays > 0 && daysAgo < minDays) return false;
+        return true;
+      });
+
+      // Sort: Never Worked first, then oldest Last Work Date
+      candidates.sort((a, b) => v4DaysSinceDate_(v4GetSellerLastWork_(b, board)) - v4DaysSinceDate_(v4GetSellerLastWork_(a, board)));
+
+      const totalCap = enrolledStaff.length * maxPerStaff;
+      const picked = candidates.slice(0, totalCap);
+      const plan = [];
+
+      picked.forEach(s => {
+        if (!enrolledStaff.length) return;
+        // Pick staff with lowest current load (below maxPerStaff new tasks)
+        enrolledStaff.sort((a, b) => (staffLoad[a.name] || 0) - (staffLoad[b.name] || 0));
+        const chosen = enrolledStaff[0];
+        staffLoad[chosen.name] = (staffLoad[chosen.name] || 0) + 1;
+
+        const missingDesign = v4FindMissingDriveDesign_(s);
+        let workText = fallbackWork;
+        if (missingDesign) {
+          const setPart = missingDesign.setNo ? ` (Set ${missingDesign.setNo})` : '';
+          workText = `Upload New Design ${missingDesign.designCode}${setPart} — ${fallbackWork}`;
+        }
+        plan.push({
+          checked: true,
+          seller: s,
+          assignedStaff: chosen.name,
+          taskType: workText,
+          lastWorkDate: v4GetSellerLastWork_(s, board) || 'Never',
+          matchedDesign: missingDesign ? missingDesign.designCode : ''
+        });
+      });
+
+      window.v4AutoPlanItems = plan;
+
+      const summaryEl = document.getElementById('v4AutoSummaryBar');
+      const bodyEl = document.getElementById('v4AutoPreviewBody');
+      const btn = document.getElementById('v4AutoConfirmBtn');
+
+      if (!enrolledStaff.length) {
+        if (summaryEl) summaryEl.innerHTML = `<span class="text-red-700">No active staff enrolled in ${board} board. Enable staff in Staff &amp; Managers tab first.</span>`;
+        if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">No enrolled staff found for ${escapeHtml(board)}.</td></tr>`;
+        if (btn) btn.disabled = true;
+        return;
+      }
+
+      if (!plan.length) {
+        if (summaryEl) summaryEl.innerHTML = `<span class="text-slate-700">All eligible ${board} accounts are already assigned today (or no sellers match filters).</span>`;
+        if (bodyEl) bodyEl.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">0 accounts to assign right now.</td></tr>`;
+        if (btn) btn.disabled = true;
+        return;
+      }
+
+      const staffCounts = {};
+      plan.forEach(p => { staffCounts[p.assignedStaff] = (staffCounts[p.assignedStaff] || 0) + 1; });
+      const distText = Object.entries(staffCounts).map(([k, v]) => `${k}: ${v}`).join(' | ');
+      if (summaryEl) {
+        summaryEl.innerHTML = `<span>Ready to Assign: <strong>${plan.length}</strong> ${escapeHtml(board)} accounts</span><span class="text-[11px] text-emerald-800">${escapeHtml(distText)}</span>`;
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = `Confirm & Assign ${plan.length} Tasks`;
+      }
+
+      if (bodyEl) {
+        bodyEl.innerHTML = plan.map((p, idx) => `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+            <td class="p-2 text-center"><input type="checkbox" checked onchange="v4ToggleAutoPlanRow(${idx}, this.checked)" class="w-4 h-4 accent-emerald-600"></td>
+            <td class="p-2 font-bold text-slate-900">${escapeHtml(p.seller.shopName || '-')}</td>
+            <td class="p-2"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">${escapeHtml(p.seller.hub || '-')}</span></td>
+            <td class="p-2 text-slate-600 font-semibold">${escapeHtml(p.lastWorkDate)}</td>
+            <td class="p-2">
+              <span class="${p.matchedDesign ? 'text-emerald-800 font-bold' : 'text-slate-700'}">${escapeHtml(p.taskType)}</span>
+            </td>
+            <td class="p-2 font-bold text-indigo-800">${escapeHtml(p.assignedStaff)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function v4ToggleAutoPlanRow(idx, checked) {
+      if (window.v4AutoPlanItems[idx]) window.v4AutoPlanItems[idx].checked = !!checked;
+      const cnt = window.v4AutoPlanItems.filter(x => x.checked).length;
+      const btn = document.getElementById('v4AutoConfirmBtn');
+      if (btn) {
+        btn.disabled = cnt === 0;
+        btn.textContent = `Confirm & Assign ${cnt} Tasks`;
+      }
+    }
+
+    function v4ConfirmAutoWork() {
+      const selected = (window.v4AutoPlanItems || []).filter(x => x.checked);
+      if (!selected.length) return showToast('Select at least 1 account to assign.', 'error');
+      const board = window.v4ActiveBoard || 'Meesho';
+      const byStaff = {};
+      selected.forEach(p => {
+        if (!byStaff[p.assignedStaff]) byStaff[p.assignedStaff] = [];
+        const s = p.seller;
+        byStaff[p.assignedStaff].push({
+          hub: s.hub || '',
+          shopName: s.shopName || '',
+          ownerName: s.owner || '',
+          mobile: s.mobile || '',
+          gmail: '',
+          password: s.password || '',
+          pinCode: s.pinCode || '',
+          village: s.village || '',
+          desigine: s.desigine || '',
+          taskType: p.taskType,
+          priority: 'Normal'
+        });
+      });
+
+      const staffNames = Object.keys(byStaff);
+      const btn = document.getElementById('v4AutoConfirmBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Assigning...'; }
+
+      let idx = 0;
+      let totalAssigned = 0;
+      let lastPortalData = null;
+
+      function nextBatch() {
+        if (idx >= staffNames.length) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Confirm & Assign All'; }
+          closeModal('v4AutoWorkModal');
+          if (lastPortalData) applyPortalData(lastPortalData);
+          showToast(`⚡ Auto Work Done! ${totalAssigned} ${board} tasks assigned across ${staffNames.length} staff.`, 'success');
+          return;
+        }
+        const stName = staffNames[idx++];
+        google.script.run.withSuccessHandler(res => {
+          if (res && res.success) {
+            totalAssigned += (res.count || byStaff[stName].length);
+            if (res.portalData) lastPortalData = res.portalData;
+          }
+          nextBatch();
+        }).withFailureHandler(err => {
+          if (btn) { btn.disabled = false; btn.textContent = 'Confirm & Assign All'; }
+          showToast((err && err.message) || 'Auto Work error.', 'error');
+        }).assignBatchTasks(getCreds(), {
+          platform: board,
+          hub: 'MULTI',
+          assignedStaff: stName,
+          category: 'Regular Task',
+          items: byStaff[stName]
+        });
+      }
+      nextBatch();
+    }
+
+    // =========================================================================
+    // V4 FEATURE 2: PACK EXPIRY ALERT BANNER + 1-CLICK WHATSAPP REMINDER
+    // =========================================================================
+    function v4BuildWaReminderUrl_(s) {
+      const digits = String(s.mobile || '').replace(/\D/g, '');
+      const phone = digits.length === 10 ? ('91' + digits) : digits;
+      if (!phone) return '';
+      const info = getExpiryInfo(s.expDate);
+      const statusText = info.status === 'EXPIRED'
+        ? `apnar ${s.pack || 'Service'} pack (${s.expDate || ''}) expire hoye geche`
+        : `apnar ${s.pack || 'Service'} pack khub taratari (${s.expDate || ''}) expire hote choleche`;
+      const msg = `Namaskar ${s.owner || s.shopName || 'Sir/Madam'},
+A R Enterprise theke bolchi. Apnar "${s.shopName || ''}" account-er ${statusText}.
+Kaj regular chalu rakhar jonno doya kore pack-ta renew kore nin. Dhonnobad!`;
+      return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function v4RenderVaultExpCellHtml_(s) {
+      const base = (typeof renderExpDateCellHtml === 'function') ? renderExpDateCellHtml(s.expDate) : escapeHtml(s.expDate || '-');
+      const info = getExpiryInfo(s.expDate);
+      if (info.status !== 'EXPIRED' && info.status !== 'SOON') return base;
+      const waUrl = v4BuildWaReminderUrl_(s);
+      if (!waUrl) return base;
+      return `<div class="flex items-center gap-1.5">${base}<a href="${waUrl}" target="_blank" rel="noopener noreferrer" title="Send WhatsApp Renewal Reminder" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-extrabold whitespace-nowrap">WA</a></div>`;
+    }
+
+    function v4GetExpiryAlertSellers_() {
+      const list = [];
+      (state.sellers || []).forEach(s => {
+        const info = getExpiryInfo(s.expDate);
+        if (info.status === 'EXPIRED' || info.status === 'SOON') {
+          list.push({ seller: s, info: info });
+        }
+      });
+      return list;
+    }
+
+    function v4RefreshExpiryBanner() {
+      const banner = document.getElementById('v4ExpiryAlertBanner');
+      const txt = document.getElementById('v4ExpiryAlertText');
+      if (!banner || !txt) return;
+      if (!state.user || state.user.role !== 'Super_Admin') {
+        banner.classList.add('hidden');
+        return;
+      }
+      const alerts = v4GetExpiryAlertSellers_();
+      if (!alerts.length) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const soonCnt = alerts.filter(x => x.info.status === 'SOON').length;
+      const expCnt = alerts.filter(x => x.info.status === 'EXPIRED').length;
+      const parts = [];
+      if (soonCnt > 0) parts.push(`${soonCnt} Expiring Soon (≤7 Days)`);
+      if (expCnt > 0) parts.push(`${expCnt} Expired`);
+      txt.innerHTML = `⚠️ Pack Renewal Alert: <span class="text-red-700">${parts.join(' &nbsp;|&nbsp; ')}</span>`;
+      banner.classList.remove('hidden');
+    }
+
+    function v4OpenExpiryModal(filterType) {
+      if (!state.user || state.user.role !== 'Super_Admin') return;
+      v4RenderExpiryModal(filterType || 'ALL');
+      const m = document.getElementById('v4ExpiryModal');
+      if (m) m.classList.remove('hidden');
+    }
+
+    function v4RenderExpiryModal(filterType) {
+      const f = filterType || 'ALL';
+      const tabs = { ALL: 'v4ExpTabAll', SOON: 'v4ExpTabSoon', EXPIRED: 'v4ExpTabExpired' };
+      Object.entries(tabs).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (k === f) el.className = 'px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold';
+        else el.className = 'px-3 py-1.5 rounded-lg bg-white border text-slate-700 font-bold hover:bg-slate-100';
+      });
+      const tbody = document.getElementById('v4ExpiryModalBody');
+      if (!tbody) return;
+      const alerts = v4GetExpiryAlertSellers_().filter(x => f === 'ALL' || x.info.status === f);
+      if (!alerts.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">No pack expiry alerts in this category.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = alerts.map((x, idx) => {
+        const s = x.seller;
+        const waUrl = v4BuildWaReminderUrl_(s);
+        return `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+            <td class="p-2.5 font-bold text-slate-700">${idx + 1}</td>
+            <td class="p-2.5 font-bold text-slate-900">${escapeHtml(s.shopName || '-')}</td>
+            <td class="p-2.5">${escapeHtml(s.owner || '-')}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">${escapeHtml(s.hub || '-')}</span></td>
+            <td class="p-2.5 font-mono">${escapeHtml(s.mobile || '-')}</td>
+            <td class="p-2.5 font-bold text-indigo-800">${escapeHtml(s.pack || '-')}</td>
+            <td class="p-2.5">${renderExpDateCellHtml(s.expDate)}</td>
+            <td class="p-2.5">
+              ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">WhatsApp</a>` : '<span class="text-slate-400">No Mobile</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
   </script>
   <!-- Custom Catalog Delete Modal -->
   <div id="cat_deleteModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" onclick="if(event.target===this) closeCatalogDeleteModal()">
@@ -8909,5 +9273,95 @@ ${h}`;
       </div>
     </div>
   </div>
+
+  <!-- V4 AUTO WORK PREVIEW & ASSIGN MODAL -->
+  <div id="v4AutoWorkModal" class="hidden fixed inset-0 bg-slate-900/60 z-[75] flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 id="v4AutoModalTitle" class="font-extrabold text-sm">⚡ Auto Work Engine — Preview</h3>
+          <p class="text-[11px] text-emerald-100">Smartly selects oldest unworked accounts, matches missing Drive designs, and balances across enrolled staff.</p>
+        </div>
+        <button type="button" onclick="closeModal('v4AutoWorkModal')" class="text-xl font-bold text-white/80 hover:text-white">&times;</button>
+      </div>
+      <div class="p-3 bg-slate-50 border-b flex flex-wrap items-center gap-2 text-xs">
+        <label class="inline-flex items-center gap-1.5 font-bold text-slate-700">
+          <span>Max / Staff:</span>
+          <input type="number" id="v4AutoMaxPerStaff" value="10" min="1" max="50" onchange="v4BuildAutoWorkPreview()" class="w-16 px-2 py-1 bg-white border rounded-lg font-bold text-center">
+        </label>
+        <select id="v4AutoMinDays" onchange="v4BuildAutoWorkPreview()" class="px-2.5 py-1.5 bg-white border rounded-lg font-semibold">
+          <option value="0">Any Unworked Today</option>
+          <option value="3">Not Worked 3+ Days</option>
+          <option value="7">Not Worked 7+ Days</option>
+        </select>
+        <select id="v4AutoPackFilter" onchange="v4BuildAutoWorkPreview()" class="px-2.5 py-1.5 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg font-bold">
+          <option value="">All Packs</option>
+        </select>
+        <input type="text" id="v4AutoDefaultWork" value="Catalog Listing" onchange="v4BuildAutoWorkPreview()" placeholder="Fallback work..." class="px-2.5 py-1.5 bg-white border rounded-lg font-semibold min-w-[160px] flex-1">
+      </div>
+      <div id="v4AutoSummaryBar" class="px-4 py-2 bg-emerald-50 border-b text-xs font-bold text-emerald-900 flex flex-wrap items-center justify-between gap-2"></div>
+      <div class="overflow-auto flex-1">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-800 text-white uppercase text-[10px] sticky top-0">
+            <tr>
+              <th class="p-2 text-center w-8">✓</th>
+              <th class="p-2">SHOP NAME</th>
+              <th class="p-2">FRANCHISE</th>
+              <th class="p-2">LAST WORK</th>
+              <th class="p-2">AUTO WORK INSTRUCTION</th>
+              <th class="p-2">ASSIGN TO STAFF</th>
+            </tr>
+          </thead>
+          <tbody id="v4AutoPreviewBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-slate-50 border-t flex items-center justify-between gap-2">
+        <span id="v4AutoFooterHint" class="text-[11px] text-slate-500">Review the plan and click Confirm to send all tasks.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('v4AutoWorkModal')" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-bold">Cancel</button>
+          <button type="button" id="v4AutoConfirmBtn" onclick="v4ConfirmAutoWork()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-extrabold shadow-sm">Confirm &amp; Assign All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V4 PACK EXPIRY & WHATSAPP REMINDER MODAL -->
+  <div id="v4ExpiryModal" class="hidden fixed inset-0 bg-slate-900/60 z-[75] flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-sm">Pack Expiry &amp; WhatsApp Renewal Reminders</h3>
+          <p class="text-[11px] text-amber-100">Send a ready-made renewal reminder on WhatsApp in 1 click.</p>
+        </div>
+        <button type="button" onclick="closeModal('v4ExpiryModal')" class="text-xl font-bold text-white/80 hover:text-white">&times;</button>
+      </div>
+      <div class="p-3 bg-slate-50 border-b flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" id="v4ExpTabAll" onclick="v4RenderExpiryModal('ALL')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold">All Alerts</button>
+        <button type="button" id="v4ExpTabSoon" onclick="v4RenderExpiryModal('SOON')" class="px-3 py-1.5 rounded-lg bg-white border text-amber-800 font-bold">Expiring Soon (&le;7d)</button>
+        <button type="button" id="v4ExpTabExpired" onclick="v4RenderExpiryModal('EXPIRED')" class="px-3 py-1.5 rounded-lg bg-white border text-red-700 font-bold">Expired</button>
+      </div>
+      <div class="overflow-auto flex-1">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-800 text-white uppercase text-[10px] sticky top-0">
+            <tr>
+              <th class="p-2.5">SL</th>
+              <th class="p-2.5">SHOP NAME</th>
+              <th class="p-2.5">OWNER</th>
+              <th class="p-2.5">FRANCHISE</th>
+              <th class="p-2.5">MOBILE</th>
+              <th class="p-2.5">PACK</th>
+              <th class="p-2.5">EXP DATE</th>
+              <th class="p-2.5">WHATSAPP</th>
+            </tr>
+          </thead>
+          <tbody id="v4ExpiryModalBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-slate-50 border-t flex justify-end">
+        <button type="button" onclick="closeModal('v4ExpiryModal')" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
