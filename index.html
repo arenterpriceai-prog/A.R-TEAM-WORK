@@ -2534,6 +2534,7 @@
 
     function switchTab(tabName) {
       window.currentActiveTab = tabName || 'tasks';
+      if (typeof v4RenderBoardBar === 'function') v4RenderBoardBar();
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab_' + tabName).classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -8449,6 +8450,7 @@ ${h}`;
       if (!bar || !wrap || !right || !state.user) return;
       const allowed = v4GetAllowedBoards_();
       const active = window.v4ActiveBoard || allowed[0] || 'Meesho';
+      const inVault = (window.currentActiveTab === 'sellers' && state.user.role === 'Super_Admin');
 
       const styles = {
         Meesho:   { active: 'bg-pink-600 text-white shadow-sm',   idle: 'bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100' },
@@ -8456,23 +8458,25 @@ ${h}`;
         Amazon:   { active: 'bg-amber-600 text-white shadow-sm',  idle: 'bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100' }
       };
 
-      wrap.innerHTML = '<span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide mr-1">Workspace:</span>' + allowed.map(b => {
+      const boardBtns = allowed.map(b => {
         const cnt = state.user.role === 'Staff'
           ? (state.tasks || []).filter(t => t.date === state.todayDate && v4TaskMatchesBoard_(t, b)).length
           : v4GetBoardSellers(b).length;
         const st = styles[b] || styles.Meesho;
-        const cls = b === active ? st.active : st.idle;
-        return `<button type="button" onclick="v4SwitchBoard('${b}')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${cls}">${b} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${b === active ? 'bg-white/25 text-white' : 'bg-white text-slate-700'}">${cnt}</span></button>`;
+        const isActive = (!inVault && b === active);
+        const cls = isActive ? st.active : st.idle;
+        return `<button type="button" onclick="v4SwitchBoard('${b}', true)" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${cls}">${b} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/25 text-white' : 'bg-white text-slate-700'}">${cnt}</span></button>`;
       }).join('');
 
-      if (state.user.role === 'Super_Admin') {
-        right.innerHTML = `<button type="button" onclick="switchTab('sellers')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Sellers Master (Vault: ${(state.sellers || []).length})</button>`;
-      } else {
-        right.innerHTML = `<span class="text-[11px] font-semibold text-slate-500">Active Board: <strong class="text-slate-800">${active}</strong></span>`;
-      }
+      const vaultBtn = (state.user.role === 'Super_Admin')
+        ? `<button type="button" onclick="switchTab('sellers'); v4RenderBoardBar();" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${inVault ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200'}">Sellers Master <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${inVault ? 'bg-white/25 text-white' : 'bg-white text-slate-700'}">${(state.sellers || []).length}</span></button>`
+        : '';
+
+      wrap.innerHTML = '<span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide mr-1">Workspace:</span>' + boardBtns + vaultBtn;
+      right.innerHTML = `<span class="text-[11px] font-semibold text-slate-500">Active: <strong class="text-slate-800">${inVault ? 'Sellers Master (Vault)' : active}</strong></span>`;
     }
 
-    function v4SwitchBoard(board) {
+    function v4SwitchBoard(board, openList) {
       const b = v4NormalizeBoard_(board);
       const allowed = v4GetAllowedBoards_();
       if (!allowed.includes(b)) {
@@ -8481,13 +8485,20 @@ ${h}`;
       }
       window.v4ActiveBoard = b;
       window.v4MpSelectedRows.clear();
-      v4RenderBoardBar();
       if (typeof v2RefreshAdminControlBar === 'function') v2RefreshAdminControlBar();
       updateStats();
-      if (window.currentActiveTab === 'marketplace') v4RenderMarketplaceTab();
-      else if (window.currentActiveTab === 'tasks') renderTasks();
-      else if (window.currentActiveTab === 'ads') renderAdsTab();
-      else renderTasks();
+      if (openList && state.user && state.user.role !== 'Staff') {
+        switchTab('marketplace');
+      } else if (window.currentActiveTab === 'marketplace') {
+        v4RenderMarketplaceTab();
+      } else if (window.currentActiveTab === 'tasks') {
+        renderTasks();
+      } else if (window.currentActiveTab === 'ads') {
+        renderAdsTab();
+      } else {
+        switchTab('tasks');
+      }
+      v4RenderBoardBar();
     }
 
     function v4RenderVaultPlatformPills_(s) {
