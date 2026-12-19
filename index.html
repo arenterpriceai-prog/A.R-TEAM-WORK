@@ -3450,11 +3450,26 @@
       showToast('CSV downloaded!');
     }
 
+    function isCarryOverPendingTask_(t) {
+      if (!t || !state.todayDate) return false;
+      if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return false;
+      const st = String(t.status || 'Pending').trim();
+      if (st === 'Completed' || st === 'Accepted') return false;
+      return !!(t.date && t.date < state.todayDate);
+    }
+
+    function isTaskVisibleOnActiveDate_(t, activeDate) {
+      if (!t) return false;
+      if (t.date === activeDate) return true;
+      if (activeDate === state.todayDate && isCarryOverPendingTask_(t)) return true;
+      return false;
+    }
+
     function updateStats() {
       const activeDate = (state.user.role === 'Staff') ? state.todayDate : (selectedDate || state.todayDate);
       const board = window.v4ActiveBoard || 'Meesho';
       const boardSellers = (typeof v4GetBoardSellers === 'function') ? v4GetBoardSellers(board) : (state.sellers || []);
-      const t = (state.tasks || []).filter(x => x.date === activeDate && x.category !== 'Today Franchise Duty' && x.category !== 'Today Hub Assignment' && (typeof v4TaskMatchesBoard_ !== 'function' || v4TaskMatchesBoard_(x, board)));
+      const t = (state.tasks || []).filter(x => isTaskVisibleOnActiveDate_(x, activeDate) && x.category !== 'Today Franchise Duty' && x.category !== 'Today Hub Assignment' && (typeof v4TaskMatchesBoard_ !== 'function' || v4TaskMatchesBoard_(x, board)));
 
       document.getElementById('statSellers').textContent = boardSellers.length;
       document.getElementById('statTotal').textContent = t.length;
@@ -3844,7 +3859,7 @@
 
       if (hubF) {
         titleEl.textContent = `${hubF} — ${dateLabel}`;
-        const dateHubTasks = state.tasks.filter(t => t.hub === hubF && t.date === activeDate && t.category !== 'Today Franchise Duty' && t.category !== 'Today Hub Assignment');
+        const dateHubTasks = state.tasks.filter(t => t.hub === hubF && isTaskVisibleOnActiveDate_(t, activeDate) && t.category !== 'Today Franchise Duty' && t.category !== 'Today Hub Assignment');
         const tTotal = dateHubTasks.length;
         const tDone = dateHubTasks.filter(t => t.status === 'Completed').length;
         const tPend = tTotal - tDone;
@@ -3875,7 +3890,7 @@
       }
 
       const pendingNewSellerTasks = (state.tasks || []).filter(t =>
-        t.date === activeDate && t.category === 'New Seller Today' && t.status !== 'Completed'
+        isTaskVisibleOnActiveDate_(t, activeDate) && t.category === 'New Seller Today' && t.status !== 'Completed'
       );
       const newAccBar = document.getElementById('newAccountOpeningBar');
       if (newAccBar) {
@@ -3915,7 +3930,7 @@
       }
 
       const list = state.tasks.filter(t => {
-        const matchD = t.date === activeDate;
+        const matchD = isTaskVisibleOnActiveDate_(t, activeDate);
         const matchQ = (t.shopName + ' ' + t.assignedStaff + ' ' + t.taskType + ' ' + t.taskId + ' ' + t.hub + ' ' + (t.pinCode || '') + ' ' + (t.village || '')).toLowerCase().includes(q);
         const matchH = !hubF || String(t.hub || '').trim().toUpperCase() === String(hubF).trim().toUpperCase();
         const matchS = !statusF || t.status === statusF;
@@ -3925,7 +3940,7 @@
         return matchD && matchQ && matchH && matchS && matchStf && matchNewOnly && matchBoard;
       });
 
-      const holdTasks = (state.tasks || []).filter(t => t.date === activeDate && t.status === 'Hold / Issue');
+      const holdTasks = (state.tasks || []).filter(t => isTaskVisibleOnActiveDate_(t, activeDate) && t.status === 'Hold / Issue');
       const holdBanner = document.getElementById('holdIssueBanner');
       if (holdBanner) {
         if (state.user.role !== 'Staff' && holdTasks.length > 0) {
@@ -3946,7 +3961,11 @@
       list.sort((a, b) => {
         const aHold = a.status === 'Hold / Issue' ? 0 : 1;
         const bHold = b.status === 'Hold / Issue' ? 0 : 1;
-        return aHold - bHold;
+        if (aHold !== bHold) return aHold - bHold;
+        const aCo = isCarryOverPendingTask_(a) ? 0 : 1;
+        const bCo = isCarryOverPendingTask_(b) ? 0 : 1;
+        if (aCo !== bCo) return aCo - bCo;
+        return 0;
       });
 
       const wlBar = document.getElementById('staffWorkloadBar');
@@ -3958,7 +3977,7 @@
           (state.staffList || []).filter(st => (st.role === 'Staff' || !st.role)).forEach(st => {
             staffCounts[st.name] = { pending: 0, done: 0 };
           });
-          const dateTasks = (state.tasks || []).filter(t => t.date === activeDate);
+          const dateTasks = (state.tasks || []).filter(t => isTaskVisibleOnActiveDate_(t, activeDate));
           dateTasks.forEach(t => {
             const stName = t.assignedStaff || 'Unassigned';
             if (!staffCounts[stName]) staffCounts[stName] = { pending: 0, done: 0 };
@@ -4079,6 +4098,7 @@
                     <span class="text-[11px] font-bold bg-slate-800 text-white px-1.5 py-0.5 rounded">${escapeHtml(t.hub)}</span>
                     <span class="text-[11px] font-semibold ${isNewSeller ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} px-1.5 py-0.5 rounded">${escapeHtml(t.category)}</span>
                     ${priorityBadgeHtml}
+                    ${isCarryOverPendingTask_(t) ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded">Carry-Over &middot; ${escapeHtml(t.date)}</span>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 mt-1 min-w-0">
                     <h4 class="font-bold text-sm text-slate-900 truncate" title="${escapeHtml(t.shopName)}">${escapeHtml(t.shopName)}</h4>
@@ -4549,7 +4569,7 @@
         } else if (t.status === 'Hold / Issue') {
           stats[name].hold7++;
         }
-        if (t.date === state.todayDate && t.status !== 'Completed') {
+        if (isTaskVisibleOnActiveDate_(t, state.todayDate) && t.status !== 'Completed') {
           stats[name].pendToday++;
         }
       });
@@ -5173,7 +5193,7 @@
       const hideToday = !!(hideTodayCb && hideTodayCb.checked && state.user && state.user.role === 'Manager');
       const todayAssignedMap = {};
       (state.tasks || []).forEach(t => {
-        if (t.date !== state.todayDate) return;
+        if (!isTaskVisibleOnActiveDate_(t, state.todayDate)) return;
         if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return;
         const key = String(t.shopName || '').trim().toUpperCase() + '|' + String(t.hub || '').trim().toUpperCase();
         todayAssignedMap[key] = t;
@@ -9017,7 +9037,7 @@ ${h}`;
       // 3. Today's Team Progress
       const teamEl = document.getElementById('arHomeTeamProgress');
       if (teamEl) {
-        const todayTasks = (state.tasks || []).filter(t => t.date === state.todayDate && t.category !== 'Today Franchise Duty' && t.category !== 'Today Hub Assignment');
+        const todayTasks = (state.tasks || []).filter(t => isTaskVisibleOnActiveDate_(t, state.todayDate) && t.category !== 'Today Franchise Duty' && t.category !== 'Today Hub Assignment');
         const doneCnt = todayTasks.filter(t => t.status === 'Completed').length;
         const pct = todayTasks.length ? Math.round((doneCnt / todayTasks.length) * 100) : 0;
 
@@ -9321,7 +9341,7 @@ ${h}`;
         if (!v4TaskMatchesBoard_(t, board)) return;
         if (t.category === 'Today Franchise Duty' || t.category === 'Today Hub Assignment') return;
         const key = String(t.shopName || '').trim().toUpperCase() + '|' + String(t.hub || '').trim().toUpperCase();
-        if (t.date === state.todayDate) todayAssignedMap[key] = t;
+        if (isTaskVisibleOnActiveDate_(t, state.todayDate)) todayAssignedMap[key] = t;
         if (t.status === 'Completed' && t.taskType) {
           recentDoneMap[key] = t.taskType + (t.staffNote ? ' — ' + t.staffNote : '');
         }
